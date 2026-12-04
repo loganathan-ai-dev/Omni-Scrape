@@ -36,7 +36,7 @@ _CF_WIDGET = re.compile(r"challenges\.cloudflare\.com|cf-turnstile", re.IGNORECA
 _DATADOME = re.compile(r"captcha-delivery\.com|geo\.captcha-delivery|datadome", re.IGNORECASE)
 _PERIMETERX = re.compile(r"px-captcha|_pxhd|perimeterx|human\s*challenge", re.IGNORECASE)
 _AKAMAI = re.compile(r"Reference\s*#\d+\.[0-9a-f]+|akamai", re.IGNORECASE)
-_AWS_WAF = re.compile(r"aws-waf-token|awswaf", re.IGNORECASE)
+_AWS_WAF = re.compile(r"aws-waf-token|awswaf|validateCaptcha|sorry,\s+we just need to make sure you'?re not a robot|enter the characters you see below", re.IGNORECASE)
 _KASADA = re.compile(r"ips\.js|kpsdk", re.IGNORECASE)
 _TAGS = re.compile(r"<script\b.*?</script>|<style\b.*?</style>|<[^>]+>", re.IGNORECASE | re.DOTALL)
 
@@ -71,7 +71,9 @@ def detect_defense(status_code: int, headers: Mapping[str, str], body: str) -> D
                   or "just a moment" in head_low or "attention required" in head_low)
         has_other = ("captcha-delivery.com" in head_low or "geo.captcha-delivery" in head_low
                      or "px-captcha" in head_low or "_pxhd" in head_low
-                     or "kpsdk" in head_low or "ips.js" in head_low)
+                     or "kpsdk" in head_low or "ips.js" in head_low
+                     or "awswaf" in head_low or "aws-waf-token" in head_low
+                     or "validatecaptcha" in head_low or "enter the characters you see below" in head_low)
         if not has_cf and not has_other:
             return DefenseSystem.NONE
         if not has_cf and visible_text_length(head) < 1500:
@@ -81,6 +83,8 @@ def detect_defense(status_code: int, headers: Mapping[str, str], body: str) -> D
                 return DefenseSystem.PERIMETERX
             if _KASADA.search(head):
                 return DefenseSystem.KASADA
+            if _AWS_WAF.search(head):
+                return DefenseSystem.AWS_WAF
         if not has_cf:
             return DefenseSystem.NONE
 

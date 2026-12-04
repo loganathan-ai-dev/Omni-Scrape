@@ -28,16 +28,21 @@ PRICE_RE = re.compile(
     re.IGNORECASE,
 )
 GOOD_PRICE = re.compile(r"price|amount|cost|money|sale|offer|current|final|\bnow\b|our-?price|deal|buy|purchase", re.I)
-# whole words only: "old" must not match utility classes like "font-semibold"
+PAYBOX_PRICE = re.compile(r"priceToPay|corePriceDisplay|apexPriceToPay", re.I)
+# whole words only: "old" must not match utility classes like "font-semibold"; also catch camelCase unit prices
 BAD_PRICE = re.compile(r"(?<![a-z])(old|was|regular|compare|compare-?at|strike|strikethrough|list-?price|mrp|original|"
                        r"before|retail|rrp|saving|savings|discount|per-?unit|unit-?price|shipping|delivery|"
-                       r"installment|emi|monthly|basis|crossed)(?![a-z])", re.I)
+                       r"installment|emi|monthly|basis|crossed)(?![a-z])|priceperunit|unitprice|a-text-price|a-size-mini", re.I)
+UNIT_SUFFIX_RE = re.compile(r"^\s*(?:/|per)\s*(?:count|unit|g|kg|ml|l|oz|lb|capsule|tablet|pc|piece|pack|serv|sheet|wipe|sachet|item)\b", re.I)
 BAD_LABEL = re.compile(r"(m\.?r\.?p|was|list price|you save|save|rrp|retail|regular|original|typical|from)\W*$", re.I)
 BAD_SECTION = re.compile(r"related|recommend|similar|carousel|upsell|cross-?sell|also-?like|you-?may|minicart|"
                          r"mini-?cart|cart-?drawer|bundle|accessor|sponsored|recently|viewed|footer|header|nav|"
                          r"breadcrumb|sidebar|grid-product|product-?(list|grid|card)|tile", re.I)
 PRODUCT_AREA = re.compile(r"product|detail|summary|buy-?box|purchase|offer|price-?box|pdp|item-?info|core", re.I)
 TITLE_HINT = re.compile(r"product[-_ ]?(title|name)|item[-_ ]?(title|name)|productTitle|\bp?title\b|\bname\b", re.I)
+BAD_TITLE_TEXT = re.compile(r"^(?:potential savings|follow the author|about this item|frequently bought together|"
+                            r"product description|customer reviews|sponsor(?:ed)?|compare with similar items)$", re.I)
+_SKIP_DOM_TAGS = frozenset({"script", "style", "svg", "noscript", "template", "head", "meta", "option", "select"})
 STOCK_RE = re.compile(r"\b(out of stock|sold out|unavailable|currently unavailable|in stock|available now|"
                       r"only \d+ left|\d+ in stock|ships in|pre-?order|back-?order|available)\b", re.I)
 SKU_RE = re.compile(r"\b(?:sku|item\s*(?:code|no\.?|number|#)|product\s*(?:code|id)|article\s*(?:no\.?|number)|"
@@ -64,6 +69,51 @@ def _ancestors_hint(el: Any, levels: int = 6) -> str:
 
 _SPLIT_PRICE_GAP = re.compile(r"(?<=[₹$€£¥.,])\s+(?=\d)|(?<=\d)\s+(?=[.,]\s*\d)")
 PRICE_LABEL_RE = re.compile(r"(?i)\b(?:price|our price|sale price|now)\s*[:\-]?\s*(\d{1,3}(?:[.,]\d{2,3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\b")
+
+
+def _bounded_price_text(el: Any, limit: int = 140) -> Optional[str]:
+    """Like ``_price_text``, but aborts early when total text length exceeds ``limit``."""
+    parts: list[str] = []
+    total = 0
+    for chunk in el.itertext():
+        s = chunk.strip()
+        if not s:
+            continue
+        total += len(s) + (1 if parts else 0)
+        if total > limit + 32:
+            return None
+        parts.append(s)
+    if not parts:
+        return ""
+    text = " ".join(" ".join(parts).split())
+    if len(text) > limit:
+        return None
+    while True:
+        joined = _SPLIT_PRICE_GAP.sub("", text)
+        if joined == text:
+            return text
+        text = joined
+
+
+def _pruned_nodes(root: Any) -> list[Any]:
+    """Iterative pre-order walk skipping scripts/styles/SVGs and unrelated carousel/nav subtrees."""
+    nodes: list[Any] = []
+    stack: list[Any] = [root]
+    while stack:
+        el = stack.pop()
+        tag = el.tag
+        if not isinstance(tag, str):
+            continue
+        low_tag = tag.lower()
+        if low_tag in _SKIP_DOM_TAGS:
+            continue
+        if el is not root and low_tag not in ("body", "html", "main") and BAD_SECTION.search(_hint(el)):
+            continue
+        nodes.append(el)
+        children = list(el)
+        if children:
+            stack.extend(reversed(children))
+    return nodes
 
 
 def _price_text(el: Any) -> str:
@@ -210,28 +260,43 @@ class ProductExtractor:
                     self.put("availability", "InStock" if v["available"] else "OutOfStock", "embedded-json")
 
     # ------------------------------------------------------------------ layer 4
-    def title_element(self) -> Optional[Any]:
+    def title_element(self, nodes: Optional[list[Any]] = None) -> Optional[Any]:
+        walk = nodes if nodes is not None else _pruned_nodes(self.root)
         title = self.data.get("title")
-        h1s = [h for h in self.root.iter("h1") if 3 <= len(norm(h.text_content())) <= 300]
         if title:
-            for el in self.root.iter():
-                if isinstance(el.tag, str) and el.tag not in ("title", "script", "meta") and \
-                        norm(el.text_content()).casefold() == title.casefold():
+            title_cf = title.casefold()
+            for el in walk:
+                if el.tag not in ("title", "meta") and _bounded_price_text(el, 300) is not None and \
+                        norm(el.text_content()).casefold() == title_cf:
                     return el
+
+        hinted: list[Any] = []
+        h1s: list[Any] = []
+        for el in walk:
+            tag = el.tag.lower() if isinstance(el.tag, str) else ""
+            if tag == "h1":
+                txt = norm(el.text_content())
+                if 3 <= len(txt) <= 300 and not BAD_TITLE_TEXT.match(txt):
+                    h1s.append(el)
+            if tag not in ("title", "a") and TITLE_HINT.search(_hint(el)):
+                txt = norm(el.text_content())
+                if 3 <= len(txt) <= 250 and not PRICE_RE.fullmatch(txt) and not BAD_TITLE_TEXT.match(txt):
+                    hinted.append(el)
+
+        # Explicit semantic/product title tags (e.g. #productTitle, [itemprop="name"]) beat generic banner h1s
+        for el in hinted:
+            if el.get("id") in ("productTitle", "product-title") or el.get("itemprop") == "name" or el.tag.lower() == "h1":
+                return el
         if h1s:
             return h1s[0]
-        for el in self.root.iter():
-            if not isinstance(el.tag, str) or el.tag in ("title", "script", "style", "a"):
-                continue
-            if TITLE_HINT.search(_hint(el)) and not BAD_SECTION.search(_ancestors_hint(el)):
-                text = norm(el.text_content())
-                if 3 <= len(text) <= 250 and not PRICE_RE.fullmatch(text):
-                    return el
+        if hinted:
+            return hinted[0]
         return None
 
     def heuristics(self) -> None:
-        order = {el: i for i, el in enumerate(self.root.iter())}
-        title_el = self.title_element()
+        walk = _pruned_nodes(self.root)
+        order = {el: i for i, el in enumerate(walk)}
+        title_el = self.title_element(walk)
         if title_el is not None:
             self.put("title", norm(title_el.text_content()), "dom")
         if not self.data.get("title"):
@@ -239,21 +304,24 @@ class ProductExtractor:
         title_pos = order.get(title_el, 0) if title_el is not None else 0
 
         if self.data.get("price") is None:
-            best = self._best_price(order, title_pos)
+            best = self._best_price(order, title_pos, walk)
             if best:
                 amount, currency = best
                 self.put("price", amount, "dom")
                 self.put("currency", currency, "dom")
 
         area = self._product_area(title_el)
+        area_walk = _pruned_nodes(area) if area is not self.root else walk
         # itertext keeps element boundaries, so "TK-1200" and a following "Only 3 left" never fuse
-        texts = [(el, " ".join(" ".join(el.itertext()).split())) for el in area.iter() if isinstance(el.tag, str)
-                 and el.tag not in ("script", "style") and not BAD_SECTION.search(_hint(el))]
-        short = [(el, t) for el, t in texts if 0 < len(t) <= 120]
+        short: list[tuple[Any, str]] = []
+        for el in area_walk:
+            t = _bounded_price_text(el, 120)
+            if t:
+                short.append((el, t))
 
         if not self.data.get("availability"):
-            for el in area.iter():
-                if isinstance(el.tag, str) and el.get("itemprop") == "availability":
+            for el in area_walk:
+                if el.get("itemprop") == "availability":
                     self.put("availability", _availability(el.get("href") or el.get("content")), "dom")
             for el, t in short:
                 if re.search(r"stock|avail|inventory", _hint(el), re.I) or len(t) <= 40:
@@ -270,9 +338,7 @@ class ProductExtractor:
         if not self.data.get("brand"):
             self._brand(area, short)
         if self.data.get("rating") is None:
-            for el in area.iter():
-                if not isinstance(el.tag, str):
-                    continue
+            for el in area_walk:
                 for attr in ("title", "aria-label", "data-rating"):
                     v = el.get(attr)
                     if v:
@@ -312,32 +378,40 @@ class ProductExtractor:
                 return anc
         return node
 
-    def _best_price(self, order: dict[Any, int], title_pos: int) -> Optional[tuple[float, Optional[str]]]:
+    def _best_price(self, order: dict[Any, int], title_pos: int, nodes: Optional[list[Any]] = None) -> Optional[tuple[float, Optional[str]]]:
         candidates = []
-        for el in self.root.iter():
-            if not isinstance(el.tag, str) or el.tag in ("script", "style", "title", "option", "head", "meta"):
+        walk = nodes if nodes is not None else _pruned_nodes(self.root)
+        for el in walk:
+            if len(el) > 12:
                 continue
-            text = _price_text(el)
-            if not text or len(text) > 140:
+            text = _bounded_price_text(el, 140)
+            if not text:
                 continue
             matches = list(PRICE_RE.finditer(text)) or list(PRICE_LABEL_RE.finditer(text))  # "Price: 7,799"
             for m in matches:
                 literal = m.group(0) if m.re is PRICE_RE else m.group(1)
                 # skip if a child element already contains this whole match (the child is the better anchor)
-                if any(isinstance(c.tag, str) and literal in _price_text(c) for c in el):
+                if len(el) and any(isinstance(c.tag, str) and literal in (_bounded_price_text(c, 140) or "") for c in el):
                     continue
                 amount, currency = parse_money(literal)
                 if amount is None or amount <= 0:
                     continue
                 score = 0.0
                 own, anc = _hint(el), _ancestors_hint(el)
+                if PAYBOX_PRICE.search(own) or PAYBOX_PRICE.search(anc[:220]):
+                    score += 25
                 if GOOD_PRICE.search(own):
                     score += 30
                 elif GOOD_PRICE.search(anc):
                     score += 15
                 if BAD_PRICE.search(own) or BAD_PRICE.search(anc[:200]):
                     score -= 40
-                if el.tag in ("s", "del", "strike") or any(a.tag in ("s", "del", "strike") for a in el.iterancestors()):
+                if UNIT_SUFFIX_RE.match(text[m.end():]):
+                    score -= 45
+                if el.get("data-a-strike") == "true" or el.tag in ("s", "del", "strike") or any(
+                    a.tag in ("s", "del", "strike") or (isinstance(a.tag, str) and a.get("data-a-strike") == "true")
+                    for a in el.iterancestors()
+                ):
                     score -= 60
                 if BAD_LABEL.search(text[: m.start()]):
                     score -= 45

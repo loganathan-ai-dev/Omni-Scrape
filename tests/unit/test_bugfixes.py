@@ -457,3 +457,75 @@ def test_scrape_result_title_is_whitespace_normalised():
     html = "<html><head><title>\n    Books |\n     Books to Scrape - Sandbox\n</title></head><body></body></html>"
     res = build_scrape_result(FetchResult(url="https://books.test/", status_code=200, html=html))
     assert res.title == "Books | Books to Scrape - Sandbox"
+
+
+def test_extract_product_prefers_product_title_and_paybox_over_unit_price():
+    from omniscrape.extract.product import extract_product
+
+    html = """<!doctype html><html><head><title>Buy Ashwagandha | Shop</title></head><body>
+    <h1>Potential Savings</h1>
+    <div id="dp" class="product-detail">
+      <div id="titleSection"><h1><span id="productTitle">Organic Ashwagandha 60 Caplets</span></h1></div>
+      <div id="corePriceDisplay_desktop_feature_div">
+        <span class="a-price a-text-price a-size-mini pricePerUnit"><span class="a-offscreen">₹3.33</span>/ count</span>
+        <span class="a-price priceToPay"><span class="a-offscreen">₹1,899</span></span>
+      </div>
+      <span id="availability">In Stock</span>
+    </div>
+    </body></html>"""
+    p = extract_product(html, "https://shop.example/dp/B0TEST0001")
+    assert p is not None
+    assert p.title == "Organic Ashwagandha 60 Caplets"
+    assert p.price == 1899.0 and p.currency == "INR"
+
+
+def test_detect_defense_reports_short_captcha_shell_without_solving():
+    from omniscrape.classifier.detector import detect_defense
+    from omniscrape.models import DefenseSystem
+
+    html = "<html><title>Robot Check</title><body><form action='/errors/validateCaptcha'><p>Enter the characters you see below</p></form></body></html>"
+    assert detect_defense(200, {}, html) == DefenseSystem.AWS_WAF
+
+
+async def test_fast_fetcher_stateless_and_navigation_headers():
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    from omniscrape import OmniClient
+    from omniscrape.fetchers.http import FastFetcher
+
+    class CookieEcho(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            body = json.dumps({k.lower(): v for k, v in self.headers.items()}).encode()
+            self.send_response(200)
+            self.send_header("Set-Cookie", "trk=abc; Path=/")
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), CookieEcho)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        fetcher = FastFetcher(stateless=True, navigation_headers=True)
+        try:
+            r1 = json.loads((await fetcher.fetch(f"{base}/1")).html)
+            r2 = json.loads((await fetcher.fetch(f"{base}/2")).html)
+            assert "cookie" not in r2
+            assert r1.get("referer") == "https://www.google.com/"
+            assert r1.get("sec-fetch-mode") == "navigate"
+        finally:
+            await fetcher.close()
+
+        async with OmniClient(retries=0) as client:
+            seen = []
+            async for u, res in client.iter_fetch([f"{base}/a", f"{base}/b"], tier=1, concurrency=2):
+                seen.append((u, res.status_code))
+            assert len(seen) == 2 and all(sc == 200 for _, sc in seen)
+    finally:
+        srv.shutdown()

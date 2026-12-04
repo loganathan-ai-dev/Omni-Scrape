@@ -44,6 +44,10 @@ OmniClient(
 )
 ```
 
+Streaming and Tier-1 HTTP isolation options:
+- `async for url, res in client.iter_fetch(urls, concurrency=8, tier=1, ...): ...` — streams `FetchResult` as each request completes so callers can parse and release large HTML buffers without buffering all bodies.
+- `FastFetcher(..., stateless=True, navigation_headers=True)` (or `fetcher_options={1: {"stateless": True, "navigation_headers": True}}`) — discards cookies across requests (`discard_cookies=True`) and adds browser document navigation headers (`Referer`, `Sec-Fetch-*`, `Upgrade-Insecure-Requests`).
+
 Built-in fetcher names & aliases (`register_fetcher` adds custom engines):
 - `"http"` (`tier=1`, aliases: `fast`, `fastfetcher`, `curl`)
 - `"browser"` (`tier=2`, aliases: `dynamic`, `dynamicfetcher`, `playwright`)

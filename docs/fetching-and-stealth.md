@@ -65,6 +65,7 @@ asyncio.run(run())
 - **Automatic retries**: Transport timeouts/connection errors, HTTP `429` (honoring `Retry-After` headers when present), and status codes `408, 500, 502, 503, 504, 520, 521, 522, 523, 524`.
 - **Non-retried errors**: `DNSResolutionError` and `SSLHandshakeError` fail immediately instead of wasting retry budget.
 - **Conditional 304 cache**: Enable `OmniClient(cache_responses=True)` to automatically send `If-None-Match` / `If-Modified-Since` and reuse cached bodies on `304 Not Modified`.
+- **Stateless HTTP & streaming**: Use `fetcher_options={1: {"stateless": True, "navigation_headers": True}}` for cookie-isolated GET batches with document navigation headers (`Referer`, `Sec-Fetch-*`), and `async for url, res in client.iter_fetch(urls): ...` to parse and discard large HTML strings incrementally.
 
 ---
 
