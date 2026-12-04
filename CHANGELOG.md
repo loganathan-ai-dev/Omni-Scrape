@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- **`extract_product()` accuracy & performance**: Prioritized explicit `#productTitle` / `[itemprop="name"]` markers over unrelated banner `<h1>` headings, penalized camelCase `pricePerUnit` and `/ count` unit-price strings against pay-box prices (`priceToPay`), and pruned `script`/`style`/`BAD_SECTION` subtrees and oversized containers during DOM scanning.
+- **`FastFetcher` & `OmniClient.iter_fetch`**: Added `stateless=True` (cookie isolation across requests via `discard_cookies`) and `navigation_headers=True` options on `FastFetcher`, added streaming `OmniClient.iter_fetch()`, and freed intermediate `FetchResult` buffers incrementally inside `OmniClient.scrape_many()`.
+- **`detect_defense()`**: Added detection for short HTTP-200 CAPTCHA/AWS WAF challenge shells without bypassing them.
+
 ## [0.1.0] - 2026-11-27
 
 First public release. Published on PyPI as **`omni-scraper`** (`import omniscrape`, command `omniscrape`).

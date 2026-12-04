@@ -267,6 +267,46 @@ class OmniClient:
             await asyncio.gather(*tasks, return_exceptions=True)
             raise
 
+    async def iter_fetch(
+        self,
+        urls: Sequence[str],
+        *,
+        concurrency: int = 8,
+        per_domain_concurrency: int = 4,
+        delay: float = 0.0,
+        tier: Optional[FetcherRef] = None,
+        return_exceptions: bool = False,
+        **kwargs: Any,
+    ) -> AsyncIterator[tuple[str, Union[FetchResult, Exception]]]:
+        """Yield ``(url, FetchResult)`` pairs as each request completes so callers can process and free HTML."""
+        from omniscrape.crawler.throttle import DomainThrottle
+
+        sem = asyncio.Semaphore(max(1, concurrency))
+        throttle = DomainThrottle(per_domain_concurrency=max(1, per_domain_concurrency), download_delay=delay)
+
+        async def _one(u: str) -> tuple[str, Union[FetchResult, Exception]]:
+            dom = domain_of(u)
+            async with sem:
+                await throttle.acquire(dom)
+                try:
+                    return u, await self.fetch(u, tier=tier, **kwargs)
+                except Exception as exc:
+                    if return_exceptions:
+                        return u, exc
+                    raise
+                finally:
+                    throttle.release(dom)
+
+        tasks = [asyncio.create_task(_one(u)) for u in urls]
+        try:
+            for fut in asyncio.as_completed(tasks):
+                yield await fut
+        finally:
+            for task in tasks:
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+
     async def scrape_many(
         self,
         urls: Sequence[str],
@@ -289,7 +329,8 @@ class OmniClient:
             **kwargs,
         )
         out: list[Union[ScrapeResult, Exception]] = []
-        for u, res in zip(urls, results):
+        for idx, (u, res) in enumerate(zip(urls, results)):
+            results[idx] = None  # allow GC of each FetchResult once converted
             out.append(res if isinstance(res, Exception) else build_scrape_result(res, u))
         return out
 

@@ -35,6 +35,15 @@ _HTTP_VERSIONS = {"1": "v1", "1.1": "v1", "http1": "v1", "v1": "v1", "2": "v2", 
 # Extra headers sent on top of the impersonated browser's own headers (curl_cffi supplies User-Agent,
 # Accept, Sec-Ch-Ua, Sec-Fetch-* to match each profile).
 BASE_HEADERS = {"Accept-Language": "en-US,en;q=0.9"}
+NAVIGATION_HEADERS = {
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://www.google.com/",
+    "Upgrade-Insecure-Requests": "1",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "cross-site",
+    "Sec-Fetch-User": "?1",
+}
 
 # Legacy fixed Chrome 124 header set, kept for callers that import it; no longer sent by default.
 DEFAULT_HEADERS = {
@@ -108,6 +117,8 @@ class FastFetcher(BaseFetcher):
         verify: bool = True,
         rotate: str = "domain",
         http_version: Any = None,
+        stateless: bool = False,
+        navigation_headers: bool = False,
     ):
         profiles = [impersonate] if isinstance(impersonate, str) else [p for p in impersonate if p]
         if not profiles:
@@ -121,6 +132,8 @@ class FastFetcher(BaseFetcher):
         self.max_connections = max_connections
         self.default_headers = dict(BASE_HEADERS if default_headers is None else default_headers)
         self.verify = verify
+        self.stateless = stateless
+        self.navigation_headers = navigation_headers
         self._cycle = itertools.cycle(profiles)
         self._session: Optional[AsyncSession] = None
 
@@ -161,10 +174,17 @@ class FastFetcher(BaseFetcher):
         session = await self._get_session()
         profile = kwargs.pop("impersonate", None) or self.profile_for(url)
         http_version = normalize_http_version(kwargs.pop("http_version", None)) or self.http_version
+        use_stateless = bool(kwargs.pop("stateless", self.stateless))
+        use_nav_headers = bool(kwargs.pop("navigation_headers", self.navigation_headers))
         if http_version in ("v3", "v3only") and not url.lower().startswith("https://"):
             http_version = None  # HTTP/3 runs over QUIC, which is TLS-only: plain http:// keeps the default
         start_time = time.perf_counter()
-        if headers:
+        if use_nav_headers and method.upper() == "GET":
+            req_headers = dict(NAVIGATION_HEADERS)
+            req_headers.update(self.default_headers)
+            if headers:
+                req_headers.update(headers)
+        elif headers:
             req_headers = dict(self.default_headers)
             req_headers.update(headers)
         else:
@@ -184,6 +204,7 @@ class FastFetcher(BaseFetcher):
                 params=params,
                 impersonate=cast(Any, profile),        # validated by curl_cffi at request time
                 http_version=_curl_http_version(http_version),
+                discard_cookies=use_stateless,
             )
         except Exception as exc:
             global_metrics.inc("fetch_tier1_errors")
