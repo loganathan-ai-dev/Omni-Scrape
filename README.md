@@ -411,7 +411,7 @@ Trafilatura is scored on article metadata only (title, author, date). The extrac
 - One subprocess per (tool, suite); competitor tools live in separate environments built by `python -m benchmarks envs`. Each tool runs through its default adapter in `benchmarks/adapters/`, untuned.
 - Crawl suite: a local server with 300 pages, 5-25 ms latency, a `robots.txt`, duplicate links and flaky pages. Coverage, duplicates and robots violations are counted **server-side**, not by the tool.
 - The render suite reports OmniScrape's shared and isolated browser contexts separately.
-- The run was made at commit `215967f` with release fixes applied but not yet committed (`git_dirty`). The package version had not been bumped, so OmniScrape reports 0.1.0.
+- The run was made at commit `215967f` with release fixes applied but not yet committed (`git_dirty`). The package version had not been bumped yet, so the JSON reports OmniScrape as 0.1.0; the library code is the code released as 0.2.0 (no source file changed after the run started).
 - Numbers from different runs and machines are not directly comparable. The previous run (`20261127-183312-release-0.1.0`, kept in `benchmarks/published/2026-11-27-release/`, with an earlier run of that day in `benchmarks/published/2026-11-27/`) shows how much they move: Scrapling 0.5.1 parsed at 338.1 pages/s there and 393.1 here. Browser and network suites vary even more.
 - LLM extraction is opt-in and has an opt-in benchmark hook (`omniscrape-llm`, `omniscrape-llm-hybrid`; see `benchmarks/README.md`). No LLM extraction numbers have been published yet.
 

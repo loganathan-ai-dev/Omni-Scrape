@@ -54,12 +54,12 @@ Releases use PyPI **Trusted Publishing** (no API tokens stored in GitHub).
 6. Tag and push:
 
    ```bash
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v<version>        # for example v0.2.0: must equal src/omniscrape/_version.py
+   git push origin v<version>
    ```
 
    The **Release** workflow checks the tag matches `src/omniscrape/_version.py`, builds, publishes to PyPI
-   and then creates the GitHub Release from `docs/RELEASE_NOTES_0.1.0.md`.
+   and then creates the GitHub Release from `docs/RELEASE_NOTES_<version>.md`.
 7. Verify in a clean environment: `pip install omni-scraper && omniscrape --version`.
 
 Manual dry run: Actions → **Release** → *Run workflow* → target `testpypi`.

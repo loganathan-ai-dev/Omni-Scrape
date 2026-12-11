@@ -40,4 +40,6 @@ async def test_scrape_api_mocked():
 
 def test_version_exported():
     assert hasattr(omniscrape, "__version__")
-    assert omniscrape.__version__ == "0.1.0"
+    import re
+
+    assert re.fullmatch(r"\d+\.\d+\.\d+", omniscrape.__version__)

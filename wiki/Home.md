@@ -189,7 +189,7 @@ flowchart LR
 - [ ] **Handle blocks explicitly**: blocked responses carry `defense_detected`; nothing silently passes a challenge page
       off as content.
 - [ ] **Keep stdout for data**: logs go to stderr, so `omniscrape get URL -f json | jq` and the MCP stdio transport stay clean.
-- [ ] **Pin the version** in production: `omni-scraper==0.1.0`. Python 3.11 to 3.13; HTTP/3 needs `curl_cffi>=0.15`
+- [ ] **Pin the version** in production: `omni-scraper==0.2.0`. Python 3.11 to 3.13; HTTP/3 needs `curl_cffi>=0.15`
       (installed by default).
 
 ## Limits and responsible use

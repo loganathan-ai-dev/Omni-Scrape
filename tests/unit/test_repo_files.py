@@ -157,3 +157,18 @@ def test_readme_has_no_stale_install_instructions():
     import re
 
     assert re.search(r"omni-scrape(?!r)", readme) is None
+
+
+# ------------------------------------------------------------------ release metadata stays consistent
+def test_version_is_the_same_everywhere_and_documented():
+    import json
+    import re
+
+    version = re.search(r'__version__ = "(.+?)"', (ROOT / "src/omniscrape/_version.py").read_text()).group(1)
+    assert re.fullmatch(r"\d+\.\d+\.\d+", version)
+    assert json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["version"] == version
+    assert re.search(rf"^version: {re.escape(version)}$", (ROOT / "CITATION.cff").read_text(), re.M)
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert re.search(rf"^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}$", changelog, re.M)
+    assert f"[{version}]: https://github.com/loganathan-ai-dev/Omni-Scrape/releases/tag/v{version}" in changelog
+    assert (ROOT / "docs" / f"RELEASE_NOTES_{version}.md").exists()   # the Release workflow uses it as the notes

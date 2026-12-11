@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
 ### Added
 - **LLM extraction foundation (`omniscrape.llm`)**: the `LLMProvider` protocol (one `complete(system, user, schema, max_tokens)` call that returns a schema-validated `Completion`), `LLMUsage` token accounting and `LLMExtraction` provenance types, and an `LLMError` family (`LLMNotInstalledError`, `LLMRefusalError`, `LLMOutputError`, `LLMBudgetError`). Importing `omniscrape` still loads no LLM SDK. Provider adapters and `extract_llm` follow in later commits.
 - **`ClaudeProvider`** (`pip install "omni-scraper[claude]"`, `anthropic>=2.0.0,<3`): default model `claude-opus-5-5` at effort `low`; structured output through `output_config.format`, validated locally so a bad or truncated answer keeps its billed usage; the system prompt is marked for prompt caching (effective only above the model's minimum cacheable length); server-side refusal fallbacks are on by default (`fallbacks=None` turns them off, a list picks the models); usage is summed across fallback attempts and priced from a built-in table (`prices=` overrides it); SDK errors surface as `LLMProviderError`. New `ModelPrice`, `LLMProviderError`, `Completion.error` / `.refused`.
@@ -108,5 +110,6 @@ First public release. Published on PyPI as **`omni-scraper`** (`import omniscrap
   `Product.original_price`, `discount_percent`, `specifications` and `category_path` fields.
 - The unused core dependencies `orjson` and `beautifulsoup4`.
 
-[Unreleased]: https://github.com/loganathan-ai-dev/Omni-Scrape/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/loganathan-ai-dev/Omni-Scrape/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/loganathan-ai-dev/Omni-Scrape/releases/tag/v0.2.0
 [0.1.0]: https://github.com/loganathan-ai-dev/Omni-Scrape/releases/tag/v0.1.0
