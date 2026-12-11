@@ -3,8 +3,8 @@ message: "If you use OmniScrape in research or a publication, please cite it as 
 title: "OmniScrape"
 abstract: "Adaptive web scraping for Python: tiered fetching, self-healing selectors, zero-config extraction, LLM-ready Markdown and a polite resumable crawler."
 type: software
-version: 0.1.0
-date-released: 2026-11-27
+version: 0.2.0
+date-released: 2026-12-11
 license: MIT
 authors:
   - family-names: "M"
