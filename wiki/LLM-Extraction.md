@@ -6,8 +6,9 @@ runs unless you install a provider extra and call it, and `import omniscrape` ne
 
 > **Page content leaves your machine.** `extract_llm` sends the page's Markdown (and a summary of its JSON-LD,
 > Microdata and OpenGraph data) to the provider you choose; `generate_schema` sends a condensed copy of the sample
-> pages' DOM. Cookies, request headers, `<meta>` tags, scripts and hidden form inputs are never sent. Check that
-> your provider's terms fit the pages you scrape.
+> pages' DOM. Cookies, request headers, `<meta name=...>` tags (where CSRF tokens live), scripts and hidden form
+> inputs are never sent; OpenGraph (`og:*`, `product:*`) values are, and link URLs in the Markdown keep their query
+> strings (they are page content). Check that your provider's terms fit the pages you scrape.
 
 ## Install
 
@@ -54,7 +55,9 @@ takes a key as a CLI flag and never logs one. `OMNISCRAPE_LLM_MODEL` sets the de
 `make_provider()`, the CLI and the MCP server. The default Claude model is a starting point: measure on your own
 pages before relying on it (see [Cost](#cost)).
 
-`ClaudeProvider` uses structured outputs validated locally, caches the fixed system prompt, and enables
+`ClaudeProvider` uses structured outputs validated locally, marks the system prompt for prompt caching (that only
+takes effect once the system prompt plus your `instructions` pass the model's minimum cacheable length, so expect no
+cache reads with the short built-in prompts), and enables
 server-side refusal fallbacks by default (they work on the Claude API and on Claude Models on Google Cloud, not on
 Bedrock, Vertex or Foundry: for those pass your own `client=` and `fallbacks=None`). `LiteLLMProvider` retries
 only retryable errors, leaves `drop_params` off so unsupported parameters fail loudly, and subtracts cached tokens
@@ -124,12 +127,13 @@ await extract_llm_many(urls, Mug, provider=p, budget=budget, cache=True)
   step, so concurrent calls cannot all pass the check; the overshoot is bounded by the output of calls already in
   flight. **Cost limits fail closed**: if a call came back without a price (LiteLLM often has none for new models,
   or pass `prices=` to the provider), the cost limit can no longer be enforced and further calls raise
-  `LLMBudgetError`; use `max_tokens` there.
+  `LLMBudgetError`; use `max_tokens` there. Costs are only known after a call returns, so `max_cost_usd` can be
+  overshot by the cost of the calls in flight (up to `concurrency` of them); size it with that in mind.
 * `cache=True` (or a path, or an `LLMCache`) stores successful answers in SQLite (default
   `~/.omniscrape/llm_cache.db`, 30-day TTL). The key covers the whole prompt, your schema, the provider's model and
   settings and the prompt version. It is off by default so extracted page data is never written to disk silently.
 * `estimate_llm(source, Schema, provider=...)` (and `--dry-run` on the CLI) reports what would be sent: whether
-  the model is needed, which fields it would fill, an estimated input size and, for priced providers, an upper
+  the model is needed, which fields it would fill, an estimated input size and, for priced providers, a rough worst-case
   bound on cost. Sizes are a deterministic estimate (about 3 characters per token), not the provider's tokenizer.
 
 ## Write selectors once: `generate_schema`
@@ -137,7 +141,7 @@ await extract_llm_many(urls, Mug, provider=p, budget=budget, cache=True)
 For a site you scrape repeatedly, pay for the model once:
 
 ```python
-from omniscrape import generate_schema, extract_with
+from omniscrape import GeneratedSchema, extract_with, generate_schema
 
 gen = await generate_schema([url1, url2, url3], Product, provider=ClaudeProvider())
 gen.save("product.selectors.json")                       # plain JSON, no timestamps
@@ -162,10 +166,14 @@ Requirements and limits: server-rendered HTML (fetch JavaScript sites with a bro
 pages of the same kind, at most 40 fields and one level of nested models.
 
 **Selector safety.** Selectors written by a model are untrusted. They are length-capped, must compile, may not use
-`::text`/`::attr`, generated class names, the `preceding`/`following` axes, `count()`/`id()`, unions beyond a few
-terms, sibling combinators or long descendant chains, and loaded files are re-checked. lxml cannot interrupt a
-running query, so these static limits are the real guard; if you generate schemas from hostile sites, run
-`generate_schema` in a worker process with a timeout.
+`::text`/`::attr`, generated class names, the `preceding`/`following` axes, sibling searches other than
+`following-sibling::name[1]`, descendant or sibling searches inside predicates, `count()`/`id()`, unions beyond a
+few terms, `~`/`+` combinators, more than two structural pseudo-classes or long descendant chains. A generated
+schema file may only contain `selector`/`xpath`, `type`, `attr`, `all` and nested `schema` (no `regex`, which would
+run on page text), and `GeneratedSchema.load` re-checks all of it. These are static limits: lxml cannot interrupt a
+running query and they do not prove a selector is cheap on every page. Treat a `gen.json` from someone else as
+untrusted code, and for hostile sites run `generate_schema` (and `extract_with` on untrusted files) in a worker
+process with a timeout.
 
 ## From a JSON Schema (CLI and MCP)
 
@@ -204,5 +212,6 @@ data that matters. Model output is never executed; selectors are only evaluated 
 ## Cost
 
 Cost depends on the model, page size and how much the rules already find, so no per-page figure is published here
-yet. Use `--dry-run` / `estimate_llm` for an upper bound on your own pages, `LLMResult.usage` after a run, and
+yet. Use `--dry-run` / `estimate_llm` for a rough worst-case estimate on your own pages (it ignores prompt-cache
+pricing and fallback re-runs), `LLMResult.usage` after a run, and
 `LLMBudget` to cap spending. `generate_schema` is a one-off cost per site; `extract_with` afterwards is free.

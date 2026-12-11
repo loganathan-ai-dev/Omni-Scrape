@@ -229,3 +229,32 @@ def test_cache_identity_and_output_ceiling():
     assert "claude-opus-4-8" in ClaudeProvider(fallbacks=["claude-opus-4-8"]).cache_identity
     assert "sk-" not in ClaudeProvider(api_key="sk-secret").cache_identity
 
+
+
+async def test_sdk_streaming_required_value_error_is_wrapped():
+    p, create = provider(None)
+    create.side_effect = ValueError("Streaming is required for operations that may take longer than 10 minutes")
+    with pytest.raises(LLMProviderError) as info:
+        await p.complete("s", "u", Item)
+    assert info.value.retryable is False
+    p, create = provider(None)
+    create.side_effect = ValueError("something unrelated")
+    with pytest.raises(ValueError):
+        await p.complete("s", "u", Item)
+
+
+def test_fallback_target_models_are_priced():
+    p = ClaudeProvider()
+    for m in ("claude-fable-5-1", "claude-opus-4-7", "claude-opus-4-6", "claude-sonnet-4-6"):
+        assert m in p.prices
+
+
+async def test_haiku_is_priced_up_to_100k_prompt_tokens_and_unpriced_beyond():
+    assert "claude-haiku-5-5" in ClaudeProvider().prices
+    small = {"input_tokens": 10_000, "output_tokens": 1_000, "cache_read_input_tokens": 0,
+             "cache_creation_input_tokens": 0}
+    p, _ = provider(message(model="claude-haiku-5-5", usage=small))
+    assert (await p.complete("s", "u", Item)).usage.cost_usd == pytest.approx((10_000 * 0.10 + 1_000 * 0.50) / 1e6)
+    big = {**small, "input_tokens": 150_000}
+    p, _ = provider(message(model="claude-haiku-5-5", usage=big))
+    assert (await p.complete("s", "u", Item)).usage.cost_usd is None

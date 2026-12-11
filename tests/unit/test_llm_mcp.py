@@ -124,3 +124,20 @@ def test_bad_budget_env_values_fail_at_startup(enabled, monkeypatch):
     monkeypatch.setenv("OMNISCRAPE_MCP_LLM_MAX_TOKENS", "lots")
     with pytest.raises(SystemExit, match="OMNISCRAPE_MCP_LLM_MAX_TOKENS"):
         run_mcp_server()
+
+
+@pytest.mark.parametrize("value", ["0", "false", "No", "off", "  "])
+def test_cache_env_off_values_never_create_a_file(enabled, monkeypatch, tmp_path, value):
+    enabled(FakeProvider())
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("OMNISCRAPE_MCP_LLM_CACHE", value)
+    build_server()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_cache_env_path_value_creates_that_file(enabled, monkeypatch, tmp_path):
+    enabled(FakeProvider())
+    db = tmp_path / "mcp-cache.db"
+    monkeypatch.setenv("OMNISCRAPE_MCP_LLM_CACHE", str(db))
+    build_server()
+    assert db.exists()

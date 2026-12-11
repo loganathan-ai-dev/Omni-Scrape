@@ -85,6 +85,7 @@ SLOW_SECONDS = 1.0
 Kind = Literal["text", "url", "number", "integer", "price", "date", "bool"]
 _KIND_TO_TYPE = {"text": "text", "url": "url", "number": "float", "integer": "int", "price": "price",
                  "date": "date", "bool": "bool"}
+_SPEC_KEYS = {"selector", "xpath", "type", "attr", "all", "schema"}
 _CLASS_RE = re.compile(r"\.([A-Za-z_][\w-]*)")
 _ID_RE = re.compile(r"#([A-Za-z_][\w-]*)")
 
@@ -251,6 +252,8 @@ def _css_too_complex(q: str) -> Optional[str]:
     parsed = parse(q)
     if len(parsed) > 3:
         return "css has too many comma-separated selectors"
+    if len(_STRUCTURAL_PSEUDO.findall(_QUOTED.sub("''", q))) > 2:
+        return "css uses too many structural pseudo-classes (:nth-*, :first-*, :last-*, :only-*)"
 
     def walk(node: Any, counts: dict[str, int]) -> Optional[str]:
         if not isinstance(node, CombinedSelector):
@@ -274,6 +277,47 @@ def _css_too_complex(q: str) -> Optional[str]:
     return None
 
 
+_QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"")
+_STRUCTURAL_PSEUDO = re.compile(r":(?:nth-|first-|last-|only-)")
+_SIBLING_AXIS = re.compile(r"(?:following|preceding)-sibling::([\w*:.-]+)(\[1\])?")
+_PREDICATE_BANNED = ("//", "descendant", "ancestor", "-sibling::", "preceding", "following")
+
+
+def _predicates(q: str) -> list[str]:
+    """The text inside every ``[...]`` of a (quote-stripped) XPath, nested ones included."""
+    out: list[str] = []
+    stack: list[int] = []
+    for i, ch in enumerate(q):
+        if ch == "[":
+            stack.append(i)
+        elif ch == "]" and stack:
+            out.append(q[stack.pop() + 1:i])
+    return out
+
+
+def _xpath_too_expensive(q: str) -> Optional[str]:
+    """Static caps on XPath that evaluates in super-linear time (lxml cannot be interrupted once running)."""
+    plain = _QUOTED.sub("''", q)               # string literals never count as structure
+    if "$" in plain or "document(" in plain:
+        return "xpath uses variables or document()"
+    preds = _predicates(plain)
+    if len(preds) > 4:
+        return "xpath has too many predicates"
+    for body in preds:
+        if any(bad in body for bad in _PREDICATE_BANNED):
+            return "xpath has a descendant, ancestor or sibling search inside a predicate"
+    if plain.count("//") > 3 or plain.count("|") > 2:
+        return "xpath is too complex (too many descendant steps or unions)"
+    if re.search(r"(?<![-\w])(preceding|following)::", plain):
+        return "xpath uses the preceding/following axes (slow); use ...-sibling::name[1] or a css selector"
+    for m in _SIBLING_AXIS.finditer(plain):
+        if not m.group(2):
+            return "xpath sibling axes must select a single neighbour, e.g. following-sibling::span[1]"
+    if re.search(r"(?<![-\w])(count|id)\(", plain) or re.search(r"(?<![:\w-])[A-Za-z_][\w-]*:(?!:)[\w-]+\(", plain):
+        return "xpath uses a disallowed function"
+    return None
+
+
 def check_selector(query: str, *, xpath: bool, nested: bool = False) -> Optional[str]:
     """Why a model-written selector is unacceptable, or ``None``. Nothing is executed beyond compiling."""
     q = query.strip()
@@ -283,18 +327,9 @@ def check_selector(query: str, *, xpath: bool, nested: bool = False) -> Optional
         return f"selector longer than {MAX_SELECTOR_LEN} characters"
     try:
         if xpath:
-            if "$" in q or "document(" in q:
-                return "xpath uses variables or document()"
-            if re.search(r"\[[^\]]*(//|descendant|ancestor|preceding::|following::)", q):
-                return "xpath has a descendant search inside a predicate"
-            if q.count("[") > 4:
-                return "xpath has too many predicates"
-            if q.count("//") > 3 or q.count("|") > 2:
-                return "xpath is too complex (too many descendant steps or unions)"
-            if re.search(r"(?<![-\w])(preceding|following)::", q):
-                return "xpath uses the preceding/following axes (slow); use sibling axes or a css selector"
-            if re.search(r"(?<![-\w])(count|id)\(", q) or re.search(r"(?<![:\w-])[A-Za-z_][\w-]*:(?!:)[\w-]+\(", q):
-                return "xpath uses a disallowed function"
+            why = _xpath_too_expensive(q)
+            if why:
+                return why
             if nested and not q.startswith("."):
                 return "a nested xpath must be relative and start with '.'"
             lxml.etree.XPath(q)
@@ -754,6 +789,15 @@ class GeneratedSchema(BaseModel):
         def check(name: str, spec: Any, nested: bool) -> None:
             if not isinstance(spec, dict):
                 raise ConfigError(f"{name}: selector spec must be an object")
+            unknown = sorted(set(spec) - _SPEC_KEYS)
+            if unknown:                      # `regex` (ReDoS on page text), `default`, `required`, ...
+                raise ConfigError(f"{name}: unsupported key(s) {unknown} in a generated selector spec")
+            if spec.get("type") not in _KIND_TO_TYPE.values():
+                raise ConfigError(f"{name}: unsupported type {spec.get('type')!r}")
+            if spec.get("schema") is not None and not isinstance(spec["schema"], dict):
+                raise ConfigError(f"{name}: schema must be an object")
+            if "selector" in spec and "xpath" in spec:
+                raise ConfigError(f"{name}: give either selector or xpath, not both")
             q, is_xpath = (spec["xpath"], True) if spec.get("xpath") else (spec.get("selector"), False)
             if not isinstance(q, str):
                 raise ConfigError(f"{name}: no selector")

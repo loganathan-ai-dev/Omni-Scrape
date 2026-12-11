@@ -45,14 +45,14 @@ pip install omni-scraper                 # the import and the command are both `
 | | |
 |---|---|
 | **Selector healing** | 100% of 1,377 deliberately broken selectors recovered, 0 wrong elements (Scrapling 0.5.1: 85.3%, 202 wrong) |
-| **Parsing speed** | 474.6 pages/s vs Scrapling's 338.1 on the same 143-page corpus |
-| **Crawling** | 178.5 pages/s on a 300-page local site, 0 `robots.txt` violations, 0 duplicate requests |
+| **Parsing speed** | 466.6 pages/s vs Scrapling's 393.1 on the same 143-page corpus (the bare selectolax parser is faster) |
+| **Crawling** | 180.2 pages/s on a 300-page local site, 0 `robots.txt` violations, 0 duplicate requests |
 | **Content quality** | Main-content Markdown F1 0.9903 (Trafilatura 0.9807); product extraction F1 1.000 |
 | **Page types** | 9 page types detected; 11 kinds of data extracted without selectors (products and articles through FAQs, contacts and tables) |
 | **Agents** | 11-tool MCP server (plus 2 opt-in LLM tools), agent skill and Claude Code plugin |
 
-Numbers come from the committed benchmark run of 2026-11-27; method, caveats and the rows OmniScrape does *not* win
-are on [[Benchmarks]].
+Numbers come from the committed benchmark run of 2026-12-11 (`20261211-163036-rival-recheck`); method, caveats and
+the rows OmniScrape does *not* win are on [[Benchmarks]].
 
 ## Quick start
 
@@ -214,7 +214,7 @@ heuristic (141 of 143 labelled benchmark pages correct). See [[Comparison]] for 
 | [[Markdown-and-Agents]] | `fit_markdown`, chunking, CLI and MCP overview, agent skills and the Claude Code plugin |
 | [[CLI-Reference]] | Every `omniscrape` command and flag, including `curl` |
 | [[MCP-Server]] | The eleven MCP tools (plus two opt-in LLM tools), transports, Claude Code and Claude Desktop setup |
-| [[Benchmarks]] | Published results against Scrapling and Trafilatura, methodology, how to reproduce |
+| [[Benchmarks]] | Published results against Scrapling, Trafilatura, Crawl4AI, Scrapy, Crawlee and parser/Markdown baselines, methodology, how to reproduce |
 | [[Comparison]] | Feature comparison with Scrapling, Crawl4AI, Scrapy, Crawlee and Trafilatura |
 | [[FAQ-and-Troubleshooting]] | Common problems and fixes |
 | [[Contributing]] | Dev setup and contribution guidelines |

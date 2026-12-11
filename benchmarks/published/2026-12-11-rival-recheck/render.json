@@ -1,0 +1,83 @@
+{
+ "suite": "render",
+ "params": {
+  "pages": 60,
+  "concurrency": 4,
+  "page": "inline-script hydration"
+ },
+ "notes": [
+  "Cold batch: includes browser launch, so it measures what a one-off job costs.",
+  "Each tool uses its own browser path (OmniScrape tier 2, Crawl4AI AsyncWebCrawler, Scrapling AsyncStealthySession).",
+  "omniscrape shares one browser context and reuses tabs, like the other tools' sessions; omniscrape-isolated is OmniScrape's default (a fresh context per page, no shared cookies)."
+ ],
+ "tools": {
+  "omniscrape": {
+   "ok": true,
+   "version": "0.1.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 878.6,
+   "rss_after_import_mb": 26.7,
+   "import_seconds": 0.0047,
+   "wall_seconds": 4.839,
+   "memory_sampled": true,
+   "rendered_ok": 60,
+   "total": 60,
+   "success_rate": 1.0,
+   "seconds": 4.31,
+   "pages_per_sec": 13.91,
+   "failures": []
+  },
+  "omniscrape-isolated": {
+   "ok": true,
+   "version": "0.1.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 598.4,
+   "rss_after_import_mb": 26.8,
+   "import_seconds": 0.005,
+   "wall_seconds": 4.842,
+   "memory_sampled": true,
+   "rendered_ok": 60,
+   "total": 60,
+   "success_rate": 1.0,
+   "seconds": 4.34,
+   "pages_per_sec": 13.82,
+   "failures": []
+  },
+  "crawl4ai": {
+   "ok": true,
+   "version": "0.9.6",
+   "python": "3.12.13",
+   "where": "env:crawl4ai",
+   "peak_rss_mb": 916.7,
+   "rss_after_import_mb": 101.9,
+   "import_seconds": 1.9393,
+   "wall_seconds": 12.305,
+   "memory_sampled": true,
+   "rendered_ok": 60,
+   "total": 60,
+   "success_rate": 1.0,
+   "seconds": 9.78,
+   "pages_per_sec": 6.13,
+   "failures": []
+  },
+  "scrapling": {
+   "ok": true,
+   "version": "0.5.1",
+   "python": "3.12.13",
+   "where": "env:scrapling",
+   "peak_rss_mb": 1135.5,
+   "rss_after_import_mb": 31.7,
+   "import_seconds": 0.1298,
+   "wall_seconds": 6.354,
+   "memory_sampled": true,
+   "rendered_ok": 60,
+   "total": 60,
+   "success_rate": 1.0,
+   "seconds": 5.76,
+   "pages_per_sec": 10.41,
+   "failures": []
+  }
+ }
+}

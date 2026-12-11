@@ -34,7 +34,15 @@ DEFAULT_PRICES: dict[str, ModelPrice] = {
     "claude-sonnet-5-5": ModelPrice(input=2.0, output=10.0, cache_read=0.10, cache_write=2.50),
     "claude-sonnet-5": ModelPrice(input=2.0, output=10.0, cache_read=0.20, cache_write=2.50),
     "claude-fable-5-2": ModelPrice(input=8.0, output=40.0, cache_read=0.20, cache_write=10.0),
-    # Haiku 5.5 is not listed: its price is tiered above 100K input tokens, which ModelPrice cannot express.
+    # Models a "default" server-side fallback may route to. Cache prices are derived (0.1x read, 1.25x write).
+    "claude-fable-5-1": ModelPrice(input=10.0, output=50.0, cache_read=1.0, cache_write=12.5),
+    "claude-opus-4-7": ModelPrice(input=5.0, output=25.0, cache_read=0.50, cache_write=6.25),
+    "claude-opus-4-6": ModelPrice(input=5.0, output=25.0, cache_read=0.50, cache_write=6.25),
+    "claude-sonnet-4-6": ModelPrice(input=3.0, output=15.0, cache_read=0.30, cache_write=3.75),
+    # Haiku 5.5: $0.10 / $0.50 per MTok for prompts up to 100K tokens (cache prices derived: 0.1x read, 1.25x
+    # write). Longer prompts cost more, so those calls are left unpriced instead of mispriced.
+    "claude-haiku-5-5": ModelPrice(input=0.10, output=0.50, cache_read=0.01, cache_write=0.125,
+                                   max_prompt_tokens=100_000),
 }
 
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
@@ -165,7 +173,7 @@ class ClaudeProvider:
                 requests=0,
             )
             price = self.prices.get(model)
-            piece.cost_usd = price.cost(piece) if price else None
+            piece.cost_usd = price.cost(piece) if price is not None and price.covers(piece) else None
             piece.requests = 1
             total = total + piece
         total.requests = 1   # one API call, even when the server tried several models
@@ -198,6 +206,11 @@ class ClaudeProvider:
             ) from e
         except sdk.APIConnectionError as e:
             raise LLMProviderError(f"Claude API connection error: {e}", retryable=True) from e
+        except ValueError as e:
+            # e.g. "Streaming is required for operations that may take longer than 10 minutes" on old models
+            if "treaming" not in str(e):
+                raise
+            raise LLMProviderError(f"Claude client refused the request: {e}", retryable=False) from e
         except sdk.AnthropicError as e:  # CredentialsError, APIResponseValidationError, ...
             raise LLMProviderError(f"Claude client error: {e}", retryable=False) from e
         except TypeError as e:

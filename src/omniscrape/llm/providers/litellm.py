@@ -254,7 +254,7 @@ class LiteLLMProvider:
             requests=1,
         )
         price = self.prices.get(self.model)
-        if price is not None:
+        if price is not None and price.covers(usage):
             usage.cost_usd = price.cost(usage)
         else:
             cost = (getattr(resp, "_hidden_params", None) or {}).get("response_cost")

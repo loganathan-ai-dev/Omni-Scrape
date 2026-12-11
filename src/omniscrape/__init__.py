@@ -48,7 +48,7 @@ if TYPE_CHECKING:
     from omniscrape.llm.factory import make_provider
     from omniscrape.llm.jsonschema import json_schema_to_model
     from omniscrape.llm.models import LLMResult, LLMUsage
-    from omniscrape.llm.pipeline import extract_llm, extract_llm_many, extract_llm_sync
+    from omniscrape.llm.pipeline import estimate_llm, extract_llm, extract_llm_many, extract_llm_sync
     from omniscrape.llm.providers.claude import ClaudeProvider
     from omniscrape.llm.providers.litellm import LiteLLMProvider
     from omniscrape.llm.schema_gen import (
@@ -121,6 +121,7 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "create_fetcher": ("omniscrape.fetchers.registry", "create_fetcher"),
     "register_fetcher": ("omniscrape.fetchers.registry", "register_fetcher"),
     "StealthFetcher": ("omniscrape.fetchers.stealth", "StealthFetcher"),
+    "estimate_llm": ("omniscrape.llm.pipeline", "estimate_llm"),
     "extract_llm": ("omniscrape.llm.pipeline", "extract_llm"),
     "extract_llm_many": ("omniscrape.llm.pipeline", "extract_llm_many"),
     "extract_llm_sync": ("omniscrape.llm.pipeline", "extract_llm_sync"),
@@ -234,6 +235,7 @@ __all__ = [
     "parse_unit",
     "parse_date",
     "html_to_markdown",
+    "estimate_llm",
     "extract_llm",
     "extract_llm_many",
     "extract_llm_sync",

@@ -60,6 +60,14 @@ class ModelPrice(BaseModel):
     output: float
     cache_read: float = 0.0
     cache_write: float = 0.0
+    # Some models charge more for long prompts. Above this many prompt tokens the price does not apply and the
+    # cost of that call is reported as unknown (``None``) rather than wrong.
+    max_prompt_tokens: Optional[int] = None
+
+    def covers(self, usage: LLMUsage) -> bool:
+        if self.max_prompt_tokens is None:
+            return True
+        return usage.input_tokens + usage.cache_read_tokens + usage.cache_write_tokens <= self.max_prompt_tokens
 
     def cost(self, usage: LLMUsage) -> float:
         return (

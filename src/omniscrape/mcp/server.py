@@ -84,8 +84,13 @@ def _register_llm_tools(mcp: Any, fetch_page: Any, ToolError: Any) -> None:
         max_cost_usd=_env_number("OMNISCRAPE_MCP_LLM_MAX_COST", float, None),
     )
     call_cap = _env_number("OMNISCRAPE_MCP_LLM_CALL_MAX_TOKENS", int, DEFAULT_CALL_TOKENS)
-    cache_env = os.environ.get("OMNISCRAPE_MCP_LLM_CACHE", "")
-    cache = LLMCache(None if cache_env in ("1", "true") else cache_env) if cache_env else None
+    cache_env = os.environ.get("OMNISCRAPE_MCP_LLM_CACHE", "").strip()
+    if cache_env.lower() in ("", "0", "false", "no", "off"):
+        cache = None
+    elif cache_env.lower() in ("1", "true", "yes", "on"):
+        cache = LLMCache()                       # default path: ~/.omniscrape/llm_cache.db
+    else:
+        cache = LLMCache(cache_env)              # anything else is a file path
 
     def call_budget() -> Any:
         return LLMBudget(max_tokens=call_cap, parent=server_budget)

@@ -5,7 +5,7 @@ import pytest
 
 import omniscrape
 
-NEW = ["extract_llm", "extract_llm_many", "extract_llm_sync", "generate_schema", "generate_schema_sync", "extract_with",
+NEW = ["estimate_llm", "extract_llm", "extract_llm_many", "extract_llm_sync", "generate_schema", "generate_schema_sync", "extract_with",
        "GeneratedSchema", "LLMBudget", "LLMCache", "LLMResult", "LLMUsage", "ClaudeProvider", "LiteLLMProvider",
        "make_provider", "json_schema_to_model"]
 

@@ -142,8 +142,31 @@ def _check_fetch(fetch: FetchResult) -> None:
         raise ServerError(f"HTTP {fetch.status_code} for {fetch.url}", status_code=fetch.status_code)
 
 
+_WARMED = False
+
+
+def _warm_imports() -> None:
+    """Import, once and on the calling thread, what ``build_scrape_result`` imports lazily.
+
+    Several pages are scraped on worker threads at the same time; if two threads trigger those first imports
+    together, Python can report an import deadlock.
+    """
+    global _WARMED
+    if _WARMED:
+        return
+    import omniscrape.content.markdown  # noqa: F401
+    import omniscrape.extract.entities  # noqa: F401
+    import omniscrape.extract.product  # noqa: F401
+    import omniscrape.parsers.selector  # noqa: F401
+    import omniscrape.parsers.semantic  # noqa: F401
+
+    _WARMED = True
+
+
 async def _to_page(run: _Run, source: Source, url: Optional[str]) -> ScrapeResult:
     from omniscrape.client import build_scrape_result
+
+    _warm_imports()
 
     if isinstance(source, ScrapeResult):
         if source.status_code >= 400:
@@ -277,7 +300,7 @@ async def _extract_one(run: _Run, source: Source, url: Optional[str]) -> LLMResu
     }
     if prep.data is not None:
         return LLMResult[schema](  # type: ignore[valid-type]
-            data=prep.data, fields_from_rules=list(plan.known), model=base["requested_model"], warnings=warnings, **base,
+            data=prep.data, fields_from_rules=list(plan.known), model="", warnings=warnings, **base,
         )
     assert prep.call_schema is not None and prep.prompt is not None
     call_schema, prompt = prep.call_schema, prep.prompt
@@ -468,8 +491,9 @@ async def estimate_llm(
     """What ``extract_llm`` would do for this page, without calling any model (a URL is still fetched).
 
     Token counts are the deterministic ~3-characters-per-token estimate, not the provider's tokenizer.
-    ``est_max_cost_usd`` is only given when the provider carries a price for its model; it assumes the
-    full ``max_tokens`` of output and one retry.
+    ``est_max_cost_usd`` is a rough worst-case estimate (not a guarantee), only given when the provider carries a
+    price for its model: two attempts' input plus the full output of both attempts; it ignores prompt-cache
+    pricing and server-side fallback re-runs.
     """
     run = _make_run(
         schema, provider=provider if provider is not None else _NoProvider(), mode=mode, client=client, cache=None,
@@ -492,8 +516,12 @@ async def estimate_llm(
             prices = getattr(prov, "prices", None) or {}
             price = prices.get(getattr(prov, "model", ""))
             if price is not None and out["max_output_tokens"]:
-                usage = LLMUsage(input_tokens=prep.prompt.est_tokens, output_tokens=out["max_output_tokens"])
-                out["est_max_cost_usd"] = round(price.cost(usage) * 2, 6)
+                # worst case without cache or fallback effects: two attempts' input, plus the first attempt's full
+                # output and a second attempt at the larger truncation-retry limit
+                retry_out = _bigger_max_tokens(prov) or out["max_output_tokens"]
+                usage = LLMUsage(input_tokens=prep.prompt.est_tokens * 2,
+                                 output_tokens=out["max_output_tokens"] + retry_out)
+                out["est_max_cost_usd"] = round(price.cost(usage), 6)
         return out
     finally:
         await run.aclose()

@@ -100,3 +100,10 @@ def test_claude_missing_sdk_raises_helpful_error(monkeypatch):
     monkeypatch.setitem(sys.modules, "anthropic", None)
     with pytest.raises(LLMNotInstalledError, match=r"omni-scraper\[claude\]"):
         ClaudeProvider()
+
+
+def test_price_with_a_prompt_limit_does_not_apply_above_it():
+    price = ModelPrice(input=1, output=1, max_prompt_tokens=1000)
+    assert price.covers(LLMUsage(input_tokens=900, cache_read_tokens=100))
+    assert not price.covers(LLMUsage(input_tokens=900, cache_read_tokens=101))
+    assert ModelPrice(input=1, output=1).covers(LLMUsage(input_tokens=10**9))

@@ -564,3 +564,60 @@ def test_css_descendant_rewrite_matches_the_original_translation_on_wide_and_dee
             got = [e._node for e in sel.css(q)]
             assert got == expected, q
     assert "descendant-or-self::*/" not in css_to_xpath("div span")
+
+
+# ------------------------------------------------------------------ css rewrite must not touch string literals
+def test_css_descendant_rewrite_leaves_attribute_values_alone():
+    from omniscrape.parsers.selector import Selector
+
+    html = ('<html><body><div title="a/descendant-or-self::*/b"><p>hit</p></div></body></html>')
+    assert [e.text for e in Selector(html).css('div[title="a/descendant-or-self::*/b"] p')] == ["hit"]
+
+
+# ------------------------------------------------------------------ generated-schema selector safety (LLM feature)
+@pytest.mark.parametrize("q", [
+    "//li/following-sibling::li",
+    "//li[not(preceding-sibling::li[@class='zz'])]",
+    "//li[a[1] or .//b]",                                  # a nested bracket used to hide the descendant search
+    "//li[a[b[.//c]]]",
+    "//a/preceding-sibling::*",
+])
+def test_expensive_xpath_is_rejected(q):
+    from omniscrape.llm.schema_gen import check_selector
+
+    assert check_selector(q, xpath=True) is not None
+
+
+def test_label_adjacent_xpath_and_quoted_text_are_still_allowed():
+    from omniscrape.llm.schema_gen import check_selector
+
+    assert check_selector("//span[.='Price']/following-sibling::span[1]", xpath=True) is None
+    assert check_selector("//a[@title='x//y' or @href='[1]']", xpath=True) is None
+
+
+def test_css_structural_pseudo_classes_are_capped():
+    from omniscrape.llm.schema_gen import check_selector
+
+    assert check_selector("li:nth-child(odd)" * 1, xpath=False) is None
+    assert check_selector("li:nth-child(odd):first-child:not(:last-child)", xpath=False) is not None
+    assert check_selector(", ".join(["li:nth-child(odd)"] * 3), xpath=False) is not None
+
+
+@pytest.mark.parametrize("spec", [
+    {"selector": "h1", "type": "text", "regex": "(a|aa)+$"},          # ReDoS on page text
+    {"selector": "h1", "type": "text", "default": "x"},
+    {"selector": "h1", "type": "text", "required": True},
+    {"selector": "h1", "type": "nonsense"},
+    {"selector": "h1", "xpath": "//h1", "type": "text"},
+    {"selector": "h1", "type": "text", "css": "h2"},
+])
+def test_loaded_generated_schemas_reject_unsupported_spec_keys(tmp_path, spec):
+    import json as _json
+
+    from omniscrape.exceptions import ConfigError
+    from omniscrape.llm.schema_gen import GeneratedSchema
+
+    path = tmp_path / "gen.json"
+    path.write_text(_json.dumps({"format_version": 1, "selectors": {"title": spec}}), encoding="utf-8")
+    with pytest.raises(ConfigError):
+        GeneratedSchema.load(path)

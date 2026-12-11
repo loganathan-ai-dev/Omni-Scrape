@@ -40,7 +40,10 @@ def css_to_xpath(query: str) -> str:
             # `a b` translates to descendant-or-self::a/descendant-or-self::*/b, which libxml2 evaluates in roughly
             # quadratic time on large pages; descendant:: is equivalent and 8-70x faster. Position-dependent
             # selectors (:nth-child ...) are left alone because the rewrite could change their context size.
-            xp = xp.replace("/descendant-or-self::*/", "/descendant::")
+            # only outside string literals: an attribute value such as [title="a/descendant-or-self::*/b"] must stay
+            parts_ = re.split(r"""('[^']*'|"[^"]*")""", xp)
+            xp = "".join(seg if i % 2 else seg.replace("/descendant-or-self::*/", "/descendant::")
+                         for i, seg in enumerate(parts_))
         parts.append(xp + suffix)
     return " | ".join(parts)
 

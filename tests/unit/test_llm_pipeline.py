@@ -485,3 +485,11 @@ async def test_estimate_llm_makes_no_provider_call_and_reports_the_plan():
     assert not est["model_call_needed"] and est["est_input_tokens"] == 0
     assert (await estimate_llm(html(), Mug))["est_max_cost_usd"] is None      # no provider at all: still works
 
+
+
+async def test_result_model_is_empty_when_rules_filled_the_schema_and_no_model_ran():
+    class Done(BaseModel):
+        name: str
+
+    r = await extract_llm(html(), Done, provider=Fake(RuntimeError("must not be called")))
+    assert r.model == "" and r.requested_model == "fake-1" and r.usage.requests == 0
