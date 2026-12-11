@@ -58,3 +58,13 @@ def test_selector_generation_round_trips():
     css = target.generate_css_selector()
     assert sel.css(css)[0] == target
     assert sel.xpath(target.generate_xpath())[0] == target
+
+
+def test_extract_url_type_resolves_relative_links_and_text_type_collapses_whitespace():
+    from omniscrape.parsers.selector import Selector
+
+    sel = Selector('<html><body><a class="l" href="/p/1?x=1">Go</a><p class="t">  a \n  b\t c </p></body></html>',
+                   url="https://s.com/a/b")
+    out = sel.extract({"link": {"selector": "a.l", "attr": "href", "type": "url"},
+                       "text": {"selector": "p.t", "type": "text"}})
+    assert out == {"link": "https://s.com/p/1?x=1", "text": "a b c"}

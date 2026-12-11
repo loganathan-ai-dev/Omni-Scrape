@@ -35,7 +35,13 @@ def css_to_xpath(query: str) -> str:
         if m:
             group = group[: m.start()].strip() or "*"
             suffix = "/text()" if m.group(1) == "text" else f"/@{m.group(2)}"
-        parts.append(_translator.css_to_xpath(group) + suffix)
+        xp = _translator.css_to_xpath(group)
+        if "position()" not in xp and "last()" not in xp:
+            # `a b` translates to descendant-or-self::a/descendant-or-self::*/b, which libxml2 evaluates in roughly
+            # quadratic time on large pages; descendant:: is equivalent and 8-70x faster. Position-dependent
+            # selectors (:nth-child ...) are left alone because the rewrite could change their context size.
+            xp = xp.replace("/descendant-or-self::*/", "/descendant::")
+        parts.append(xp + suffix)
     return " | ".join(parts)
 
 
@@ -365,7 +371,7 @@ class Element:
         Each schema value may be:
           * a CSS selector string (e.g. ``"h1::text"``, ``"a::attr(href)"``)
           * a dict spec: ``{"selector": ..., "xpath": ..., "all": bool, "attr": str,
-            "type": "str|int|float|price|date|unit|bool", "regex": str, "default": Any,
+            "type": "str|text|url|int|float|price|date|unit|bool", "regex": str, "default": Any,
             "required": bool, "schema": {...}}``
         """
         return _extract_with_schema(self, schema)
@@ -377,6 +383,10 @@ def _coerce_extracted(val: Any, kind: Optional[str]) -> Any:
     k = kind.lower()
     if k == "str":
         return str(val).strip()
+    if k == "text":
+        return " ".join(str(val).split())      # whitespace-collapsed text
+    if k == "url":
+        return str(val).strip()                # made absolute in _extract_with_schema (needs the element)
     if k == "int":
         m = re.search(r"-?\d+", str(val).replace(",", ""))
         return int(m.group(0)) if m else None
@@ -439,6 +449,8 @@ def _extract_with_schema(node: Any, schema: dict[str, Any]) -> dict[str, Any]:
             if raw is not None and rx:
                 found = _regex_all(rx, str(raw))
                 raw = found[0] if found else None
+            if kind == "url" and raw and not isinstance(item, str):
+                raw = item.urljoin(str(raw).strip())      # relative href/src -> absolute, like the Element API
             return _coerce_extracted(raw, kind)
 
         if want_all:

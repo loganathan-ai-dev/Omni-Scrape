@@ -31,7 +31,9 @@ The base install covers HTTP fetching (tier 1), parsing, extraction, Markdown, t
 | `markdown` | Exact token counts via `tiktoken` | `pip install "omni-scraper[markdown]"` |
 | `mcp` | MCP server for AI agents | `pip install "omni-scraper[mcp]"` |
 | `shell` | IPython for `omniscrape shell` | `pip install "omni-scraper[shell]"` |
-| `all` | All of the above | `pip install "omni-scraper[all]"` |
+| `claude` | Native Claude adapter for LLM extraction (not in `all`) | `pip install "omni-scraper[claude]"` |
+| `llm` | LiteLLM adapter for other providers, version-pinned (not in `all`) | `pip install "omni-scraper[llm]"` |
+| `all` | Every extra above except `claude` and `llm` | `pip install "omni-scraper[all]"` |
 
 Quote the requirement (`"omni-scraper[browser]"`) so your shell does not interpret the brackets.
 

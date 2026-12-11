@@ -28,7 +28,8 @@ OmniScrape is structured around five composable layers under `src/omniscrape/` w
 1. **[Fetching, Retries & Stealth](fetching-and-stealth.md)** — Tier 1/2/3 engines, auto-escalation, `OmniClient`, `fetch_many` / `scrape_many`, conditional `ETag`/`304` caching, proxy rotation, circuit breakers, DLQ, browser actions, and custom fetchers.
 2. **[Selectors, Schemas & Extraction](selectors-and-extraction.md)** — CSS/XPath pseudo-elements, opt-in `selectolax` backend, self-healing `adaptive=True` selectors, declarative `Selector.extract(schema)`, zero-config `extract_product`, `extract_listings`, `extract_metadata`, and normalizers.
 3. **[Crawling, Sitemaps & Storage](crawling-and-storage.md)** — Building `Spider` classes, `CrawlEngine`, `LinkExtractor`, `map_site`, `robots.txt` & `Crawl-delay`, domain-wide `429 Retry-After` pauses, SQLite checkpoint/resume, and `JSONLStorage` / `DuckDBStorage`.
-4. **[LLM Markdown, CLI & AI Agent Skills](markdown-and-agents.md)** — Main-content `fit_markdown`, BM25 query filtering, `chunk_markdown`, the CLI (`get`, `crawl`, `map`, `extract`, `shell`, `mcp`), FastMCP server (`stdio` / HTTP), and repository skills for Antigravity (`.agents/skills/omniscrape/`) and Claude Code (`.claude/skills/omniscrape/`).
+4. **[LLM Markdown, CLI & AI Agent Skills](markdown-and-agents.md)** — Main-content `fit_markdown`, BM25 query filtering, `chunk_markdown`, the CLI (`get`, `crawl`, `map`, `extract`, `schema`, `shell`, `mcp`), FastMCP server (`stdio` / HTTP), and repository skills for Antigravity (`.agents/skills/omniscrape/`) and Claude Code (`.claude/skills/omniscrape/`).
+5. **[LLM extraction](llm-extraction.md)** — `extract_llm` (rules first, the model only for missing fields), `generate_schema` / `extract_with` (a model writes selectors once), providers and extras (including the pinned LiteLLM install), budgets, cache, dry runs, CLI and MCP usage, privacy and selector-safety notes.
 
 ## Quick Install Reference
 
@@ -46,5 +47,7 @@ pip install omni-scraper          # PyPI name; you still `import omniscrape` and
 | `[markdown]` | Exact token counting via `tiktoken` |
 | `[mcp]` | FastMCP server (`omniscrape mcp`) |
 | `[shell]` | IPython for `omniscrape shell` |
-| `[all]` | Every runtime extra above |
+| `[claude]` | Native Claude adapter for LLM extraction (`anthropic`; not in `[all]`) |
+| `[llm]` | LiteLLM adapter for other providers, version-pinned (not in `[all]`) |
+| `[all]` | Every runtime extra above except `[claude]` and `[llm]` |
 | `[dev]` | Tests and tooling (`pytest`, `ruff`, `mypy`, `build`, `twine`) |

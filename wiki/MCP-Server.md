@@ -32,6 +32,10 @@ Error and anti-bot pages (including challenge pages served with HTTP 200) never 
 
 `allow_stealth` lets the call escalate to the stealth browser tier when blocked. It never solves CAPTCHAs; see [[Fetching-and-Stealth]].
 
+## Optional LLM tools
+
+Set `OMNISCRAPE_MCP_LLM=1` to add two tools (otherwise they do not exist): `extract_llm(url, json_schema, instructions, mode, allow_stealth)` fills a JSON Schema from a page, and `generate_schema(urls, json_schema, instructions, allow_stealth)` has a model write selectors from 2-5 sample pages (the result's `selectors` work with `extract_schema`). The provider comes from `OMNISCRAPE_LLM_MODEL` (default `claude`; keys from the environment) and is built at startup. Spending is capped for the whole server (`OMNISCRAPE_MCP_LLM_MAX_TOKENS`, default 500000; optional `OMNISCRAPE_MCP_LLM_MAX_COST`) and per call (`OMNISCRAPE_MCP_LLM_CALL_MAX_TOKENS`, default 60000); `OMNISCRAPE_MCP_LLM_CACHE` (a path, or `1`) enables the result cache. See [[LLM-Extraction]].
+
 ## Transports
 
 - **stdio** (default): the right choice for desktop agents that launch the server as a subprocess. stdout carries only the MCP protocol; OmniScrape's logs go to stderr so they cannot corrupt the stream.
@@ -71,6 +75,8 @@ If Claude Desktop cannot find the `omniscrape` executable, use the absolute path
 
 > [!WARNING]
 > The server fetches **any URL an agent asks for**, from the machine it runs on. That includes internal addresses such as `localhost`, private network hosts and cloud metadata endpoints. Run it only for agents you trust, prefer a sandboxed or network-restricted environment, and do not expose the HTTP transport beyond `127.0.0.1` without authentication in front of it. Content returned to the agent comes from the open web and should be treated as untrusted input (it can contain prompt-injection text).
+
+With the LLM tools enabled, three more points apply: fetched page content is sent to the LLM provider; the agent can spend money up to the configured caps; and `instructions` supplied by the agent are passed to the model as developer instructions.
 
 ## See also
 

@@ -115,3 +115,26 @@ class LLMOutputError(LLMError):
 
 class LLMBudgetError(LLMError):
     """The configured token or cost budget would be exceeded; no further model calls are made."""
+
+
+class LLMProviderError(LLMError):
+    """The provider's API call failed (after the SDK's own retries). Adapters wrap SDK errors in this."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        retryable: bool = False,
+        status_code: Optional[int] = None,
+        details: Optional[dict[str, Any]] = None,
+    ):
+        super().__init__(message, details)
+        self.retryable = retryable
+        self.status_code = status_code
+
+
+class SchemaGenerationError(LLMOutputError):
+    """``generate_schema`` could not produce selectors that validate on the sample pages.
+
+    ``details`` holds ``report`` (what failed on which page), ``usage`` and ``generated`` (the best attempt).
+    """

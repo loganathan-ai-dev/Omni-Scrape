@@ -53,6 +53,10 @@ omniscrape crawl https://books.toscrape.com/ --max-pages 100 -o books.jsonl --re
 # List a site's URLs, ranked by relevance to a search
 omniscrape map https://example.com --search pricing
 
+# Fill a JSON Schema with an LLM (optional extra; see LLM-Extraction), or apply a generated schema with no model
+omniscrape extract URL --json-schema mug.json --llm claude --dry-run
+omniscrape schema generate URL1 URL2 --json-schema mug.json --llm claude -o mug.selectors.json
+
 # Extract fields with a JSON schema of CSS selectors
 omniscrape extract https://example.com --schema schema.json
 

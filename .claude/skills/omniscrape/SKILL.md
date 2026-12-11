@@ -26,9 +26,11 @@ Read [references/api_cheatsheet.md](./references/api_cheatsheet.md) when you nee
 | RAG / LLM context | `fit_markdown(html, url=url, query=..., links=True, citations=True, max_tokens=...)` + `chunk_markdown(md)` | Strips nav/footer/boilerplate and filters blocks with BM25 |
 | Multi-page crawl | `CrawlEngine(spider, storage=..., max_pages=..., queue_path=...)` | Obeys `robots.txt`, `Crawl-delay`, dedup, SQLite pause/resume |
 | URL discovery | `await omniscrape.map_site(url, search=..., limit=...)` | Reads `robots.txt` sitemaps + `/sitemap.xml` + start page links |
-| Quick CLI | `omniscrape get <url> -f markdown` / `crawl` / `map` / `extract --schema f.json` / `shell` | Data on stdout, logs on stderr |
+| Fill a pydantic / JSON schema with an LLM | `await extract_llm(url, Schema, provider=ClaudeProvider())` (rules first, model only for missing fields; needs `omni-scraper[claude]` or `[llm]`; page content goes to the provider) | Budgets: `LLMBudget`; `--dry-run` / `estimate_llm` first |
+| Pay the model once per site | `gen = await generate_schema([url1, url2], Schema, provider=...)` then `extract_with(gen, html, Schema)` | Validated on all sample pages; later pages need no model |
+| Quick CLI | `omniscrape get <url> -f markdown` / `crawl` / `map` / `extract --schema f.json` / `schema generate` / `shell` | Data on stdout, logs on stderr |
 | Replay a dev-tools request | `await fetch_curl("curl ...")` / `omniscrape curl "curl ..."` | Paste a browser's *Copy as cURL* (bash or cmd style) |
-| Agent MCP | `omniscrape mcp` | 11 tools: `scrape_url`, `scrape_product`, `scrape_article`, `get_markdown`, `map_site`, `extract_entities`, `extract_schema`, `extract_listings`, `get_links`, `crawl_site`, `screenshot` |
+| Agent MCP | `omniscrape mcp` | 11 tools (plus `extract_llm` and `generate_schema` only when `OMNISCRAPE_MCP_LLM=1`): `scrape_url`, `scrape_product`, `scrape_article`, `get_markdown`, `map_site`, `extract_entities`, `extract_schema`, `extract_listings`, `get_links`, `crawl_site`, `screenshot` |
 
 ---
 

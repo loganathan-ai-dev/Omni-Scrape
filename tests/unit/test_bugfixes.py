@@ -529,3 +529,38 @@ async def test_fast_fetcher_stateless_and_navigation_headers():
             assert len(seen) == 2 and all(sc == 200 for _, sc in seen)
     finally:
         srv.shutdown()
+
+
+# ------------------------------------------------------------------ lazy images with a data: placeholder
+def test_lazy_image_with_data_placeholder_src_uses_data_src():
+    from omniscrape.content.markdown import html_to_markdown
+
+    html = '<body><p><img src="data:image/gif;base64,R0l" data-src="/p.jpg" alt="Mug"></p></body>'
+    assert "![Mug](https://s.com/p.jpg)" in html_to_markdown(html, "https://s.com/a")
+    only_data = '<body><p>Hi</p><p><img src="data:image/gif;base64,R0l" alt="x"></p></body>'
+    assert "![" not in html_to_markdown(only_data, "https://s.com/a")
+
+
+
+# ------------------------------------------------------------------ CSS descendant rewrite keeps results identical
+def test_css_descendant_rewrite_matches_the_original_translation_on_wide_and_deep_pages():
+    from cssselect import HTMLTranslator
+
+    from omniscrape.parsers.selector import Selector, css_to_xpath
+
+    wide = "<html><body>" + "".join(
+        f'<div class="row r{i % 3}"><span class="a">A{i}</span><p><b class="a">B{i}</b></p><i>x</i><i>y</i></div>'
+        for i in range(300)) + "</body></html>"
+    deep = "<html><body>" + "".join(f'<div class="l{i % 4}"><span>s{i}</span>' for i in range(60)) + "</div>" * 60 + "</body></html>"
+    queries = [".row .a", "div span", "div > span", "div p b", ".row:nth-child(2) .a", "div :nth-child(2)",
+               ".row:first-child span", "div span:nth-of-type(2)", "div.row:last-of-type .a", "div:not(.r1) .a", "div ~ div .a", "span + i",
+               ".r0 i:only-child", "div:empty", ".row .a, p b", "body div div span", ".l1 .l2 span"]
+    for html in (wide, deep):
+        sel = Selector(html)
+        root = sel.root                                   # the same tree, so elements are comparable
+        translator = HTMLTranslator()
+        for q in queries:
+            expected = root.xpath(translator.css_to_xpath(q))
+            got = [e._node for e in sel.css(q)]
+            assert got == expected, q
+    assert "descendant-or-self::*/" not in css_to_xpath("div span")

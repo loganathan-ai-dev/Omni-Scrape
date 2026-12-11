@@ -46,7 +46,9 @@ pip install omni-scraper
 | `markdown` | Exact token counts via `tiktoken` | `pip install "omni-scraper[markdown]"` |
 | `mcp` | MCP server for AI agents | `pip install "omni-scraper[mcp]"` |
 | `shell` | IPython for `omniscrape shell` | `pip install "omni-scraper[shell]"` |
-| `all` | All of the above | `pip install "omni-scraper[all]"` |
+| `claude` | Native Claude adapter for LLM extraction (not in `all`) | `pip install "omni-scraper[claude]"` |
+| `llm` | LiteLLM adapter for other providers, version-pinned (not in `all`) | `pip install "omni-scraper[llm]"` |
+| `all` | Every extra above except `claude` and `llm` | `pip install "omni-scraper[all]"` |
 
 ## Features
 
@@ -56,11 +58,12 @@ pip install omni-scraper
 | **Self-healing selectors** | Remembers 12 structural, context and content signals per element and relocates it after class renames, tag swaps, wrappers and attribute churn, rejecting ambiguous matches. |
 | **Zero-config extraction for every page type** | Products, articles, listing cards, recipes, events, job postings, reviews and ratings, FAQs, organisation contacts, breadcrumbs, next-page links and data tables, from JSON-LD, Microdata, RDFa, OpenGraph and DOM fallbacks. No selectors needed. |
 | **Page-type detection** | Every `scrape()` result says what the page is: product, article, recipe, event, job, listing, faq, organization or other. |
-| **Declarative schemas** | `Selector.extract({...})` with price, date, unit and number normalizers. |
+| **Declarative schemas** | `Selector.extract({...})` with price, date, unit, number, text and url normalizers. |
+| **Optional LLM extraction** | `extract_llm` fills your pydantic or JSON schema from a page (rules first, the model only for missing fields), with token/cost budgets and a cache; `generate_schema` has a model write selectors once so later pages need no model. Claude or any LiteLLM provider, opt-in extras, page content is sent to the provider you choose. See [docs/llm-extraction.md](docs/llm-extraction.md). |
 | **LLM-ready Markdown** | Main-content `fit_markdown`, BM25 query filtering, numbered citations, token-bounded `chunk_markdown`. |
 | **Polite resumable crawler** | `robots.txt` on by default, `Crawl-delay`, AutoThrottle, `Retry-After` pauses, sitemap seeding, SQLite pause/resume, streaming, multi-session spiders (HTTP and browser pages in one crawl). |
-| **CLI** | `get`, `crawl`, `map`, `extract`, `curl` (replay "Copy as cURL"), `shell`, `mcp`; output format from the file extension. |
-| **MCP server** | FastMCP over stdio or streamable HTTP, eleven tools including page entities, schema extraction, listings, links, bounded crawls and screenshots. |
+| **CLI** | `get`, `crawl`, `map`, `extract`, `schema generate`, `curl` (replay "Copy as cURL"), `shell`, `mcp`; output format from the file extension. |
+| **MCP server** | FastMCP over stdio or streamable HTTP, eleven tools including page entities, schema extraction, listings, links, bounded crawls and screenshots, plus two opt-in LLM tools (`OMNISCRAPE_MCP_LLM=1`). |
 | **Agent skill and plugin** | Ready-made skill for Claude Code and other agents, plus a Claude Code plugin. |
 
 ```mermaid
@@ -288,6 +291,8 @@ omniscrape curl "curl 'https://api.example.com/x' -H 'accept: application/json'"
 omniscrape crawl https://books.toscrape.com/ --max-pages 100 -o books.jsonl --resume
 omniscrape map https://example.com --search pricing
 omniscrape extract URL --schema schema.json
+omniscrape extract URL --json-schema mug.json --llm claude --dry-run   # LLM extraction: estimate first
+omniscrape schema generate URL1 URL2 --json-schema mug.json --llm claude -o mug.selectors.json
 omniscrape shell URL                                            # REPL with page, response, curl(), uncurl()
 omniscrape mcp                                                  # stdio MCP server
 omniscrape mcp --transport http --port 8000                     # streamable HTTP at /mcp
@@ -424,12 +429,12 @@ Cells come from each project's own README or documentation, read on 2026-11-27. 
 | Agent skill | ✅ | ✅ | — | — | — | — |
 | License | MIT | BSD-3 | Apache-2.0 | BSD-3 | Apache-2.0 | Apache-2.0 |
 
-**Where OmniScrape is behind today:** light browser stealth patches (no browser fingerprint randomisation) and no Cloudflare challenge solving, which this project deliberately does not build; no LLM-based extraction. Scrapling ships a more mature anti-bot story; if Turnstile bypass is your main need, use it.
+**Where OmniScrape is behind today:** light browser stealth patches (no browser fingerprint randomisation) and no Cloudflare challenge solving, which this project deliberately does not build. LLM extraction is new and opt-in: no per-page cost figures are published yet. Scrapling ships a more mature anti-bot story; if Turnstile bypass is your main need, use it.
 
 ## Documentation
 
 - **Wiki:** [github.com/loganathan-ai-dev/Omni-Scrape/wiki](https://github.com/loganathan-ai-dev/Omni-Scrape/wiki)
-- **Guides in the repo:** [docs/README.md](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/README.md): [fetching and stealth](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/fetching-and-stealth.md), [selectors and extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/selectors-and-extraction.md), [crawling and storage](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/crawling-and-storage.md), [Markdown, CLI and agents](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/markdown-and-agents.md)
+- **Guides in the repo:** [docs/README.md](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/README.md): [fetching and stealth](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/fetching-and-stealth.md), [selectors and extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/selectors-and-extraction.md), [crawling and storage](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/crawling-and-storage.md), [Markdown, CLI and agents](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/markdown-and-agents.md), [LLM extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/llm-extraction.md)
 - **Agents:** the `omniscrape` skill ships in [`.claude/skills`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/.claude/skills/omniscrape) and [`.agents/skills`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/.agents/skills/omniscrape). As a Claude Code plugin: `/plugin marketplace add loganathan-ai-dev/Omni-Scrape` then `/plugin install omniscrape@omni-scraper`.
 
 ## Responsible use
