@@ -1,24 +1,64 @@
 # OmniScrape benchmarks
 
 A reproducible harness that compares OmniScrape with other scraping and extraction tools. The README's
-numbers come from here. The run it cites is committed in [`published/2026-11-27-release/`](published/2026-11-27-release/);
-the earlier run of the same day is kept in [`published/2026-11-27/`](published/2026-11-27/) for comparison.
+numbers come from here. The run it cites is committed in
+[`published/2026-12-11-rival-recheck/`](published/2026-12-11-rival-recheck/) (run `20261211-163036-rival-recheck`,
+measured at commit `215967f` plus uncommitted release fixes, `git_dirty: true`). The 0.1.0 release run is kept in
+[`published/2026-11-27-release/`](published/2026-11-27-release/) and the earlier run of that day in
+[`published/2026-11-27/`](published/2026-11-27/) for comparison. Numbers from different runs and machines are not
+directly comparable.
 
 ## What is measured
 
 | Suite | Question | Tools in the published run |
 |---|---|---|
-| `parse` | CSS/XPath throughput and result correctness over 143 pages × 5 repeats | OmniScrape, Scrapling |
+| `parse` | CSS/XPath throughput and result correctness over 143 pages × 5 repeats | OmniScrape, Scrapling, selectolax, lxml, parsel, BeautifulSoup (lxml and html.parser) |
 | `adaptive` | Does a broken selector still find the right element after a page changes? 1,377 mutated cases | OmniScrape, Scrapling |
-| `extract` | Product and article field extraction F1 over 126 pages | OmniScrape, Trafilatura |
-| `markdown` | Main-content Markdown F1 and boilerplate leakage over 66 pages | OmniScrape, Trafilatura |
-| `render` | JavaScript-rendered pages per second, 60 pages | OmniScrape (shared and isolated contexts), Scrapling |
-| `crawl` | Full crawl of a local 300-page site; coverage, duplicates and robots violations counted server-side | OmniScrape, Scrapling |
-| `live` | Short crawls of `quotes.toscrape.com` and `books.toscrape.com` (needs internet) | OmniScrape, Scrapling |
+| `extract` | Product and article field extraction F1 over 126 pages | OmniScrape, Trafilatura (article metadata only) |
+| `markdown` | Main-content Markdown F1 and boilerplate leakage over 66 pages | OmniScrape, Trafilatura, Crawl4AI (raw and fit Markdown), markdownify, html2text |
+| `render` | JavaScript-rendered pages per second, 60 pages | OmniScrape (shared and isolated contexts), Scrapling, Crawl4AI |
+| `crawl` | Full crawl of a local 300-page site; coverage, duplicates and robots violations counted server-side | OmniScrape, Scrapling, Scrapy, Crawlee, Crawl4AI (timed out) |
+| `live` | Short crawls of `quotes.toscrape.com` and `books.toscrape.com` (needs internet) | OmniScrape, Scrapling, Scrapy, Crawlee |
 
-The harness also has adapters for Crawl4AI, Scrapy, Crawlee, lxml, BeautifulSoup, selectolax, parsel,
-markdownify and html2text (`adapters/`). They were **not** part of the published run, so no numbers for them
-are claimed anywhere.
+Every competitor runs through its default adapter in `adapters/`, untuned. In the published run the Crawl4AI crawl
+worker hit the harness's 900 s timeout; that is a harness timeout with the default adapter, not a statement about
+Crawl4AI's real-world crawl speed, so the README marks it "timed out" and does not rank it. markdownify, html2text
+and Crawl4AI's raw Markdown convert the whole page by design and serve as baselines.
+
+## LLM extraction (opt-in, paid)
+
+Two extra tools run the `extract` suite through `omniscrape.extract_llm` with a real model. They are **never** part of
+a default run and cost real money (a few cents per full pass with a small model; the run prints an input-token
+estimate first).
+
+| Tool | What it measures |
+|---|---|
+| `omniscrape-llm` | `mode="llm"`: the model fills every field from the page |
+| `omniscrape-llm-hybrid` | `mode="hybrid"`: rule extractors first, the model only for missing fields |
+
+```bash
+pip install -e ".[dev,bench,claude]"
+export OMNISCRAPE_BENCH_LLM=1                       # explicit consent; also set ANTHROPIC_API_KEY (or `ant auth login`)
+export OMNISCRAPE_BENCH_LLM_MODEL=claude:claude-haiku-5-5     # default; any `make_provider` spec works
+python -m benchmarks run --suite extract --tools omniscrape-llm,omniscrape-llm-hybrid --isolation none --quick   # smoke test first
+python -m benchmarks run --suite extract --tools omniscrape,omniscrape-llm,omniscrape-llm-hybrid --isolation none --label haiku
+```
+
+On Windows PowerShell, set the variables first (`VAR=1 command` is bash-only):
+
+```powershell
+$env:OMNISCRAPE_BENCH_LLM = "1"
+$env:ANTHROPIC_API_KEY = "sk-ant-..."      # this terminal only; never commit a key
+python -m benchmarks run --suite extract --tools omniscrape-llm,omniscrape-llm-hybrid --isolation none --quick
+```
+
+Without credentials the run stops immediately and says so.
+
+Each LLM tool's entry in `extract.json` has the usual field F1 plus an `llm` block: requests, input/output tokens,
+cost in USD (left `null`, never zero, when a call had no known price) and cost per document. Model output is not
+deterministic, so small differences between runs are expected; fallbacks are switched off so the model named in the
+result is the model that answered. These numbers are only quoted anywhere after a run is committed under
+`published/`.
 
 ## How it stays honest
 

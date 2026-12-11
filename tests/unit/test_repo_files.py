@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLISHED = ROOT / "benchmarks" / "published" / "2026-11-27-release"
+PUBLISHED = ROOT / "benchmarks" / "published" / "2026-12-11-rival-recheck"
 README = ROOT / "README.md"
 
 pytestmark = pytest.mark.skipif(not (ROOT / "pyproject.toml").exists(), reason="needs a git checkout")
@@ -103,6 +103,49 @@ def test_readme_benchmark_numbers_match_published_json():
     assert f"{extract['tools']['omniscrape']['groups']['all:product']['f1']:.3f}" in readme
     assert f"{markdown['tools']['omniscrape']['groups']['all']['leakage'] * 100:.2f}%" in readme
     assert f"{markdown['tools']['trafilatura']['groups']['all']['leakage'] * 100:.2f}%" in readme
+
+
+def test_readme_cites_the_published_run():
+    readme = README.read_text(encoding="utf-8")
+    machine = _load("meta")["machine"]
+    assert _load("meta")["run_id"] in readme
+    assert f"`{machine['git_commit']}`" in readme
+    assert machine["git_dirty"] is True and "git_dirty" in readme
+    assert f"benchmarks/published/{PUBLISHED.name}/" in readme
+
+
+def test_readme_other_tool_numbers_match_published_json():
+    readme = README.read_text(encoding="utf-8")
+    parse, markdown, render = _load("parse"), _load("markdown"), _load("render")
+    crawl, live = _load("crawl"), _load("live")
+
+    for tool in ("selectolax", "lxml", "parsel", "bs4-lxml", "bs4-html.parser"):
+        assert f"{parse['tools'][tool]['docs_per_sec']:.1f}" in readme, tool
+    assert f"selectolax {parse['tools']['selectolax']['version']}" in readme
+    assert f"lxml {parse['tools']['lxml']['version']}" in readme
+    assert f"parsel {parse['tools']['parsel']['version']}" in readme
+    assert f"BeautifulSoup {parse['tools']['bs4-lxml']['version']}" in readme
+
+    for tool in ("crawl4ai", "crawl4ai-fit", "markdownify", "html2text"):
+        assert f"{markdown['tools'][tool]['groups']['all']['f1']:.4f}" in readme, tool
+    assert f"markdownify {markdown['tools']['markdownify']['version']}" in readme
+    assert f"html2text {markdown['tools']['html2text']['version']}" in readme
+
+    assert f"{render['tools']['crawl4ai']['pages_per_sec']:.2f}" in readme
+    assert f"Crawl4AI {render['tools']['crawl4ai']['version']}" in readme
+
+    for tool, name in (("scrapy", "Scrapy"), ("crawlee", "Crawlee")):
+        c = crawl["tools"][tool]
+        assert c["ok"] and f"{name} {c['version']}" in readme
+        assert f"{c['pages_per_sec']:.1f} · {c['duplicate_requests']} · {c['peak_rss_mb']:.1f} MB" in readme
+        for target in ("quotes", "books"):
+            assert f"{live['tools'][tool]['targets'][target]['pages_per_sec']:.2f}" in readme
+
+    # Crawl4AI's crawl worker hit the harness timeout: it must be shown as timed out, never ranked by its partial speed.
+    c4 = crawl["tools"]["crawl4ai"]
+    assert not c4["ok"] and c4["error"].startswith("timeout after")
+    assert "| Crawl4AI " + c4.get("version", render["tools"]["crawl4ai"]["version"]) + " | timed out |" in readme
+    assert f"{c4['error'].split('after ')[1].rstrip('s')} s timeout" in readme
 
 
 def test_readme_has_no_stale_install_instructions():

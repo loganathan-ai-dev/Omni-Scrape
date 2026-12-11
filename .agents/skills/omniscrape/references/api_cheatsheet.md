@@ -12,7 +12,18 @@ Parameter reference for `src/omniscrape/` (omni-scraper 0.1.0). Install name `om
 - `markdown`: `tiktoken>=0.7.0` (exact token counting in `fit_markdown` / `chunk_markdown`)
 - `mcp`: `fastmcp>=2.3.0` (`omniscrape mcp`)
 - `shell`: `ipython>=8` (`omniscrape shell` uses IPython when installed)
-- `all`: `browser,stealth,httpx,storage,markdown,mcp,fast,shell`
+- `claude`: `anthropic>=2.0.0,<3` (`ClaudeProvider`; not in `all`)
+- `llm`: `litellm>=1.112.1,<2,!=1.107.0` (`LiteLLMProvider`; not in `all`; prefer a hash-pinned install, see docs/llm-extraction.md)
+- `all`: `browser,stealth,httpx,storage,markdown,mcp,fast,shell` (no `claude` / `llm`)
+
+## LLM extraction (optional extras; page content is sent to the provider)
+
+- `await extract_llm(source, Schema, *, provider=None, mode="hybrid", client=None, cache=None, budget=None, url=None, instructions=None, max_input_tokens=16000) -> LLMResult[Schema]`; `source` = URL, HTML, `FetchResult` or `ScrapeResult`; `result.data`, `.fields_from_rules`, `.fields_from_llm`, `.usage`, `.cached`, `.warnings`. Also `extract_llm_many(sources, Schema, concurrency=4)` (results or exceptions, in order) and `extract_llm_sync`. `estimate_llm(source, Schema, provider=...)` returns what would be sent plus a rough worst-case cost without calling a model (CLI `--dry-run`).
+- `await generate_schema(sources, Schema, *, provider, min_pages=2, max_repairs=1, ...) -> GeneratedSchema`; `extract_with(gen, source, Schema, heal=True)`; `gen.save(path)` / `GeneratedSchema.load(path)`; `gen.selectors` works with `Selector.extract`.
+- Providers: `ClaudeProvider(model="claude-opus-5-5", effort="low", fallbacks="default")`, `LiteLLMProvider("openai/gpt-4o-mini")`, `make_provider("claude" | "claude:MODEL" | "litellm:MODEL")`. Keys come from the environment.
+- `LLMBudget(max_tokens=, max_cost_usd=, max_requests=)` (cost limits fail closed when a price is unknown), `LLMCache(path)` or `cache=True`, `json_schema_to_model(json_schema)`.
+- Errors: `LLMBudgetError`, `LLMRefusalError`, `LLMOutputError`, `SchemaGenerationError`, `LLMProviderError`, `LLMNotInstalledError`.
+- CLI: `extract URL --json-schema F --llm SPEC [--dry-run --max-cost N --cache]`, `schema generate URL URL --json-schema F --llm SPEC -o gen.json`, `extract URL --schema gen.json`. MCP tools `extract_llm`, `generate_schema` only with `OMNISCRAPE_MCP_LLM=1`.
 
 ## Top-Level Helpers (`omniscrape`)
 
@@ -74,7 +85,7 @@ Each schema value can be:
 - A dict:
   - `"selector"`: CSS selector string (required)
   - `"all"`: `bool` (default `False`; returns list via `.getall()`)
-  - `"type"`: `"price"` (via `parse_price`), `"date"` (via `parse_date`), `"unit"` (via `parse_unit`), `"int"`, `"float"`, `"bool"`, `"str"`
+  - `"type"`: `"price"` (via `parse_price`), `"date"` (via `parse_date`), `"unit"` (via `parse_unit`), `"int"`, `"float"`, `"bool"`, `"str"`, `"text"` (whitespace collapsed), `"url"` (relative href/src made absolute)
   - `"default"`: fallback value when nothing matches
 
 ## Content & Structured Extraction

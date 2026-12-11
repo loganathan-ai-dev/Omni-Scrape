@@ -6,13 +6,21 @@
 Tools: scrape_url, scrape_product, scrape_article, get_markdown, map_site, extract_entities, extract_schema,
 extract_listings, get_links, crawl_site, screenshot.
 
+Two more tools, ``extract_llm`` and ``generate_schema``, exist only when ``OMNISCRAPE_MCP_LLM=1``: they send page
+content to an LLM provider and spend money. The provider comes from ``OMNISCRAPE_LLM_MODEL`` (default
+``claude``; keys from the environment, never from the agent). Spending is capped for the whole server
+(``OMNISCRAPE_MCP_LLM_MAX_TOKENS``, default 500000; optional ``OMNISCRAPE_MCP_LLM_MAX_COST`` in USD) and per call
+(``OMNISCRAPE_MCP_LLM_CALL_MAX_TOKENS``, default 60000); ``OMNISCRAPE_MCP_LLM_CACHE`` (a path, or ``1``) turns on
+the result cache.
+
 Error and anti-bot challenge pages (including ones served with HTTP 200) are never handed to the agent as page
 content: page tools return a tool error, ``get_markdown`` returns an ``Error: ...`` message, and ``crawl_site``
 marks such pages with an ``error`` field instead of their content.
 """
 
 import json
-from typing import Any, Optional
+import os
+from typing import Any, Literal, Optional
 
 MAX_CRAWL_PAGES = 50
 _CRAWL_MARKDOWN_CHARS = 1500
@@ -35,6 +43,101 @@ def _blocked_message(res: Any, url: str, stealth_hint: bool = True) -> Optional[
     note = f" (anti-bot: {defense})" if defense and defense != "none" else ""
     hint = " Retry with allow_stealth=true if blocked." if stealth_hint else ""
     return f"Error: {url} returned HTTP {res.status_code}{note}.{hint}"
+
+
+ENV_ENABLE = "OMNISCRAPE_MCP_LLM"
+DEFAULT_SERVER_TOKENS = 500_000
+DEFAULT_CALL_TOKENS = 60_000
+MAX_GENERATE_URLS = 5
+
+
+def _env_number(name: str, cast: Any, default: Any) -> Any:
+    from omniscrape.exceptions import ConfigError
+
+    raw = os.environ.get(name)
+    if raw in (None, ""):
+        return default
+    try:
+        value = cast(raw)
+    except ValueError as exc:
+        raise ConfigError(f"{name} must be a number, got {raw!r}") from exc
+    if value <= 0:
+        raise ConfigError(f"{name} must be positive")
+    return value
+
+
+def _register_llm_tools(mcp: Any, fetch_page: Any, ToolError: Any) -> None:
+    """Add ``extract_llm`` and ``generate_schema``. Fails fast (at startup) on a bad provider or env value."""
+    import asyncio
+
+    from omniscrape.exceptions import ConfigError, LLMError
+    from omniscrape.llm import factory
+    from omniscrape.llm.budget import LLMBudget
+    from omniscrape.llm.cache import LLMCache
+    from omniscrape.llm.jsonschema import json_schema_to_model
+    from omniscrape.llm.pipeline import extract_llm as _extract_llm
+    from omniscrape.llm.schema_gen import generate_schema as _generate_schema
+
+    provider = factory.make_provider(None)                     # slow SDK imports happen here, before serving
+    server_budget = LLMBudget(
+        max_tokens=_env_number("OMNISCRAPE_MCP_LLM_MAX_TOKENS", int, DEFAULT_SERVER_TOKENS),
+        max_cost_usd=_env_number("OMNISCRAPE_MCP_LLM_MAX_COST", float, None),
+    )
+    call_cap = _env_number("OMNISCRAPE_MCP_LLM_CALL_MAX_TOKENS", int, DEFAULT_CALL_TOKENS)
+    cache_env = os.environ.get("OMNISCRAPE_MCP_LLM_CACHE", "").strip()
+    if cache_env.lower() in ("", "0", "false", "no", "off"):
+        cache = None
+    elif cache_env.lower() in ("1", "true", "yes", "on"):
+        cache = LLMCache()                       # default path: ~/.omniscrape/llm_cache.db
+    else:
+        cache = LLMCache(cache_env)              # anything else is a file path
+
+    def call_budget() -> Any:
+        return LLMBudget(max_tokens=call_cap, parent=server_budget)
+
+    def tool_error(exc: Exception) -> Any:
+        details = getattr(exc, "details", None) or {}
+        usage = details.get("usage")
+        spent = sum(int(usage.get(k, 0) or 0) for k in ("input_tokens", "output_tokens", "cache_read_tokens",
+                                                       "cache_write_tokens")) if isinstance(usage, dict) else None
+        return ToolError(f"{type(exc).__name__}: {exc}" + (f" (tokens used: {spent})" if spent else ""))
+
+    @mcp.tool()
+    async def extract_llm(url: str, json_schema: dict[str, Any], instructions: Optional[str] = None,
+                          mode: Literal["hybrid", "llm"] = "hybrid", allow_stealth: bool = False) -> str:
+        """Fill a JSON Schema from a page with an LLM (costs tokens; the page's content is sent to the provider).
+        json_schema: an object with properties of type string/number/integer/boolean, arrays of those, one nested
+        object level, enums and `required`. In hybrid mode the model is only asked for fields the rule-based
+        extractors could not find. Returns the data plus which fields came from rules vs the model and the usage."""
+        res = await fetch_page(url, allow_stealth)
+        try:
+            model = json_schema_to_model(json_schema)
+            result = await _extract_llm(
+                res, model, provider=provider, mode=mode, instructions=instructions, budget=call_budget(),
+                cache=cache, max_input_tokens=16_000,
+            )
+        except (ConfigError, LLMError) as exc:
+            raise tool_error(exc) from exc
+        return json.dumps(result.model_dump(mode="json", by_alias=True), default=str, ensure_ascii=False)
+
+    @mcp.tool()
+    async def generate_schema(urls: list[str], json_schema: dict[str, Any], instructions: Optional[str] = None,
+                              allow_stealth: bool = False) -> str:
+        """Have an LLM write CSS selectors for a JSON Schema from 2-5 sample pages of one site (costs tokens; a
+        condensed copy of the pages is sent to the provider). Returns a generated schema whose `selectors` work with
+        the extract_schema tool, so later pages need no LLM."""
+        if not 2 <= len(urls) <= MAX_GENERATE_URLS:
+            raise ToolError(f"give between 2 and {MAX_GENERATE_URLS} sample page URLs")
+        pages = await asyncio.gather(*(fetch_page(u, allow_stealth) for u in urls))
+        try:
+            model = json_schema_to_model(json_schema)
+            gen = await _generate_schema(
+                list(pages), model, provider=provider, instructions=instructions, budget=call_budget(), cache=cache,
+                max_input_tokens=24_000,
+            )
+        except (ConfigError, LLMError) as exc:
+            raise tool_error(exc) from exc
+        return gen.model_dump_json()
 
 
 def build_server() -> Any:
@@ -104,7 +207,7 @@ def build_server() -> Any:
     async def extract_schema(url: str, schema: dict[str, Any], allow_stealth: bool = False) -> str:
         """Extract fields with a declarative schema of CSS selectors, e.g.
         {"title": "h1::text", "price": {"selector": ".price::text", "type": "price"},
-         "tags": {"selector": ".tag::text", "all": true}}. Types: str, int, float, bool, price, date, unit."""
+         "tags": {"selector": ".tag::text", "all": true}}. Types: str, text, url, int, float, bool, price, date, unit."""
         res = await fetch_page(url, allow_stealth)
         return json.dumps(omniscrape.Selector(res.html, url=res.url).extract(schema), default=str, ensure_ascii=False)
 
@@ -152,6 +255,9 @@ def build_server() -> Any:
         pages = [item async for item in CrawlEngine(AgentSpider(), max_pages=budget, concurrency=4).stream()]
         return json.dumps(pages, ensure_ascii=False)
 
+    if os.environ.get(ENV_ENABLE) == "1":
+        _register_llm_tools(mcp, fetch_page, ToolError)
+
     @mcp.tool()
     async def screenshot(url: str, full_page: bool = False, wait_for: Optional[str] = None) -> Image:
         """PNG screenshot of a page rendered in a real browser (needs the `browser` extra and Chromium)."""
@@ -170,8 +276,14 @@ def build_server() -> Any:
 
 def run_mcp_server(transport: str = "stdio", host: str = "127.0.0.1", port: int = 8000) -> None:
     """Start the MCP server over stdio (default) or streamable HTTP."""
+    from omniscrape.exceptions import ConfigError, LLMNotInstalledError
+
     try:
         server = build_server()
+    except LLMNotInstalledError as exc:          # an ImportError subclass: must be caught before the fastmcp case
+        raise SystemExit(f"{exc.message}")
+    except ConfigError as exc:
+        raise SystemExit(f"error: {exc}")
     except ImportError:
         raise SystemExit("The MCP server needs fastmcp: pip install 'omni-scraper[mcp]'")
     if transport == "stdio":

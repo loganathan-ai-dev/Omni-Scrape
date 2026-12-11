@@ -25,6 +25,6 @@ Cells come from each project's own README or documentation, read on 2026-11-27. 
 | Agent skill | ✅ | ✅ | — | — | — | — |
 | License | MIT | BSD-3 | Apache-2.0 | BSD-3 | Apache-2.0 | Apache-2.0 |
 
-**Where OmniScrape is behind today:** light browser stealth patches (no browser fingerprint randomisation) and no Cloudflare challenge solving, which this project deliberately does not build; no LLM-based extraction. Scrapling ships a more mature anti-bot story; if Turnstile bypass is your main need, use it.
+**Where OmniScrape is behind today:** light browser stealth patches (no browser fingerprint randomisation) and no Cloudflare challenge solving, which this project deliberately does not build. LLM extraction exists but is new and opt-in (no per-page cost figures published yet). Scrapling ships a more mature anti-bot story; if Turnstile bypass is your main need, use it.
 
 See also: [[Benchmarks]], [[Fetching-and-Stealth]], [[Selectors-and-Extraction]].

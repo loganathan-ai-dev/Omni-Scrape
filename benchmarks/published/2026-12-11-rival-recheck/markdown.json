@@ -1,0 +1,445 @@
+{
+ "suite": "markdown",
+ "params": {
+  "docs": 66
+ },
+ "notes": [
+  "Reference = exact main text (title + body). Precision/recall are multiset word overlaps.",
+  "Leakage = share of output words from the boilerplate vocabulary (synthetic pages only).",
+  "markdownify and html2text convert the whole page by design (baselines)."
+ ],
+ "tools": {
+  "omniscrape": {
+   "ok": true,
+   "version": "0.1.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 52.3,
+   "rss_after_import_mb": 26.8,
+   "import_seconds": 0.0041,
+   "wall_seconds": 1.728,
+   "memory_sampled": true,
+   "groups": {
+    "all": {
+     "precision": 0.9934,
+     "recall": 0.9883,
+     "f1": 0.9903,
+     "rouge_l": 0.9883,
+     "leakage": 0.0031,
+     "out_words": 1422.4091,
+     "ref_words": 1455.303,
+     "ms": 13.706,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.9948,
+     "recall": 1.0,
+     "f1": 0.9974,
+     "rouge_l": 0.9974,
+     "leakage": 0.0,
+     "out_words": 607.7037,
+     "ref_words": 606.2963,
+     "ms": 4.1424,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.9851,
+     "recall": 0.9835,
+     "f1": 0.9838,
+     "rouge_l": 0.9838,
+     "out_words": 123.6,
+     "ref_words": 125.8,
+     "ms": 1.5853,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.9925,
+     "recall": 0.9801,
+     "f1": 0.9854,
+     "rouge_l": 0.9821,
+     "leakage": 0.005,
+     "out_words": 1986.4359,
+     "ref_words": 2043.0769,
+     "ms": 20.3269,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.9941,
+     "recall": 0.9886,
+     "f1": 0.9909,
+     "rouge_l": 0.9887,
+     "leakage": 0.0031,
+     "out_words": 1528.8689,
+     "ref_words": 1564.2787,
+     "ms": 14.6994,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "# Urchin Meadow Robust Lark Raven Husk\n\nBy Zara Haddad \u00b7 16 Jul 2021\n\nEstuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\n\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Moss from thunder kindle and distill bold that quartz gravel with keen gentle. River is heath acorn to kindle opal in gentle saffron.\n\nPolish to glacier harvest are vine humble its garden rapid with marble flint on fierce. Kindle a navigate navigate that sculpt violet with paprika fabric was tide unveil this. Refine its canyon calm at jade nebula at tide orbit with polished kindle.\n\n- Opal on nimbus sturdy.\n- River and urchin ember its serene.\n- Dense is drift fennel and.\n\nEstuary as delta garnet with mighty grove a unveil measure are. Signal from urchin heath an lively nimbus in vine birch was elm whistle this keen bloom. Olive the canyon unveil on jetty estuary is plume nimbus was analyze engine. Deft this robust flint by unveil pepper of refine mountain is elm serene.\n\n## Sable Dune\n\nYew are falcon glacier for lively tunnel and. Garden ar",
+    "hand_article_news": "# City council approves plan to turn rail yard into park\n\nAfter nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\n\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\n\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of rail traffic. A preliminary study estimated the cleanup alone could exceed eleven million dollars.\n\nCouncil member Renata Oyelaran, who represents the district, called the vote a turning point. She said the city would apply for state and federal grants to cover most of the cleanup.\n\nConstruction is not expected to begin until at least 2028, after environmental reviews and a design process that will include public workshops."
+   },
+   "errors": []
+  },
+  "trafilatura": {
+   "ok": true,
+   "version": "2.4.0",
+   "python": "3.12.13",
+   "where": "env:parsers",
+   "peak_rss_mb": 57.3,
+   "rss_after_import_mb": 39.2,
+   "import_seconds": 0.316,
+   "wall_seconds": 2.156,
+   "memory_sampled": true,
+   "groups": {
+    "all": {
+     "precision": 0.9824,
+     "recall": 0.9796,
+     "f1": 0.9807,
+     "rouge_l": 0.976,
+     "leakage": 0.0096,
+     "out_words": 1468.8788,
+     "ref_words": 1455.303,
+     "ms": 22.034,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.9892,
+     "recall": 0.9713,
+     "f1": 0.9801,
+     "rouge_l": 0.9786,
+     "leakage": 0.0089,
+     "out_words": 598.1481,
+     "ref_words": 606.2963,
+     "ms": 5.4959,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.9904,
+     "recall": 0.932,
+     "f1": 0.9602,
+     "rouge_l": 0.958,
+     "out_words": 118.2,
+     "ref_words": 125.8,
+     "ms": 4.2811,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.9777,
+     "recall": 0.9853,
+     "f1": 0.9811,
+     "rouge_l": 0.9742,
+     "leakage": 0.01,
+     "out_words": 2071.6923,
+     "ref_words": 2043.0769,
+     "ms": 33.4835,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.9817,
+     "recall": 0.9835,
+     "f1": 0.9823,
+     "rouge_l": 0.9775,
+     "leakage": 0.0096,
+     "out_words": 1579.5902,
+     "ref_words": 1564.2787,
+     "ms": 23.4892,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "Estuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\n\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Moss from thunder kindle and distill bold that quartz gravel with keen gentle. River is heath acorn to kindle opal in gentle saffron.\n\nPolish to glacier harvest are vine humble its garden rapid with marble flint on fierce. Kindle a navigate navigate that sculpt violet with paprika fabric was tide unveil this. Refine its canyon calm at jade nebula at tide orbit with polished kindle.\n\n- Opal on nimbus sturdy.\n- River and urchin ember its serene.\n- Dense is drift fennel and.\n\nEstuary as delta garnet with mighty grove a unveil measure are. Signal from urchin heath an lively nimbus in vine birch was elm whistle this keen bloom. Olive the canyon unveil on jetty estuary is plume nimbus was analyze engine. Deft this robust flint by unveil pepper of refine mountain is elm serene.\n\n## Sable Dune\n\nYew are falcon glacier for lively tunnel and. Garden are inlet mighty the garden marble at flint vast and nimbus lotus. Harbo",
+    "hand_article_news": "After nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\n\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\n\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of rail traffic. A preliminary study estimated the cleanup alone could exceed eleven million dollars.\n\nGet the morning briefing in your inbox.\n\nCouncil member Renata Oyelaran, who represents the district, called the vote a turning point. She said the city would apply for state and federal grants to cover most of the cleanup.\n\nConstruction is not expected to begin until at least 2028, after environmental reviews and a design process that will include public workshops."
+   },
+   "errors": []
+  },
+  "crawl4ai": {
+   "ok": true,
+   "version": "0.9.6",
+   "python": "3.12.13",
+   "where": "env:crawl4ai",
+   "peak_rss_mb": 111.0,
+   "rss_after_import_mb": 101.7,
+   "import_seconds": 4.7211,
+   "wall_seconds": 6.283,
+   "memory_sampled": true,
+   "groups": {
+    "all": {
+     "precision": 0.5214,
+     "recall": 1.0,
+     "f1": 0.6729,
+     "rouge_l": 0.6583,
+     "leakage": 0.1441,
+     "out_words": 2298.2879,
+     "ref_words": 1455.303,
+     "ms": 12.9909,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.4905,
+     "recall": 1.0,
+     "f1": 0.6493,
+     "rouge_l": 0.6493,
+     "leakage": 0.2039,
+     "out_words": 1165.4074,
+     "ref_words": 606.2963,
+     "ms": 5.8007,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.3585,
+     "recall": 1.0,
+     "f1": 0.5099,
+     "rouge_l": 0.5099,
+     "out_words": 345,
+     "ref_words": 125.8,
+     "ms": 2.5355,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.5429,
+     "recall": 1.0,
+     "f1": 0.6893,
+     "rouge_l": 0.6646,
+     "leakage": 0.1053,
+     "out_words": 3082.5897,
+     "ref_words": 2043.0769,
+     "ms": 17.9687,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.5348,
+     "recall": 1.0,
+     "f1": 0.6863,
+     "rouge_l": 0.6705,
+     "leakage": 0.1441,
+     "out_words": 2458.3934,
+     "ref_words": 1564.2787,
+     "ms": 13.8479,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "[Basket](https://bem.bench.local/)\n  * [Survey Ombudsman](https://bem.bench.local/5chi5)\n  * [Delivery](https://bem.bench.local/0sal3)\n  * [Unsubscribe Community Promoted](https://bem.bench.local/cefyq)\n  * [Paypal Advertisement Account](https://bem.bench.local/4vvvg)\n  * [Voucher Dashboard](https://bem.bench.local/vi9un)\n  * [Conditions](https://bem.bench.local/jnmkt)\n  * [Shipping Payment Preferences](https://bem.bench.local/41qyb)\n  * [Terms Checkout](https://bem.bench.local/67n45)\n  * [Cookies](https://bem.bench.local/r4s2a)\n  * [Chat](https://bem.bench.local/xvi4z)\n  * [Delivery](https://bem.bench.local/ng8i4)\n  * [Paypal](https://bem.bench.local/1oucm)\n\n\n# Urchin Meadow Robust Lark Raven Husk\nBy [Zara Haddad](https://bem.bench.local/author/jmli) \u00b7 16 Jul 2021\n[Share](https://bem.bench.local/bem_article_00)[Tweet](https://bem.bench.local/bem_article_00)[Facebook](https://bem.bench.local/bem_article_00)\nEstuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Mos",
+    "hand_article_news": "BREAKING [Storm watch issued for the valley through Thursday](https://riverside-ledger.bench.local/x)\n[Riverside Ledger](https://riverside-ledger.bench.local/)[Local](https://riverside-ledger.bench.local/local)[Politics](https://riverside-ledger.bench.local/politics)[Sports](https://riverside-ledger.bench.local/sports)[Opinion](https://riverside-ledger.bench.local/opinion)[Subscribe for $1](https://riverside-ledger.bench.local/subscribe)\n[Local Government](https://riverside-ledger.bench.local/local)\nCity council approves plan to turn rail yard into park\nThe 40-acre project would be the largest new green space in the city in half a century.\n![](https://riverside-ledger.bench.local/staff/tf.jpg)\nBy Tomas Ferreira  \nFeb. 11, 2026, 1:42 p.m.\nAfter nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n**Related:** [What happened to the north rail yard?](https://riverside-ledger.bench.local/r1)\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of"
+   },
+   "errors": []
+  },
+  "crawl4ai-fit": {
+   "ok": true,
+   "version": "0.9.6",
+   "python": "3.12.13",
+   "where": "env:crawl4ai",
+   "peak_rss_mb": 123.2,
+   "rss_after_import_mb": 101.7,
+   "import_seconds": 2.0609,
+   "wall_seconds": 6.713,
+   "memory_sampled": true,
+   "groups": {
+    "all": {
+     "precision": 0.6988,
+     "recall": 0.9983,
+     "f1": 0.81,
+     "rouge_l": 0.7978,
+     "leakage": 0.1071,
+     "out_words": 1888.9545,
+     "ref_words": 1455.303,
+     "ms": 58.3785,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.6628,
+     "recall": 0.9996,
+     "f1": 0.7797,
+     "rouge_l": 0.779,
+     "leakage": 0.1487,
+     "out_words": 884,
+     "ref_words": 606.2963,
+     "ms": 17.0196,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.4136,
+     "recall": 0.9976,
+     "f1": 0.5611,
+     "rouge_l": 0.5574,
+     "out_words": 303.6,
+     "ref_words": 125.8,
+     "ms": 9.1262,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.7237,
+     "recall": 0.9974,
+     "f1": 0.8309,
+     "rouge_l": 0.8109,
+     "leakage": 0.0802,
+     "out_words": 2584.6923,
+     "ref_words": 2043.0769,
+     "ms": 87.0117,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.7221,
+     "recall": 0.9984,
+     "f1": 0.8304,
+     "rouge_l": 0.8176,
+     "leakage": 0.1071,
+     "out_words": 2018.9016,
+     "ref_words": 1564.2787,
+     "ms": 62.4156,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "# Urchin Meadow Robust Lark Raven Husk\nBy [Zara Haddad](https://bem.bench.local/author/jmli) \u00b7 16 Jul 2021\nEstuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Moss from thunder kindle and distill bold that quartz gravel with keen gentle. River is heath acorn to kindle opal in gentle saffron.\nPolish to glacier harvest are vine humble its garden rapid with marble flint on fierce. Kindle a navigate navigate that sculpt violet with paprika fabric was tide unveil this. Refine its canyon calm at jade nebula at tide orbit with polished kindle.\n  * Opal on nimbus sturdy.\n  * River and urchin ember its serene.\n  * Dense is drift fennel and.\n\n\nEstuary as delta garnet with mighty grove a unveil measure are. Signal from urchin heath an lively nimbus in vine birch was elm whistle this keen bloom. Olive the canyon unveil on jetty estuary is plume nimbus was analyze engine. Deft this robust flint by unveil pepper of refine mountain is elm serene.\n## Sable Dune\nYew are falcon g",
+    "hand_article_news": "BREAKING [Storm watch issued for the valley through Thursday](https://riverside-ledger.bench.local/x)\n[Riverside Ledger](https://riverside-ledger.bench.local/)[Local](https://riverside-ledger.bench.local/local)[Politics](https://riverside-ledger.bench.local/politics)[Sports](https://riverside-ledger.bench.local/sports)[Opinion](https://riverside-ledger.bench.local/opinion)[Subscribe for $1](https://riverside-ledger.bench.local/subscribe)\n[Local Government](https://riverside-ledger.bench.local/local)\nCity council approves plan to turn rail yard into park\nThe 40-acre project would be the largest new green space in the city in half a century.\nBy Tomas FerreiraFeb. 11, 2026, 1:42 p.m.\nAfter nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n**Related:** [What happened to the north rail yard?](https://riverside-ledger.bench.local/r1)\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of rail traffic. A preliminary study estimated the cleanup a"
+   },
+   "errors": []
+  },
+  "markdownify": {
+   "ok": true,
+   "version": "1.2.4",
+   "python": "3.12.13",
+   "where": "env:parsers",
+   "peak_rss_mb": 52.3,
+   "rss_after_import_mb": 29.9,
+   "import_seconds": 0.1289,
+   "wall_seconds": 1.736,
+   "memory_sampled": true,
+   "groups": {
+    "all": {
+     "precision": 0.6262,
+     "recall": 1.0,
+     "f1": 0.7591,
+     "rouge_l": 0.7478,
+     "leakage": 0.1817,
+     "out_words": 2034.7576,
+     "ref_words": 1455.303,
+     "ms": 16.4064,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.6077,
+     "recall": 1.0,
+     "f1": 0.7472,
+     "rouge_l": 0.7472,
+     "leakage": 0.2547,
+     "out_words": 941.1852,
+     "ref_words": 606.2963,
+     "ms": 5.2773,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.457,
+     "recall": 1.0,
+     "f1": 0.6065,
+     "rouge_l": 0.6065,
+     "out_words": 264,
+     "ref_words": 125.8,
+     "ms": 4.5012,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.639,
+     "recall": 1.0,
+     "f1": 0.7673,
+     "rouge_l": 0.7483,
+     "leakage": 0.1343,
+     "out_words": 2791.8462,
+     "ref_words": 2043.0769,
+     "ms": 24.111,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.64,
+     "recall": 1.0,
+     "f1": 0.7716,
+     "rouge_l": 0.7594,
+     "leakage": 0.1817,
+     "out_words": 2179.9016,
+     "ref_words": 1564.2787,
+     "ms": 17.3822,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "Urchin Meadow Robust Lark Raven Husk[Basket](/)\n\n* [Survey Ombudsman](/5chi5)\n* [Delivery](/0sal3)\n* [Unsubscribe Community Promoted](/cefyq)\n* [Paypal Advertisement Account](/4vvvg)\n* [Voucher Dashboard](/vi9un)\n* [Conditions](/jnmkt)\n* [Shipping Payment Preferences](/41qyb)\n* [Terms Checkout](/67n45)\n* [Cookies](/r4s2a)\n* [Chat](/xvi4z)\n* [Delivery](/ng8i4)\n* [Paypal](/1oucm)\n\n# Urchin Meadow Robust Lark Raven Husk\n\nBy [Zara Haddad](/author/jmli) \u00b7 16 Jul 2021\n\n[Share](#)[Tweet](#)[Facebook](#)\n\nEstuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\n\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Moss from thunder kindle and distill bold that quartz gravel with keen gentle. River is heath acorn to kindle opal in gentle saffron.\n\nPolish to glacier harvest are vine humble its garden rapid with marble flint on fierce. Kindle a navigate navigate that sculpt violet with paprika fabric was tide unveil this. Refine its canyon calm at jade nebula at tide orbit with polished kindle.\n\n* Opal on nimbus sturdy.\n* River a",
+    "hand_article_news": "City council approves plan to turn rail yard into park | Riverside Ledger\n\n\n\nBREAKING [Storm watch issued for the valley through Thursday](/x)\n\n[Riverside Ledger](/)[Local](/local)[Politics](/politics)[Sports](/sports)[Opinion](/opinion)[Subscribe for $1](/subscribe)\n\n[Local Government](/local)\n\nCity council approves plan to turn rail yard into park\n\nThe 40-acre project would be the largest new green space in the city in half a century.\n\n![](/staff/tf.jpg)\n\nBy Tomas Ferreira  \nFeb. 11, 2026, 1:42 p.m.\n\nAfter nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\n\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n\n**Related:** [What happened to the north rail yard?](/r1)\n\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\n\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of rail traffic. A preliminary study estimated the cleanup alone could exceed eleven million dollars.\n\nGet the morning briefing in your inbox.\n\nSign up\n\nCouncil member Renata Oyelaran, who represents the district, called the vote a turning point. She said the city would app"
+   },
+   "errors": []
+  },
+  "html2text": {
+   "ok": true,
+   "version": "2025.4.15",
+   "python": "3.12.13",
+   "where": "env:parsers",
+   "peak_rss_mb": 27.3,
+   "rss_after_import_mb": 23.4,
+   "import_seconds": 0.0269,
+   "wall_seconds": 1.113,
+   "memory_sampled": true,
+   "groups": {
+    "all": {
+     "precision": 0.5493,
+     "recall": 1.0,
+     "f1": 0.695,
+     "rouge_l": 0.6847,
+     "leakage": 0.1482,
+     "out_words": 2174.2576,
+     "ref_words": 1455.303,
+     "ms": 9.9652,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.5075,
+     "recall": 1.0,
+     "f1": 0.6641,
+     "rouge_l": 0.6641,
+     "leakage": 0.2095,
+     "out_words": 1124.7407,
+     "ref_words": 606.2963,
+     "ms": 2.6283,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.3732,
+     "recall": 1.0,
+     "f1": 0.5223,
+     "rouge_l": 0.5223,
+     "out_words": 333.6,
+     "ref_words": 125.8,
+     "ms": 1.1572,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.5782,
+     "recall": 1.0,
+     "f1": 0.7163,
+     "rouge_l": 0.699,
+     "leakage": 0.1084,
+     "out_words": 2900.8462,
+     "ref_words": 2043.0769,
+     "ms": 15.0446,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.5637,
+     "recall": 1.0,
+     "f1": 0.7091,
+     "rouge_l": 0.698,
+     "leakage": 0.1482,
+     "out_words": 2325.1311,
+     "ref_words": 1564.2787,
+     "ms": 10.6872,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "[Basket](https://bem.bench.local/)\n\n  * [Survey Ombudsman](https://bem.bench.local/5chi5)\n  * [Delivery](https://bem.bench.local/0sal3)\n  * [Unsubscribe Community Promoted](https://bem.bench.local/cefyq)\n  * [Paypal Advertisement Account](https://bem.bench.local/4vvvg)\n  * [Voucher Dashboard](https://bem.bench.local/vi9un)\n  * [Conditions](https://bem.bench.local/jnmkt)\n  * [Shipping Payment Preferences](https://bem.bench.local/41qyb)\n  * [Terms Checkout](https://bem.bench.local/67n45)\n  * [Cookies](https://bem.bench.local/r4s2a)\n  * [Chat](https://bem.bench.local/xvi4z)\n  * [Delivery](https://bem.bench.local/ng8i4)\n  * [Paypal](https://bem.bench.local/1oucm)\n\n\n\n# Urchin Meadow Robust Lark Raven Husk\n\nBy [Zara Haddad](https://bem.bench.local/author/jmli) \u00b7 16 Jul 2021\n\nShareTweetFacebook\n\nEstuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\n\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Moss from thunder kindle and distill bold that quartz gravel with keen gentle. River is heath acorn to kindle opal in gentl",
+    "hand_article_news": "BREAKING [Storm watch issued for the valley through Thursday](https://riverside-ledger.bench.local/x)\n\n[Riverside Ledger](https://riverside-ledger.bench.local/)[Local](https://riverside-ledger.bench.local/local)[Politics](https://riverside-ledger.bench.local/politics)[Sports](https://riverside-ledger.bench.local/sports)[Opinion](https://riverside-ledger.bench.local/opinion)[Subscribe for $1](https://riverside-ledger.bench.local/subscribe)\n\n[Local Government](https://riverside-ledger.bench.local/local)\n\nCity council approves plan to turn rail yard into park\n\nThe 40-acre project would be the largest new green space in the city in half a century.\n\nBy Tomas Ferreira  \nFeb. 11, 2026, 1:42 p.m.\n\nAfter nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\n\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n\n**Related:** [What happened to the north rail yard?](https://riverside-ledger.bench.local/r1)\n\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\n\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of rail traffic. A preliminary study estimated "
+   },
+   "errors": []
+  }
+ }
+}

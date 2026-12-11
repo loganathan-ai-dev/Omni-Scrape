@@ -4,6 +4,8 @@
     omniscrape crawl URL --max-pages 100 -o items.jsonl [--resume]
     omniscrape map URL [--search TERMS]
     omniscrape extract URL --schema schema.json
+    omniscrape extract URL --json-schema schema.json --llm claude [--dry-run]
+    omniscrape schema generate URL URL --json-schema schema.json --llm claude -o generated.json
     omniscrape shell [URL]
     omniscrape mcp [--transport stdio|http]
 """
@@ -16,6 +18,7 @@ from typing import Any, Optional
 
 import click
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from omniscrape._version import __version__
@@ -345,23 +348,67 @@ def map_(url: str, search: Optional[str], limit: int, fmt: str):
 # --------------------------------------------------------------------------------------- extract
 @cli.command()
 @click.argument("url")
-@click.option("--schema", "-s", "schema_path", required=True, type=click.Path(exists=True, dir_okay=False),
-              help="JSON file with a declarative schema (see Selector.extract)")
+@click.option("--schema", "-s", "schema_path", default=None, type=click.Path(exists=True, dir_okay=False),
+              help="JSON file: a schema of CSS/XPath selectors (see Selector.extract) or a generated schema "
+                   "from `omniscrape schema generate`")
+@click.option("--json-schema", "json_schema_path", default=None, type=click.Path(exists=True, dir_okay=False),
+              help="JSON Schema file describing the data to fill using an LLM (needs --llm), or the target "
+                   "model when applying a generated --schema")
+@click.option("--llm", "llm_spec", default=None,
+              help="LLM provider: claude, claude:MODEL or litellm:MODEL (default: $OMNISCRAPE_LLM_MODEL). "
+                   "Page content is sent to this provider; keys come from the environment")
+@click.option("--mode", type=click.Choice(["hybrid", "llm"]), default="hybrid", show_default=True,
+              help="hybrid: only ask the model for fields the rule extractors could not find")
+@click.option("--instructions", default=None, help="Extra instructions for the model")
+@click.option("--max-input-tokens", type=int, default=16000, show_default=True,
+              help="Estimated cap on the prompt size (page text is truncated to fit)")
+@click.option("--max-output-tokens", type=int, default=None, help="Output token limit for the model")
+@click.option("--max-cost", type=float, default=None, help="Stop before exceeding this many USD (needs a priced model)")
+@click.option("--max-total-tokens", type=int, default=None, help="Stop before exceeding this many tokens")
+@click.option("--cache/--no-cache", default=False, help="Cache results in ~/.omniscrape/llm_cache.db")
+@click.option("--cache-path", default=None, type=click.Path(dir_okay=False), help="Use this SQLite file as the cache")
+@click.option("--dry-run", is_flag=True, help="Show what would be sent and an estimate; make no model call")
+@click.option("--no-heal", is_flag=True, help="Do not relocate moved elements when applying a generated schema")
 @click.option("--output", "-o", default=None, type=click.Path(dir_okay=False), help="Write JSON to a file")
 @_with_fetch_options
-def extract(url: str, schema_path: str, output: Optional[str], tier, stealth, proxy, header, timeout, wait_for,
+def extract(url: str, schema_path: Optional[str], json_schema_path: Optional[str], llm_spec: Optional[str],
+            mode: str, instructions: Optional[str], max_input_tokens: int, max_output_tokens: Optional[int],
+            max_cost: Optional[float], max_total_tokens: Optional[int], cache: bool, cache_path: Optional[str],
+            dry_run: bool, no_heal: bool, output: Optional[str], tier, stealth, proxy, header, timeout, wait_for,
             impersonate, http_version):
-    """Extract fields from URL using a JSON schema of CSS/XPath selectors."""
+    """Extract fields from URL.
+
+    With --schema FILE: CSS/XPath selectors (or a schema made by `omniscrape schema generate`, applied with no
+    model). With --json-schema FILE and --llm: an LLM fills the schema (rules first, the model only for what is
+    missing).
+    """
     import omniscrape
+    from omniscrape.cli import llm_cmd
     from omniscrape.exceptions import SchemaValidationError
     from omniscrape.parsers.selector import Selector
 
+    if not schema_path and not json_schema_path:
+        raise click.UsageError("give --schema FILE (selectors) and/or --json-schema FILE (LLM extraction)")
     try:
-        schema = json.loads(Path(schema_path).read_text(encoding="utf-8"))
+        schema = llm_cmd.load_json_file(schema_path) if schema_path else None
     except json.JSONDecodeError as exc:
         raise _fail(f"{schema_path} is not valid JSON: {exc}")
-    if not isinstance(schema, dict):
+    generated = schema is not None and llm_cmd.is_generated_schema(schema)
+    if schema_path and not generated and not isinstance(schema, dict):
         raise _fail("the schema file must contain a JSON object")
+    if schema_path and not generated and json_schema_path:
+        raise click.UsageError("--schema (CSS selectors) cannot be combined with --json-schema; "
+                               "use one, or a generated schema with --json-schema")
+    if llm_spec and not json_schema_path:
+        raise click.UsageError("--llm needs --json-schema FILE")
+    if json_schema_path and not generated and not dry_run:
+        llm_cmd.require_llm_spec(llm_spec)           # a usage error before any network access
+
+    model = llm_cmd.load_model(json_schema_path) if json_schema_path else None
+    provider = None
+    if model is not None and not generated and not dry_run:
+        provider = llm_cmd.make_provider_or_exit(llm_spec, max_output_tokens)   # before any output
+
     opts = _fetch_options(tier, stealth, proxy, header, timeout, wait_for, impersonate, http_version)
     opts.pop("allow_stealth")
 
@@ -370,11 +417,106 @@ def extract(url: str, schema_path: str, output: Optional[str], tier, stealth, pr
             return await omniscrape.fetch(url, allow_stealth=stealth, **opts)
 
     res = _run(_go())
+
+    if generated:
+        from omniscrape.exceptions import ConfigError
+        from omniscrape.llm.schema_gen import GeneratedSchema, extract_with
+
+        assert schema_path is not None
+        try:
+            gen = GeneratedSchema.load(schema_path)
+            if model is not None:
+                data = extract_with(gen, res, model, url=res.url, heal=not no_heal).model_dump(
+                    mode="json", by_alias=True)
+            else:
+                data, warnings = gen.apply(res, url=res.url, heal=not no_heal)
+                for w in warnings:
+                    console.print(f"[yellow]warning:[/yellow] {escape(w)}", highlight=False)
+        except (ConfigError, SchemaValidationError) as exc:
+            raise _fail(f"{type(exc).__name__}: {exc}")
+        _emit(json.dumps(data, indent=2, ensure_ascii=False, default=str), output)
+        return
+
+    if model is not None:
+        if dry_run:
+            _emit(llm_cmd.estimate_json(res, model, spec=llm_spec, max_output_tokens=max_output_tokens, mode=mode,
+                                        instructions=instructions, max_input_tokens=max_input_tokens), output)
+            return
+        _emit(llm_cmd.extract_llm_json(
+            res, model, provider=provider, mode=mode, instructions=instructions, max_input_tokens=max_input_tokens,
+            budget=llm_cmd.build_budget(max_cost, max_total_tokens), cache=llm_cmd.resolve_cache(cache, cache_path),
+        ), output)
+        return
+
+    assert isinstance(schema, dict)
     try:
         data = Selector(res.html, url=res.url).extract(schema)
     except SchemaValidationError as exc:
         raise _fail(str(exc))
     _emit(json.dumps(data, indent=2, ensure_ascii=False, default=str), output)
+
+
+# ------------------------------------------------------------------------------------------ schema
+@cli.group("schema")
+def schema_group():
+    """Generate extraction schemas with an LLM (once), then extract without one."""
+
+
+@schema_group.command("generate")
+@click.argument("urls", nargs=-1, required=True)
+@click.option("--json-schema", "json_schema_path", required=True, type=click.Path(exists=True, dir_okay=False),
+              help="JSON Schema file describing the fields you want")
+@click.option("--llm", "llm_spec", default=None,
+              help="LLM provider: claude, claude:MODEL or litellm:MODEL (default: $OMNISCRAPE_LLM_MODEL). "
+                   "A condensed copy of the sample pages is sent to this provider")
+@click.option("--instructions", default=None, help="Extra instructions for the model")
+@click.option("--min-coverage", type=float, default=1.0, show_default=True,
+              help="Share of sample pages a required field must work on")
+@click.option("--max-repairs", type=int, default=1, show_default=True, help="Repair rounds after the first answer")
+@click.option("--max-input-tokens", type=int, default=24000, show_default=True,
+              help="Estimated cap on the prompt size")
+@click.option("--max-cost", type=float, default=None, help="Stop before exceeding this many USD (needs a priced model)")
+@click.option("--max-total-tokens", type=int, default=None, help="Stop before exceeding this many tokens")
+@click.option("--cache/--no-cache", default=False, help="Cache model answers in ~/.omniscrape/llm_cache.db")
+@click.option("--cache-path", default=None, type=click.Path(dir_okay=False), help="Use this SQLite file as the cache")
+@click.option("--dry-run", is_flag=True, help="Show an estimate of the prompt size; make no model call")
+@click.option("--output", "-o", default=None, type=click.Path(dir_okay=False), help="Write the generated schema here")
+@_with_fetch_options
+def schema_generate(urls: tuple[str, ...], json_schema_path: str, llm_spec: Optional[str],
+                    instructions: Optional[str], min_coverage: float, max_repairs: int, max_input_tokens: int,
+                    max_cost: Optional[float], max_total_tokens: Optional[int], cache: bool,
+                    cache_path: Optional[str], dry_run: bool, output: Optional[str], tier, stealth, proxy, header,
+                    timeout, wait_for, impersonate, http_version):
+    """Write selectors for a JSON Schema from 2+ sample pages (URLs), validated on all of them."""
+    import omniscrape
+    from omniscrape.cli import llm_cmd
+
+    if len(urls) < 2:
+        raise click.UsageError("give at least 2 sample page URLs so the selectors can be validated")
+    model = llm_cmd.load_model(json_schema_path)
+    provider = None
+    if not dry_run:
+        llm_cmd.require_llm_spec(llm_spec)
+        provider = llm_cmd.make_provider_or_exit(llm_spec, None)
+    opts = _fetch_options(tier, stealth, proxy, header, timeout, wait_for, impersonate, http_version)
+    opts.pop("allow_stealth")
+
+    async def _go():
+        with console.status(f"[bold green]Fetching {len(urls)} pages..."):
+            return await omniscrape.fetch_many(list(urls), allow_stealth=stealth, return_exceptions=True, **opts)
+
+    fetched = _run(_go())
+    failed = [(u, r) for u, r in zip(urls, fetched) if isinstance(r, Exception)]
+    if failed:
+        raise _fail("; ".join(f"{u}: {type(r).__name__}: {r}" for u, r in failed))
+    if dry_run:
+        _emit(llm_cmd.dry_run_generate(list(fetched), model, max_input_tokens), output)
+        return
+    _emit(llm_cmd.generate_json(
+        list(fetched), model, provider=provider, instructions=instructions, max_input_tokens=max_input_tokens,
+        min_coverage=min_coverage, max_repairs=max_repairs, budget=llm_cmd.build_budget(max_cost, max_total_tokens),
+        cache=llm_cmd.resolve_cache(cache, cache_path),
+    ), output)
 
 
 # ------------------------------------------------------------------------------------------ shell

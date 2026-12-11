@@ -166,8 +166,13 @@ class MarkdownRenderer:
         if tag == "img":
             if not self.images:
                 return ""
-            src = el.get("src") or el.get("data-src") or ""
-            if not src or src.startswith("data:"):
+            # Lazy-loaded images often carry a data: placeholder in src and the real URL in a data-* attribute.
+            src = next(
+                (v.strip() for v in (el.get("src"), el.get("data-src"), el.get("data-lazy-src"), el.get("data-original"))
+                 if v and v.strip() and not v.strip().startswith("data:")),
+                "",
+            )
+            if not src:
                 return ""
             return f"![{_SPACES.sub(' ', el.get('alt', '')).strip()}]({urljoin(self.base_url, src)})"
         text = self.inline_children(el)

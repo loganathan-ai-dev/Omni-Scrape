@@ -66,7 +66,7 @@ def test_version(runner):
 
 def test_help_lists_all_commands(runner):
     out = runner.invoke(cli, ["--help"]).output
-    for command in ("get", "crawl", "map", "extract", "shell", "mcp"):
+    for command in ("get", "crawl", "map", "extract", "schema", "shell", "mcp"):
         assert command in out
 
 

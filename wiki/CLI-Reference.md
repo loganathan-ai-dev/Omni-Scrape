@@ -133,7 +133,17 @@ Fetch URL and extract fields using a JSON schema of CSS/XPath selectors (the sam
 
 | Flag | Default | Description |
 |---|---|---|
-| `--schema`, `-s FILE` | required | JSON file with a declarative schema (must be a JSON object) |
+| `--schema`, `-s FILE` | | JSON file: a declarative schema of selectors (a JSON object), or a generated schema from `schema generate` (applied with no model) |
+| `--json-schema FILE` | | JSON Schema describing the data to fill with an LLM (needs `--llm`), or the target model for a generated `--schema` |
+| `--llm SPEC` | `$OMNISCRAPE_LLM_MODEL` | `claude`, `claude:MODEL` or `litellm:MODEL`. Page content is sent to this provider; keys come from the environment |
+| `--mode hybrid\|llm` | `hybrid` | `hybrid` asks the model only for fields the rule extractors could not find |
+| `--instructions TEXT` | | Extra instructions for the model |
+| `--max-input-tokens N` | 16000 | Estimated cap on the prompt size (page text is truncated to fit) |
+| `--max-output-tokens N` | provider default | Output token limit |
+| `--max-cost USD`, `--max-total-tokens N` | | Stop before exceeding a spending limit (cost needs a priced model) |
+| `--cache/--no-cache`, `--cache-path FILE` | off | Cache results in SQLite (`~/.omniscrape/llm_cache.db` by default) |
+| `--dry-run` | | Print what would be sent and an estimate; no model call |
+| `--no-heal` | | Do not relocate moved elements when applying a generated schema |
 | `--output`, `-o FILE` | stdout | Write the extracted JSON to a file |
 | *shared fetch options* | | See above |
 
@@ -149,6 +159,24 @@ Fetch URL and extract fields using a JSON schema of CSS/XPath selectors (the sam
 ```bash
 omniscrape extract https://example.com/item/1 --schema schema.json
 omniscrape extract https://example.com/item/1 -s schema.json -o item.json --tier 2
+```
+
+### LLM extraction
+
+```bash
+omniscrape extract URL --json-schema mug.json --llm claude --dry-run
+omniscrape extract URL --json-schema mug.json --llm claude --max-cost 0.50
+omniscrape extract URL --schema mug.selectors.json            # generated schema: no model
+```
+
+stdout carries one JSON document (data, which fields came from rules vs the model, usage, warnings) or nothing on failure; messages go to stderr. Exit codes: 2 usage or schema error, 3 budget exhausted, 4 refusal, 5 invalid model output or schema generation failed, 6 provider error, 7 SDK not installed. See [[LLM-Extraction]].
+
+## `omniscrape schema generate URL URL...`
+
+Have an LLM write selectors for a JSON Schema from 2 or more sample pages, validated on all of them. Needs `--json-schema FILE` and `--llm SPEC`; also accepts `--instructions`, `--min-coverage`, `--max-repairs`, `--max-input-tokens` (default 24000), `--max-cost`, `--max-total-tokens`, `--cache`, `--cache-path`, `--dry-run`, `-o FILE` and the shared fetch options. The generated schema goes to stdout or `-o`; a per-field coverage table goes to stderr.
+
+```bash
+omniscrape schema generate https://shop.example/p/1 https://shop.example/p/2 --json-schema mug.json --llm claude -o mug.selectors.json
 ```
 
 ## `omniscrape shell [URL]`

@@ -24,6 +24,11 @@ TOOLS: dict[str, dict[str, Any]] = {
     "crawl4ai-fit": {"module": "crawl4ai_adapter", "cls": "Crawl4AIAdapter", "kwargs": {"fit": True}, "env": "crawl4ai"},
     "scrapy": {"module": "scrapy_adapter", "cls": "ScrapyAdapter", "env": "scrapy"},
     "crawlee": {"module": "crawlee_adapter", "cls": "CrawleeAdapter", "env": "crawlee"},
+    # LLM extraction: opt-in (paid API calls), see OPT_IN_SUITE_TOOLS. The model env must have the `claude` extra.
+    "omniscrape-llm": {"module": "omniscrape_llm_adapter", "cls": "OmniScrapeLLMAdapter",
+                       "kwargs": {"mode": "llm"}, "env": "omniscrape"},
+    "omniscrape-llm-hybrid": {"module": "omniscrape_llm_adapter", "cls": "OmniScrapeLLMAdapter",
+                              "kwargs": {"mode": "hybrid"}, "env": "omniscrape"},
 }
 
 # Which tools are compared in which suite (like-for-like only).
@@ -35,6 +40,13 @@ SUITE_TOOLS: dict[str, list[str]] = {
     "render": ["omniscrape", "omniscrape-isolated", "crawl4ai", "scrapling"],
     "crawl": ["omniscrape", "scrapy", "crawlee", "scrapling", "crawl4ai"],
     "live": ["omniscrape", "scrapy", "crawlee", "scrapling"],
+}
+
+
+# Tools that cost money: never part of a default run; they run only when named in --tools (and, for the LLM
+# tools, only with OMNISCRAPE_BENCH_LLM=1 and credentials: see omniscrape_llm_adapter.py).
+OPT_IN_SUITE_TOOLS: dict[str, list[str]] = {
+    "extract": ["omniscrape-llm", "omniscrape-llm-hybrid"],
 }
 
 

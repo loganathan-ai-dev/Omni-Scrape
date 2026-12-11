@@ -1,0 +1,133 @@
+{
+ "suite": "live",
+ "params": {
+  "targets": [
+   {
+    "name": "books",
+    "start_url": "https://books.toscrape.com/",
+    "max_pages": 40
+   },
+   {
+    "name": "quotes",
+    "start_url": "https://quotes.toscrape.com/",
+    "max_pages": 20
+   }
+  ],
+  "concurrency": 2,
+  "obey_robots": true
+ },
+ "notes": [
+  "Single polite run per tool and target; network conditions vary between runs.",
+  "Tools may overshoot max_pages slightly because in-flight requests finish."
+ ],
+ "tools": {
+  "omniscrape": {
+   "ok": true,
+   "version": "0.1.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 48.7,
+   "rss_after_import_mb": 26.7,
+   "import_seconds": 0.0048,
+   "wall_seconds": 8.186,
+   "memory_sampled": true,
+   "targets": {
+    "books": {
+     "pages": 40,
+     "ok_ratio": 1.0,
+     "seconds": 7.56,
+     "pages_per_sec": 5.29,
+     "titled": 40
+    },
+    "quotes": {
+     "pages": 20,
+     "ok_ratio": 1.0,
+     "seconds": 4.94,
+     "pages_per_sec": 4.05,
+     "titled": 20
+    }
+   }
+  },
+  "scrapy": {
+   "ok": true,
+   "version": "2.20.0",
+   "python": "3.12.13",
+   "where": "env:scrapy",
+   "peak_rss_mb": 87.2,
+   "rss_after_import_mb": 50.5,
+   "import_seconds": 0.9752,
+   "wall_seconds": 10.691,
+   "memory_sampled": true,
+   "targets": {
+    "books": {
+     "pages": 40,
+     "ok_ratio": 1.0,
+     "seconds": 9.23,
+     "pages_per_sec": 4.34,
+     "titled": 40
+    },
+    "quotes": {
+     "pages": 20,
+     "ok_ratio": 1.0,
+     "seconds": 6.23,
+     "pages_per_sec": 3.21,
+     "titled": 20
+    }
+   }
+  },
+  "crawlee": {
+   "ok": true,
+   "version": "1.11.3",
+   "python": "3.12.13",
+   "where": "env:crawlee",
+   "peak_rss_mb": 67.4,
+   "rss_after_import_mb": 40.7,
+   "import_seconds": 0.5253,
+   "wall_seconds": 11.853,
+   "memory_sampled": true,
+   "targets": {
+    "books": {
+     "pages": 41,
+     "ok_ratio": 1.0,
+     "seconds": 10.87,
+     "pages_per_sec": 3.68,
+     "titled": 41
+    },
+    "quotes": {
+     "pages": 21,
+     "ok_ratio": 1.0,
+     "seconds": 6.19,
+     "pages_per_sec": 3.23,
+     "titled": 21
+    }
+   }
+  },
+  "scrapling": {
+   "ok": true,
+   "version": "0.5.1",
+   "python": "3.12.13",
+   "where": "env:scrapling",
+   "peak_rss_mb": 62.6,
+   "rss_after_import_mb": 31.7,
+   "import_seconds": 0.1638,
+   "wall_seconds": 9.065,
+   "memory_sampled": true,
+   "targets": {
+    "books": {
+     "pages": 40,
+     "ok_ratio": 1.0,
+     "seconds": 8.28,
+     "pages_per_sec": 4.83,
+     "titled": 40
+    },
+    "quotes": {
+     "pages": 20,
+     "ok_ratio": 1.0,
+     "seconds": 5.39,
+     "pages_per_sec": 3.71,
+     "titled": 20
+    }
+   }
+  }
+ }
+}

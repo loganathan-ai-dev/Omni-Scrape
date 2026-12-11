@@ -529,3 +529,95 @@ async def test_fast_fetcher_stateless_and_navigation_headers():
             assert len(seen) == 2 and all(sc == 200 for _, sc in seen)
     finally:
         srv.shutdown()
+
+
+# ------------------------------------------------------------------ lazy images with a data: placeholder
+def test_lazy_image_with_data_placeholder_src_uses_data_src():
+    from omniscrape.content.markdown import html_to_markdown
+
+    html = '<body><p><img src="data:image/gif;base64,R0l" data-src="/p.jpg" alt="Mug"></p></body>'
+    assert "![Mug](https://s.com/p.jpg)" in html_to_markdown(html, "https://s.com/a")
+    only_data = '<body><p>Hi</p><p><img src="data:image/gif;base64,R0l" alt="x"></p></body>'
+    assert "![" not in html_to_markdown(only_data, "https://s.com/a")
+
+
+
+# ------------------------------------------------------------------ CSS descendant rewrite keeps results identical
+def test_css_descendant_rewrite_matches_the_original_translation_on_wide_and_deep_pages():
+    from cssselect import HTMLTranslator
+
+    from omniscrape.parsers.selector import Selector, css_to_xpath
+
+    wide = "<html><body>" + "".join(
+        f'<div class="row r{i % 3}"><span class="a">A{i}</span><p><b class="a">B{i}</b></p><i>x</i><i>y</i></div>'
+        for i in range(300)) + "</body></html>"
+    deep = "<html><body>" + "".join(f'<div class="l{i % 4}"><span>s{i}</span>' for i in range(60)) + "</div>" * 60 + "</body></html>"
+    queries = [".row .a", "div span", "div > span", "div p b", ".row:nth-child(2) .a", "div :nth-child(2)",
+               ".row:first-child span", "div span:nth-of-type(2)", "div.row:last-of-type .a", "div:not(.r1) .a", "div ~ div .a", "span + i",
+               ".r0 i:only-child", "div:empty", ".row .a, p b", "body div div span", ".l1 .l2 span"]
+    for html in (wide, deep):
+        sel = Selector(html)
+        root = sel.root                                   # the same tree, so elements are comparable
+        translator = HTMLTranslator()
+        for q in queries:
+            expected = root.xpath(translator.css_to_xpath(q))
+            got = [e._node for e in sel.css(q)]
+            assert got == expected, q
+    assert "descendant-or-self::*/" not in css_to_xpath("div span")
+
+
+# ------------------------------------------------------------------ css rewrite must not touch string literals
+def test_css_descendant_rewrite_leaves_attribute_values_alone():
+    from omniscrape.parsers.selector import Selector
+
+    html = ('<html><body><div title="a/descendant-or-self::*/b"><p>hit</p></div></body></html>')
+    assert [e.text for e in Selector(html).css('div[title="a/descendant-or-self::*/b"] p')] == ["hit"]
+
+
+# ------------------------------------------------------------------ generated-schema selector safety (LLM feature)
+@pytest.mark.parametrize("q", [
+    "//li/following-sibling::li",
+    "//li[not(preceding-sibling::li[@class='zz'])]",
+    "//li[a[1] or .//b]",                                  # a nested bracket used to hide the descendant search
+    "//li[a[b[.//c]]]",
+    "//a/preceding-sibling::*",
+])
+def test_expensive_xpath_is_rejected(q):
+    from omniscrape.llm.schema_gen import check_selector
+
+    assert check_selector(q, xpath=True) is not None
+
+
+def test_label_adjacent_xpath_and_quoted_text_are_still_allowed():
+    from omniscrape.llm.schema_gen import check_selector
+
+    assert check_selector("//span[.='Price']/following-sibling::span[1]", xpath=True) is None
+    assert check_selector("//a[@title='x//y' or @href='[1]']", xpath=True) is None
+
+
+def test_css_structural_pseudo_classes_are_capped():
+    from omniscrape.llm.schema_gen import check_selector
+
+    assert check_selector("li:nth-child(odd)" * 1, xpath=False) is None
+    assert check_selector("li:nth-child(odd):first-child:not(:last-child)", xpath=False) is not None
+    assert check_selector(", ".join(["li:nth-child(odd)"] * 3), xpath=False) is not None
+
+
+@pytest.mark.parametrize("spec", [
+    {"selector": "h1", "type": "text", "regex": "(a|aa)+$"},          # ReDoS on page text
+    {"selector": "h1", "type": "text", "default": "x"},
+    {"selector": "h1", "type": "text", "required": True},
+    {"selector": "h1", "type": "nonsense"},
+    {"selector": "h1", "xpath": "//h1", "type": "text"},
+    {"selector": "h1", "type": "text", "css": "h2"},
+])
+def test_loaded_generated_schemas_reject_unsupported_spec_keys(tmp_path, spec):
+    import json as _json
+
+    from omniscrape.exceptions import ConfigError
+    from omniscrape.llm.schema_gen import GeneratedSchema
+
+    path = tmp_path / "gen.json"
+    path.write_text(_json.dumps({"format_version": 1, "selectors": {"title": spec}}), encoding="utf-8")
+    with pytest.raises(ConfigError):
+        GeneratedSchema.load(path)

@@ -55,7 +55,7 @@ item = sel.extract({
 })
 ```
 
-Supported `"type"` normalizers: `"price"`, `"date"`, `"unit"`, `"int"`, `"float"`, `"bool"`, `"str"`.
+Supported `"type"` normalizers: `"price"`, `"date"`, `"unit"`, `"int"`, `"float"`, `"bool"`, `"str"`, `"text"` (whitespace collapsed) and `"url"` (relative `href`/`src` resolved against the page URL, when read from an element).
 
 ---
 

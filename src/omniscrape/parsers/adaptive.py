@@ -282,42 +282,7 @@ class AdaptiveEngine:
         return similarity(fp1, fp2)
 
     def rank(self, root: Any, stored: NodeFingerprint, top: int = 3) -> list[tuple[float, Any]]:
-        stored_ctx = set(stored.context)
-        stored_attrs = set(stored.stable_attrib_keys)
-        stored_classes = set(stored.classes)
-        stored_shingles = stored.shingles
-        scored: list[tuple[float, Any]] = []
-
-        # Single top-down DFS: computes path, parent_tag and sibling list once per parent.
-        def walk(parent: Any, path: list[str], parent_tag: str) -> None:
-            children = [c for c in parent if type(c.tag) is str]
-            sib_count = len(children)
-            if not sib_count:
-                return
-            parent_bits = [parent.text or ""] + [c.tail or "" for c in parent]
-            parent_ctx = " ".join(parent_bits)[:200]
-            sib_texts = [" ".join((c.text_content() or "").split()) if len(c) else " ".join((c.text or "").split()) for c in children]
-            for idx, child in enumerate(children):
-                tag_low = child.tag.lower()
-                if tag_low not in SKIP_TAGS:
-                    score = _fast_similarity(
-                        stored, stored_ctx, stored_attrs, stored_classes, stored_shingles,
-                        child, path, parent_tag, sib_count, idx, parent_ctx, sib_texts,
-                    )
-                    scored.append((score, child))
-                if len(child):
-                    path.append(tag_low)
-                    walk(child, path, tag_low)
-                    path.pop()
-
-        root_tag = root.tag.lower() if type(root.tag) is str else ""
-        if root_tag and root_tag not in SKIP_TAGS:
-            scored.append((similarity(stored, NodeFingerprint.from_node(root)), root))
-        if root_tag:
-            walk(root, [root_tag], root_tag)
-
-        scored.sort(key=lambda x: -x[0])
-        return scored[:top]
+        return rank_nodes(root, stored, top)
 
     def relocate(self, selector: Any, stored_fp: NodeFingerprint, min_confidence: float = 0.62,
                  margin: float = 0.015) -> Optional[Any]:
@@ -325,21 +290,67 @@ class AdaptiveEngine:
         from omniscrape.parsers.selector import Element
 
         root = selector.root if hasattr(selector, "root") else selector
-        ranked = self.rank(root, stored_fp)
-        if not ranked:
-            return None
-        best_score, best = ranked[0]
-        runner_up = ranked[1][0] if len(ranked) > 1 else 0.0
-        # A nested wrapper and its only child can tie; prefer the deeper node when their texts match.
-        if len(ranked) > 1 and best_score - runner_up < margin:
-            other = ranked[1][1]
-            if other in best.iterdescendants() and _own_text(other) == _own_text(best):
-                best, best_score = other, ranked[1][0]
-                runner_up = ranked[2][0] if len(ranked) > 2 else 0.0
-            elif best in other.iterdescendants() and _own_text(other) == _own_text(best):
-                runner_up = ranked[2][0] if len(ranked) > 2 else 0.0
-        if best_score < min_confidence or best_score - runner_up < margin:
-            logger.debug(f"Adaptive relocation rejected (best={best_score}, runner-up={runner_up})")
-            return None
-        logger.debug(f"Adaptive relocation matched with confidence {best_score}")
-        return Element(best, getattr(selector, "url", ""))
+        best = relocate_node(root, stored_fp, min_confidence, margin)
+        return Element(best, getattr(selector, "url", "")) if best is not None else None
+
+
+def rank_nodes(root: Any, stored: NodeFingerprint, top: int = 3) -> list[tuple[float, Any]]:
+    """The ``top`` elements under ``root`` most similar to a stored fingerprint, best first."""
+    stored_ctx = set(stored.context)
+    stored_attrs = set(stored.stable_attrib_keys)
+    stored_classes = set(stored.classes)
+    stored_shingles = stored.shingles
+    scored: list[tuple[float, Any]] = []
+
+    # Single top-down DFS: computes path, parent_tag and sibling list once per parent.
+    def walk(parent: Any, path: list[str], parent_tag: str) -> None:
+        children = [c for c in parent if type(c.tag) is str]
+        sib_count = len(children)
+        if not sib_count:
+            return
+        parent_bits = [parent.text or ""] + [c.tail or "" for c in parent]
+        parent_ctx = " ".join(parent_bits)[:200]
+        sib_texts = [" ".join((c.text_content() or "").split()) if len(c) else " ".join((c.text or "").split()) for c in children]
+        for idx, child in enumerate(children):
+            tag_low = child.tag.lower()
+            if tag_low not in SKIP_TAGS:
+                score = _fast_similarity(
+                    stored, stored_ctx, stored_attrs, stored_classes, stored_shingles,
+                    child, path, parent_tag, sib_count, idx, parent_ctx, sib_texts,
+                )
+                scored.append((score, child))
+            if len(child):
+                path.append(tag_low)
+                walk(child, path, tag_low)
+                path.pop()
+
+    root_tag = root.tag.lower() if type(root.tag) is str else ""
+    if root_tag and root_tag not in SKIP_TAGS:
+        scored.append((similarity(stored, NodeFingerprint.from_node(root)), root))
+    if root_tag:
+        walk(root, [root_tag], root_tag)
+
+    scored.sort(key=lambda x: -x[0])
+    return scored[:top]
+
+
+def relocate_node(root: Any, stored: NodeFingerprint, min_confidence: float = 0.62, margin: float = 0.015) -> Optional[Any]:
+    """Best-matching raw lxml element under ``root`` for a stored fingerprint, or None if not confident."""
+    ranked = rank_nodes(root, stored)
+    if not ranked:
+        return None
+    best_score, best = ranked[0]
+    runner_up = ranked[1][0] if len(ranked) > 1 else 0.0
+    # A nested wrapper and its only child can tie; prefer the deeper node when their texts match.
+    if len(ranked) > 1 and best_score - runner_up < margin:
+        other = ranked[1][1]
+        if other in best.iterdescendants() and _own_text(other) == _own_text(best):
+            best, best_score = other, ranked[1][0]
+            runner_up = ranked[2][0] if len(ranked) > 2 else 0.0
+        elif best in other.iterdescendants() and _own_text(other) == _own_text(best):
+            runner_up = ranked[2][0] if len(ranked) > 2 else 0.0
+    if best_score < min_confidence or best_score - runner_up < margin:
+        logger.debug(f"Adaptive relocation rejected (best={best_score}, runner-up={runner_up})")
+        return None
+    logger.debug(f"Adaptive relocation matched with confidence {best_score}")
+    return best

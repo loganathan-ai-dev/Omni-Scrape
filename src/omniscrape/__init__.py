@@ -43,6 +43,20 @@ if TYPE_CHECKING:
     from omniscrape.fetchers.pool import ProxyPoolManager
     from omniscrape.fetchers.registry import available_fetchers, create_fetcher, register_fetcher
     from omniscrape.fetchers.stealth import StealthFetcher
+    from omniscrape.llm.budget import LLMBudget
+    from omniscrape.llm.cache import LLMCache
+    from omniscrape.llm.factory import make_provider
+    from omniscrape.llm.jsonschema import json_schema_to_model
+    from omniscrape.llm.models import LLMResult, LLMUsage
+    from omniscrape.llm.pipeline import estimate_llm, extract_llm, extract_llm_many, extract_llm_sync
+    from omniscrape.llm.providers.claude import ClaudeProvider
+    from omniscrape.llm.providers.litellm import LiteLLMProvider
+    from omniscrape.llm.schema_gen import (
+        GeneratedSchema,
+        extract_with,
+        generate_schema,
+        generate_schema_sync,
+    )
     from omniscrape.models import (
         Article,
         Breadcrumb,
@@ -107,6 +121,22 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "create_fetcher": ("omniscrape.fetchers.registry", "create_fetcher"),
     "register_fetcher": ("omniscrape.fetchers.registry", "register_fetcher"),
     "StealthFetcher": ("omniscrape.fetchers.stealth", "StealthFetcher"),
+    "estimate_llm": ("omniscrape.llm.pipeline", "estimate_llm"),
+    "extract_llm": ("omniscrape.llm.pipeline", "extract_llm"),
+    "extract_llm_many": ("omniscrape.llm.pipeline", "extract_llm_many"),
+    "extract_llm_sync": ("omniscrape.llm.pipeline", "extract_llm_sync"),
+    "generate_schema": ("omniscrape.llm.schema_gen", "generate_schema"),
+    "generate_schema_sync": ("omniscrape.llm.schema_gen", "generate_schema_sync"),
+    "extract_with": ("omniscrape.llm.schema_gen", "extract_with"),
+    "GeneratedSchema": ("omniscrape.llm.schema_gen", "GeneratedSchema"),
+    "LLMBudget": ("omniscrape.llm.budget", "LLMBudget"),
+    "LLMCache": ("omniscrape.llm.cache", "LLMCache"),
+    "LLMResult": ("omniscrape.llm.models", "LLMResult"),
+    "LLMUsage": ("omniscrape.llm.models", "LLMUsage"),
+    "ClaudeProvider": ("omniscrape.llm.providers.claude", "ClaudeProvider"),
+    "LiteLLMProvider": ("omniscrape.llm.providers.litellm", "LiteLLMProvider"),
+    "make_provider": ("omniscrape.llm.factory", "make_provider"),
+    "json_schema_to_model": ("omniscrape.llm.jsonschema", "json_schema_to_model"),
     "Article": ("omniscrape.models", "Article"),
     "FetchResult": ("omniscrape.models", "FetchResult"),
     "Product": ("omniscrape.models", "Product"),
@@ -205,6 +235,22 @@ __all__ = [
     "parse_unit",
     "parse_date",
     "html_to_markdown",
+    "estimate_llm",
+    "extract_llm",
+    "extract_llm_many",
+    "extract_llm_sync",
+    "generate_schema",
+    "generate_schema_sync",
+    "extract_with",
+    "GeneratedSchema",
+    "LLMBudget",
+    "LLMCache",
+    "LLMResult",
+    "LLMUsage",
+    "ClaudeProvider",
+    "LiteLLMProvider",
+    "make_provider",
+    "json_schema_to_model",
 ]
 
 

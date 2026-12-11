@@ -12,7 +12,7 @@ from importlib import import_module
 from pathlib import Path
 from typing import Any, Optional
 
-from benchmarks.adapters import SUITE_TOOLS, TOOLS
+from benchmarks.adapters import OPT_IN_SUITE_TOOLS, SUITE_TOOLS, TOOLS
 from benchmarks.common import REPO_ROOT, RESULTS_DIR
 from benchmarks.envs import python_for_group
 
@@ -34,7 +34,9 @@ class RunContext:
         print(line, flush=True)
 
     def tools_for(self, suite: str) -> list[str]:
-        eligible = SUITE_TOOLS[suite]
+        eligible = list(SUITE_TOOLS[suite])
+        if self.tools is not None:        # paid tools run only when asked for by name
+            eligible += [t for t in OPT_IN_SUITE_TOOLS.get(suite, []) if t in self.tools]
         return [t for t in eligible if self.tools is None or t in self.tools]
 
     def python_for(self, tool: str) -> tuple[Optional[str], str]:

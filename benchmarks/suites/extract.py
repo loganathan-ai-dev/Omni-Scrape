@@ -88,6 +88,44 @@ def score(docs: list[dict[str, Any]], results: list[dict[str, Any]], kinds: Opti
             "fields": {f: round(c["correct"] / c["truth"], 4) for f, c in sorted(per_field.items())}}
 
 
+LLM_TOOLS = {"omniscrape-llm", "omniscrape-llm-hybrid"}
+
+
+def llm_usage(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """Sum the per-document ``_usage`` the LLM adapter attaches to each prediction."""
+    usages = [r["pred"]["_usage"] for r in results if isinstance(r.get("pred"), dict) and "_usage" in r["pred"]]
+    n = len(usages)
+    called = [u for u in usages if u["requests"]]            # a document answered by rules alone costs nothing
+    priced = n > 0 and all(u["cost_usd"] is not None for u in called)
+    total = round(sum(u["cost_usd"] or 0.0 for u in called), 6) if priced else None
+
+    def tot(key: str) -> int:
+        return sum(int(u.get(key) or 0) for u in usages)
+
+    return {
+        "documents_answered": n, "documents_with_a_model_call": sum(1 for u in usages if u["requests"]),
+        "requests": tot("requests"), "input_tokens": tot("input_tokens"), "output_tokens": tot("output_tokens"),
+        "cache_read_tokens": tot("cache_read_tokens"), "cost_usd": total,
+        "cost_usd_per_document": round(total / n, 6) if priced and n else None,
+        "models": sorted({u["model"] for u in usages if u.get("model")}),
+        "cost_note": None if priced else "some calls had no known price: cost left unreported",
+    }
+
+
+def preview_llm_cost(docs: list[dict[str, Any]]) -> None:
+    """Print an estimate before any paid call (deterministic ~3 characters per token; not a quote)."""
+    from omniscrape.client import build_scrape_result
+    from omniscrape.llm import build_prompt
+    from omniscrape.models import FetchResult
+
+    tokens = 0
+    for d in docs:
+        page = build_scrape_result(FetchResult(url=d["url"], status_code=200, html=read_text(d["html_path"])), d["url"])
+        tokens += build_prompt(page).est_tokens
+    print(f"  extract: LLM tools selected: {len(docs)} documents, about {tokens:,} input tokens per tool "
+          "(estimate), plus up to a few hundred output tokens per document", flush=True)
+
+
 def run(ctx) -> dict[str, Any]:
     docs = []
     for d in load_corpus():
@@ -101,6 +139,8 @@ def run(ctx) -> dict[str, Any]:
     from benchmarks.runner import tool_summary
 
     tools: dict[str, Any] = {}
+    if any(t in LLM_TOOLS for t in ctx.tools_for("extract")):
+        preview_llm_cost(docs)
     for tool in ctx.tools_for("extract"):
         ctx.say(f"  extract: {tool}")
         res = ctx.run_worker(tool, "extract", {"docs": docs})
@@ -111,6 +151,11 @@ def run(ctx) -> dict[str, Any]:
             entry["kinds"] = sorted(TOOL_KINDS.get(tool, {"product", "article"}))
             entry["ms_per_doc"] = round(sum(r["ms"] for r in results) / max(1, len(results)), 3)
             entry["errors"] = [r for r in results if r.get("error")][:5]
+            if tool in LLM_TOOLS:
+                entry["llm"] = llm_usage(results)
+                if results and all(r.get("error") for r in results):      # nothing was answered: not a result
+                    entry["ok"] = False
+                    entry["error"] = f"every document failed; first error: {results[0]['error']}"
         tools[tool] = entry
     return {"suite": "extract", "params": {"docs": len(docs)},
             "notes": ["Field F1 = harmonic mean of precision (correct/predicted) and recall (correct/ground-truth).",
