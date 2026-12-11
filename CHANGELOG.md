@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **LLM extraction foundation (`omniscrape.llm`)**: the `LLMProvider` protocol (one `complete(system, user, schema, max_tokens)` call that returns a schema-validated `Completion`), `LLMUsage` token accounting and `LLMExtraction` provenance types, and an `LLMError` family (`LLMNotInstalledError`, `LLMRefusalError`, `LLMOutputError`, `LLMBudgetError`). Importing `omniscrape` still loads no LLM SDK. Provider adapters and `extract_llm` follow in later commits.
+
 ### Changed
 - **`extract_product()` accuracy & performance**: Prioritized explicit `#productTitle` / `[itemprop="name"]` markers over unrelated banner `<h1>` headings, penalized camelCase `pricePerUnit` and `/ count` unit-price strings against pay-box prices (`priceToPay`), and pruned `script`/`style`/`BAD_SECTION` subtrees and oversized containers during DOM scanning.
 - **`FastFetcher` & `OmniClient.iter_fetch`**: Added `stateless=True` (cookie isolation across requests via `discard_cookies`) and `navigation_headers=True` options on `FastFetcher`, added streaming `OmniClient.iter_fetch()`, and freed intermediate `FetchResult` buffers incrementally inside `OmniClient.scrape_many()`.

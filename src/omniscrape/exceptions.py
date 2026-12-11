@@ -93,3 +93,25 @@ class ConfigError(OmniScrapeError):
 class CircuitBreakerOpenError(OmniScrapeError):
     """Circuit breaker is open for the target domain."""
     retryable: bool = False
+
+
+# 7. LLM extraction errors
+class LLMError(OmniScrapeError):
+    """Base exception for the optional LLM extraction layer."""
+    retryable: bool = False
+
+
+class LLMNotInstalledError(LLMError, ImportError):
+    """The provider SDK (``anthropic`` or ``litellm``) is not installed; the message names the extra to install."""
+
+
+class LLMRefusalError(LLMError):
+    """The model declined to answer (a safety refusal). The refusal text, when given, is in ``details``."""
+
+
+class LLMOutputError(LLMError):
+    """The model's output could not be parsed or did not validate against the requested schema."""
+
+
+class LLMBudgetError(LLMError):
+    """The configured token or cost budget would be exceeded; no further model calls are made."""
