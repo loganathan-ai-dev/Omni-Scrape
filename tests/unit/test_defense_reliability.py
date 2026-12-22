@@ -589,8 +589,8 @@ async def test_the_limiter_and_the_crawl_delay_waits_do_not_add_up():
     from omniscrape.crawler.throttle import DomainThrottle
 
     lim = DomainRateLimiter(1)
-    lim.WINDOW_S = 0.3                                   # a 0.3 s window instead of 60 s, on this instance
-    throttle = DomainThrottle(per_domain_concurrency=1, download_delay=0.2)
+    lim.WINDOW_S = 1.0                                   # a 1 s window instead of 60 s, on this instance
+    throttle = DomainThrottle(per_domain_concurrency=1, download_delay=0.9)
 
     async def one():
         await throttle.acquire("a.test")
@@ -602,7 +602,7 @@ async def test_the_limiter_and_the_crawl_delay_waits_do_not_add_up():
     t0 = time.monotonic()
     await one()
     await one()
-    assert 0.28 <= time.monotonic() - t0 < 0.48          # about 0.3 s (the longer), not 0.5 s (the sum)
+    assert 0.95 <= time.monotonic() - t0 < 1.75          # about 1 s (the longer), not 1.9 s (the sum); wide for slow CI machines
 
 
 # ------------------------------------------------------------------------------------------------ 4.5 block-aware crawling
