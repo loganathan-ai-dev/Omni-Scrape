@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://login-ssr.bench.local/gen_realish_login_ssr"
+}

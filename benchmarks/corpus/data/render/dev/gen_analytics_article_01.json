@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "analytics_article",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://analytics-article.bench.local/gen_analytics_article_01"
+}

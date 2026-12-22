@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_sucuri_js_challenge_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8",
+  "server": "Sucuri/Cloudproxy",
+  "x-sucuri-id": "18019"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "challenge",
+ "url": "https://sucuri-js-challenge-200.bench.local/",
+ "note": "Sucuri cloudproxy JS challenge (sets a cookie and reloads)",
+ "source": "realish2"
+}

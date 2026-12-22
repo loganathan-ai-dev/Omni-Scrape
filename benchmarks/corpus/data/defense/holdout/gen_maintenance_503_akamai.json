@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_maintenance_503_akamai",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 503,
+ "headers": {
+  "server": "AkamaiGHost",
+  "retry-after": "2700",
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://maintenance-503-akamai.bench.local/",
+ "note": "a maintenance page in the site's template, served by an Akamai edge"
+}

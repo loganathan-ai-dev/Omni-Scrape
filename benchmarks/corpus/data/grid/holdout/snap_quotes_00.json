@@ -1,0 +1,94 @@
+{
+ "type": "grid",
+ "family": "quotes",
+ "template": "toscrape_quotes",
+ "url": "https://quotes.toscrape.com/",
+ "n_items": 10,
+ "items": [
+  {
+   "title": "\u201cThe world as we have created it is a process of our thinking. It cannot be changed without changing our thinking.\u201d"
+  },
+  {
+   "title": "\u201cIt is our choices, Harry, that show what we truly are, far more than our abilities.\u201d"
+  },
+  {
+   "title": "\u201cThere are only two ways to live your life. One is as though nothing is a miracle. The other is as though everything is a miracle.\u201d"
+  },
+  {
+   "title": "\u201cThe person, be it gentleman or lady, who has not pleasure in a good novel, must be intolerably stupid.\u201d"
+  },
+  {
+   "title": "\u201cImperfection is beauty, madness is genius and it's better to be absolutely ridiculous than absolutely boring.\u201d"
+  },
+  {
+   "title": "\u201cTry not to become a man of success. Rather become a man of value.\u201d"
+  },
+  {
+   "title": "\u201cIt is better to be hated for what you are than to be loved for what you are not.\u201d"
+  },
+  {
+   "title": "\u201cI have not failed. I've just found 10,000 ways that won't work.\u201d"
+  },
+  {
+   "title": "\u201cA woman is like a tea bag; you never know how strong it is until it's in hot water.\u201d"
+  },
+  {
+   "title": "\u201cA day without sunshine is like, you know, night.\u201d"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "holdout",
+ "match": "title_or_text",
+ "noise_urls": [
+  "/",
+  "/author/Albert-Einstein",
+  "/author/Andre-Gide",
+  "/author/Eleanor-Roosevelt",
+  "/author/J-K-Rowling",
+  "/author/Jane-Austen",
+  "/author/Marilyn-Monroe",
+  "/author/Steve-Martin",
+  "/author/Thomas-A-Edison",
+  "/login",
+  "/page/2/",
+  "/tag/abilities/page/1/",
+  "/tag/adulthood/page/1/",
+  "/tag/aliteracy/page/1/",
+  "/tag/be-yourself/page/1/",
+  "/tag/books/",
+  "/tag/books/page/1/",
+  "/tag/change/page/1/",
+  "/tag/choices/page/1/",
+  "/tag/classic/page/1/",
+  "/tag/deep-thoughts/page/1/",
+  "/tag/edison/page/1/",
+  "/tag/failure/page/1/",
+  "/tag/friends/",
+  "/tag/friendship/",
+  "/tag/humor/",
+  "/tag/humor/page/1/",
+  "/tag/inspirational/",
+  "/tag/inspirational/page/1/",
+  "/tag/life/",
+  "/tag/life/page/1/",
+  "/tag/live/page/1/",
+  "/tag/love/",
+  "/tag/love/page/1/",
+  "/tag/miracle/page/1/",
+  "/tag/miracles/page/1/",
+  "/tag/misattributed-eleanor-roosevelt/page/1/",
+  "/tag/obvious/page/1/",
+  "/tag/paraphrased/page/1/",
+  "/tag/reading/",
+  "/tag/simile/",
+  "/tag/simile/page/1/",
+  "/tag/success/page/1/",
+  "/tag/thinking/page/1/",
+  "/tag/truth/",
+  "/tag/value/page/1/",
+  "/tag/world/page/1/",
+  "https://www.goodreads.com/quotes",
+  "https://www.zyte.com"
+ ]
+}

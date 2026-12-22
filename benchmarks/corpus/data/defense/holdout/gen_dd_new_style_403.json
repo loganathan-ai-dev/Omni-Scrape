@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_dd_new_style_403",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "datadome",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html; charset=utf-8",
+  "set-cookie": "datadome=7Jt2o9qLw1GxkPz3RmNvB8aYhCdEf0; Max-Age=31536000; Domain=.shop.example; Path=/; Secure; SameSite=Lax"
+ },
+ "blocked": true,
+ "system": "datadome",
+ "kind": "captcha",
+ "url": "https://dd-new-style-403.bench.local/",
+ "note": "minified DataDome block page"
+}

@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_article_imperva_incapsula",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://article-imperva-incapsula.bench.local/",
+ "note": "an explainer quoting Imperva wording"
+}

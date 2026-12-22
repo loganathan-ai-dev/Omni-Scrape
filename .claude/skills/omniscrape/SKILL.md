@@ -1,6 +1,6 @@
 ---
 name: omniscrape
-description: Use OmniScrape cleanly for web fetching, JS browser rendering, stealth escalation, self-healing CSS/XPath selectors, structured extraction (products, articles, listings, schemas), LLM-ready Markdown, polite resumable crawling, CLI usage, and MCP server integration. Activate whenever writing or debugging code that scrapes pages, parses HTML, runs spiders, or connects AI agents to OmniScrape.
+description: Use OmniScrape cleanly for web fetching, JS browser rendering, self-healing CSS/XPath selectors, structured extraction (products, articles, listings, schemas), LLM-ready Markdown, polite resumable crawling, CLI usage, and MCP server integration. Activate whenever writing or debugging code that scrapes pages, parses HTML, runs spiders, or connects AI agents to OmniScrape.
 ---
 
 # OmniScrape Skill
@@ -15,7 +15,7 @@ Read [references/api_cheatsheet.md](./references/api_cheatsheet.md) when you nee
 
 | Goal | Best API / Command | Notes |
 |---|---|---|
-| One-off async scrape | `await omniscrape.scrape(url)` | Auto-escalates empty JS shells from tier 1 → tier 2 |
+| One-off async scrape | `await omniscrape.scrape(url)` | Auto-escalates client-rendered shells (empty app mount, script-written pages) from tier 1 → tier 2; `auto_render` re-fetches a page that built to nothing; without a browser installed the unrendered page comes back with a warning |
 | One-off sync scrape | `omniscrape.scrape_sync(url)` | Wraps `asyncio.run(scrape(...))` |
 | Many URLs concurrently | `await omniscrape.fetch_many(urls, ...)` / `scrape_many(...)` | Shares one `OmniClient` + per-domain throttling |
 | Long-lived session / custom config | `async with OmniClient(...) as client:` | Reuses TLS session, browser instance, `cache_responses=True` (304) |
@@ -28,7 +28,7 @@ Read [references/api_cheatsheet.md](./references/api_cheatsheet.md) when you nee
 | URL discovery | `await omniscrape.map_site(url, search=..., limit=...)` | Reads `robots.txt` sitemaps + `/sitemap.xml` + start page links |
 | Fill a pydantic / JSON schema with an LLM | `await extract_llm(url, Schema, provider=ClaudeProvider())` (rules first, model only for missing fields; needs `omni-scraper[claude]` or `[llm]`; page content goes to the provider) | Budgets: `LLMBudget`; `--dry-run` / `estimate_llm` first |
 | Pay the model once per site | `gen = await generate_schema([url1, url2], Schema, provider=...)` then `extract_with(gen, html, Schema)` | Validated on all sample pages; later pages need no model |
-| Quick CLI | `omniscrape get <url> -f markdown` / `crawl` / `map` / `extract --schema f.json` / `schema generate` / `shell` | Data on stdout, logs on stderr |
+| Quick CLI | `omniscrape get <url> -f markdown` / `crawl` / `map` / `extract --schema f.json` / `schema generate` / `session <url> --save state.json` (a person logs in once; reuse with `--state`) / `shell` | Data on stdout, logs on stderr |
 | Replay a dev-tools request | `await fetch_curl("curl ...")` / `omniscrape curl "curl ..."` | Paste a browser's *Copy as cURL* (bash or cmd style) |
 | Agent MCP | `omniscrape mcp` | 11 tools (plus `extract_llm` and `generate_schema` only when `OMNISCRAPE_MCP_LLM=1`): `scrape_url`, `scrape_product`, `scrape_article`, `get_markdown`, `map_site`, `extract_entities`, `extract_schema`, `extract_listings`, `get_links`, `crawl_site`, `screenshot` |
 
@@ -40,7 +40,7 @@ OmniScrape has three progressive tiers (plus optional `httpx` HTTP/2):
 
 - **Tier 1 (`tier=1` / `"http"` — `FastFetcher`)**: `curl_cffi` HTTP/2 with browser TLS impersonation. Always start here (or leave `tier=None` for auto mode).
 - **Tier 2 (`tier=2` / `"browser"` — `DynamicFetcher`)**: Playwright Chromium. Auto mode escalates here automatically when Tier 1 returns an empty SPA shell. One browser launches lazily per fetcher, with isolated contexts per request (or `fetcher_options={2: {"isolate": False}}` for pooled shared-context speed).
-- **Tier 3 (`tier=3` / `"stealth"` — `StealthFetcher`)**: Camoufox (if `omni-scraper[stealth]` is installed) or hardened Playwright Chromium. Only triggered on blocks when `allow_stealth=True` or forced via `tier=3`.
+- **Tier 3 (`tier=3` / `"stealth"` — `StealthFetcher`)**: patchright Chromium (`omni-scraper[stealth]`, then `patchright install chromium`), Camoufox/Camoucat (`omni-scraper[stealth-firefox]`, `engine="camoufox"`) or hardened Playwright Chromium; `engine="auto"` picks in that order. No CAPTCHA or challenge solving. Never selected automatically: a blocked page is not escalated to it (`allow_stealth` is a deprecated no-op); use it only by choosing `tier=3`.
 
 ```python
 from omniscrape import OmniClient, ProxyPoolManager
@@ -49,6 +49,7 @@ from omniscrape.resilience import CircuitBreaker, DeadLetterQueue
 async with OmniClient(
     retries=2,
     timeout=30.0,
+    requests_per_minute=60,  # optional: at most 60 logical fetches per minute per domain
     cache_responses=True,  # ETag / Last-Modified conditional 304 caching
     proxy_pool=ProxyPoolManager(["http://user:pass@p1:8080", "http://p2:8080"], strategy="round_robin"),
     circuit_breaker=CircuitBreaker(failure_threshold=5, recovery_timeout=30),
@@ -58,7 +59,7 @@ async with OmniClient(
 ```
 
 ### Guardrails
-- **Never** bypass login walls, paywalls, or solve/bypass CAPTCHAs or anti-bot challenges. If `res.defense_detected != DefenseSystem.NONE` and `allow_stealth=True` still lands on a challenge, report the access restriction and stop.
+- **Never** bypass login walls, paywalls, or solve/bypass CAPTCHAs or anti-bot challenges. If `res.defense_detected != DefenseSystem.NONE` (or `assess_result(res).blocked`), report the access restriction and stop: a block is never retried or escalated automatically, so do not loop on it, and do not add `allow_stealth` (it does nothing).
 - For multiple URLs, always reuse `OmniClient` or call `fetch_many` / `scrape_many` instead of calling `omniscrape.scrape()` in a loop (which tears down sessions and browsers on every URL).
 
 ### Browser identity (tier 1)

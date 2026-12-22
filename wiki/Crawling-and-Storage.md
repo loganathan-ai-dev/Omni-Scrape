@@ -1,6 +1,6 @@
 # Crawling, Sitemaps & Storage
 
-OmniScrape's async crawler pairs [`Spider`](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/src/omniscrape/crawler/spider.py) and [`CrawlEngine`](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/src/omniscrape/crawler/engine.py) with `OmniClient` so every crawl inherits retries, proxy rotation and TLS fingerprinting (see [[Fetching-and-Stealth]]). Crawls use a fixed fetcher tier (default `tier=1`, plain HTTP); pass `tier=2` to `CrawlEngine` (or `--tier 2` to `omniscrape crawl`) for JavaScript-rendered sites, or set `Request(tier=...)` per request. Automatic escalation applies to `scrape()` and `OmniClient`, not to crawls.
+OmniScrape's async crawler pairs [`Spider`](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/src/omniscrape/crawler/spider.py) and [`CrawlEngine`](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/src/omniscrape/crawler/engine.py) with `OmniClient` so every crawl inherits retries, proxy rotation and TLS fingerprinting (see [[Fetching-and-Stealth]]). By default (`tier=None`) a page is fetched over plain HTTP and, when it turns out to be a client-rendered shell, again in a browser; a URL pattern that is all shells goes to the browser directly. A render follows directly after the HTTP fetch, even inside a `Crawl-delay`. `max_browser_pages=N` caps the rendered pages, `tier=1` (`--tier 1`) keeps the crawl HTTP only, and without an installed browser the unrendered page is parsed. `tier=2` or `Request(tier=...)` fixes the tier.
 
 ---
 
@@ -43,13 +43,19 @@ print(stats.to_dict())
 
 ## Key `CrawlEngine` Options
 
-- **Politeness**: `obey_robots=True` (honors `robots.txt` rules and `Crawl-delay`), `per_domain_concurrency`, `download_delay`, `autothrottle=True`, plus automatic domain-wide `429 Retry-After` pauses via `DomainThrottle`.
+- **Politeness**: `obey_robots=True` (honors `robots.txt` rules and `Crawl-delay`), `per_domain_concurrency`, `download_delay`, `autothrottle=True`, plus automatic domain-wide `429 / 503 Retry-After` pauses via `DomainThrottle`.
+- **Request limit**: `requests_per_minute=N` (an integer >= 1) caps requests per minute per domain (sliding 60-second window; applied by the client the engine creates, robots.txt and sitemap fetches included; an injected `client=` is configured by its owner). It does not add to `Crawl-delay` or AutoThrottle: the longest wait applies. CLI: `--requests-per-minute`.
+- **Blocked pages are not crawled through**: a recognised challenge, CAPTCHA or access-denied page (any status including 200, a bare 403 / 999; not a plain 429 / 503) increments `CrawlStats.blocked` and pauses its domain for `block_pause_s` (default `30.0`, `0` disables, at most `60`; CLI `--block-pause`). A block served with a 2xx status is not counted as a page and the spider callback is not called (no items, no links followed); pass `on_blocked=fn(request, result)` to record it. Nothing is retried or escalated to get past a block.
 - **Scope & budget**: `max_pages`, `max_depth`, `allowed_domains`.
 - **Sitemap seeding**: Pass `start_from_sitemap=True` to seed the queue from the target site's sitemaps automatically, or call [`map_site`](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/src/omniscrape/crawler/sitemap.py) standalone:
   ```python
   urls = await omniscrape.map_site("https://example.com", search="pricing", limit=200)
   ```
-- **Pause & resume**: Pass `queue_path="crawl.db"` (or `use_checkpoint=True`) to persist the priority request queue and dedup state in SQLite (`resume=True` by default).
+- **Pause & resume**: Pass `queue_path="crawl.db"` (or `use_checkpoint=True`) to persist the priority request queue and dedup state in SQLite (`resume=True` by default). One engine per queue file. Resuming a finished crawl only fetches start URLs it has never seen; with none it does nothing (`stats.already_finished`). `resume=False` starts again, `retry_failed=True` fetches the failed pages again. `max_pages` applies per run.
+- **Storage failures**: five pages in a row with an item that cannot be stored stop the crawl. A plain resume leaves those pages out; `retry_failed=True` retries them.
+- **Many sites**: a delayed, paused or rate-limited site never makes the workers wait while another site has work.
+- **Redirects**: the final URL has to be inside `allowed_domains` and allowed by `robots.txt`, and each page is parsed once however it was reached. An allowed `www.example.com` also covers `example.com`.
+- **POST**: `Request(url, data={"q": "x"})` or `Request(url, json={...})`; the body is part of the request's identity.
 - **Item pipelines**: Pass `pipelines=[fn1, fn2]` to transform or drop (`return None`) yielded items before storage.
 - **Streaming**: Use `async for item in engine.stream(): ...` instead of `.run()`.
 
@@ -113,7 +119,7 @@ class Shop(Spider):
         yield build_scrape_result(response).product
 ```
 
-A session is a dict of `OmniClient.fetch` options: `tier`, `headers`, `proxy`, `timeout`, `allow_stealth`, and any
-fetcher option (`impersonate`, `http_version`, `wait_for`, `actions`, ...). `Request(tier=...)` and request headers
+A session is a dict of `OmniClient.fetch` options: `tier`, `headers`, `proxy`, `timeout` (`allow_stealth` is deprecated and
+ignored), and any fetcher option (`impersonate`, `http_version`, `wait_for`, `actions`, ...). `Request(tier=...)` and request headers
 still override the session. A misspelt `default_session` raises `ConfigError` before any request is sent, and the
 session of every pending request is saved in the queue, so `--resume` keeps it.

@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish_f5_asm_rejected_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8",
+  "cache-control": "no-cache",
+  "connection": "close",
+  "set-cookie": "TS01a2b3c4=01e3f; Path=/"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://f5-asm-rejected-200.bench.local/",
+ "note": "",
+ "source": "realish"
+}

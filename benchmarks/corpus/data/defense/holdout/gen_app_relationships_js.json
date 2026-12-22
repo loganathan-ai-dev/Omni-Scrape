@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_app_relationships_js",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://app-relationships-js.bench.local/",
+ "note": "a short shell whose script name ends in 'ips.js'"
+}

@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_px_json_api_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "perimeterx",
+ "status": 403,
+ "headers": {
+  "content-type": "application/json"
+ },
+ "blocked": true,
+ "system": "perimeterx",
+ "kind": "challenge",
+ "url": "https://px-json-api-403.bench.local/",
+ "note": "PerimeterX advanced blocking response (JSON) to an XHR",
+ "source": "realish2"
+}

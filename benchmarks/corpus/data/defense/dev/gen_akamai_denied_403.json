@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_akamai_denied_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "akamai",
+ "status": 403,
+ "headers": {
+  "server": "AkamaiGHost",
+  "mime-version": "1.0",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "akamai",
+ "kind": "block",
+ "url": "https://akamai-denied-403.bench.local/",
+ "note": "classic Akamai edge denial"
+}

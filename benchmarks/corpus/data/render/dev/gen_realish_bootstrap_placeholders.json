@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://bootstrap-placeholders.bench.local/gen_realish_bootstrap_placeholders"
+}

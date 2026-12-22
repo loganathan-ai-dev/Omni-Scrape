@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_docs_403_access_denied",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "server": "nginx",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://docs-403-access-denied.bench.local/",
+ "note": "long documentation about 403 / Access Denied"
+}

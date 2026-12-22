@@ -23,6 +23,8 @@ from pydantic import BaseModel
 from pydantic_core import to_jsonable_python
 
 from omniscrape.content.markdown import html_to_markdown
+from omniscrape.content.page import reveal_tab_panels as _reveal_tab_panels  # noqa: F401  (llm.dom imports it from here)
+from omniscrape.content.page import strip_chrome as _strip_chrome
 from omniscrape.exceptions import ConfigError
 from omniscrape.llm.prompts import EXTRACT_SYSTEM, PROMPT_VERSION
 from omniscrape.models import ScrapeResult
@@ -35,8 +37,6 @@ MIN_PAGE_TOKENS = 256
 _MARKER_RESERVE = 30           # estimated tokens kept free for the truncation marker
 _PARTIAL_MIN = 200             # below this many spare tokens, do not cut into the next block
 
-_CHROME_TAGS = {"nav", "footer", "dialog"}
-_CHROME_ROLES = {"navigation", "contentinfo", "search", "dialog", "alertdialog", "menu", "menubar"}
 _TAG_NAMES = r"page_content|structured_data|known_fields|previous_error|task|page_dom|previous_answer|validation_report"
 _TAG_RE = re.compile(rf"(?i)<(\s*/?\s*)({_TAG_NAMES})\b")
 _DROP_KEYS = {"@context", "potentialAction"}
@@ -122,43 +122,6 @@ def _structured_lines(page: ScrapeResult) -> list[tuple[str, str]]:
         if kept:
             out.append(("structured:opengraph", _json_line(_clean(kept))))
     return out
-
-
-_SECTIONING = {"article", "aside", "main", "nav", "section"}
-_CONTENT_ROLES = {"main", "article", "region"}
-
-
-def _is_banner(el: Any) -> bool:
-    """A site-level header: no h1 of its own and not inside an article, section, main, etc."""
-    if el.find(".//h1") is not None:
-        return False
-    for a in el.iterancestors():
-        if isinstance(a.tag, str) and (
-            a.tag.lower() in _SECTIONING or (a.get("role") or "").strip().lower() in _CONTENT_ROLES
-        ):
-            return False
-    return True
-
-
-def _reveal_tab_panels(root: Any) -> None:
-    """Tab panels are often ``hidden`` until clicked but hold real content (specs, descriptions)."""
-    controlled = {i for el in root.iter() if isinstance(el.tag, str) for i in (el.get("aria-controls") or "").split()}
-    for el in root.iter():
-        if isinstance(el.tag, str) and ((el.get("role") or "").lower() == "tabpanel" or el.get("id") in controlled):
-            el.attrib.pop("hidden", None)
-            el.attrib.pop("aria-hidden", None)
-
-
-def _strip_chrome(root: Any) -> None:
-    """Remove page chrome (navigation, footers, dialogs, site banners) but never ``aside`` or tab panels."""
-    _reveal_tab_panels(root)
-    for el in list(root.iter()):
-        if el.getparent() is None or not isinstance(el.tag, str):
-            continue
-        tag = el.tag.lower()
-        role = (el.get("role") or "").strip().lower()
-        if tag in _CHROME_TAGS or role in _CHROME_ROLES or ((tag == "header" or role == "banner") and _is_banner(el)):
-            el.drop_tree()
 
 
 def _page_markdown(page: ScrapeResult, mode: Mode) -> tuple[str, str, str]:

@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_short_signin_awswaf_jsapi",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://short-signin-awswaf-jsapi.bench.local/",
+ "note": "a short reset card that loads the WAF CAPTCHA API; no x-amzn-waf-action header"
+}

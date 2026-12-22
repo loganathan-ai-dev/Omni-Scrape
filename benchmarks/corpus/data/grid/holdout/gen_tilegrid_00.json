@@ -1,0 +1,249 @@
+{
+ "type": "grid",
+ "family": "shop",
+ "template": "tilegrid",
+ "url": "https://tilegrid.bench.local/gen_tilegrid_00",
+ "n_items": 24,
+ "items": [
+  {
+   "title": "Tessaro Wireless Air Purifier X873",
+   "url": "/product/4z7x83k",
+   "price": 1750.06
+  },
+  {
+   "title": "Nordvik Ergonomic Office Chair X596",
+   "url": "/product/hid1ngc",
+   "price": 1338.98
+  },
+  {
+   "title": "Kestrel Insulated Water Bottle X784",
+   "url": "/product/vw1tp0b",
+   "price": 119.6
+  },
+  {
+   "title": "Nordvik Classic Water Bottle R403",
+   "url": "/product/q0v6bth",
+   "price": 113312.0
+  },
+  {
+   "title": "Tessaro Insulated Desk Lamp X595",
+   "url": "/product/hraqk27",
+   "price": 1813.12
+  },
+  {
+   "title": "Brightline Ergonomic Desk Lamp T271",
+   "url": "/product/0iby70y",
+   "price": 853.46
+  },
+  {
+   "title": "Oakhaven Classic Running Shoes X509",
+   "url": "/product/wlqnwqd",
+   "price": 1232.04
+  },
+  {
+   "title": "Veloria Ergonomic Cookware Set X635",
+   "url": "/product/uxpg532",
+   "price": 188117.0
+  },
+  {
+   "title": "Oakhaven Premium Cookware Set T880",
+   "url": "/product/ohqdm5n",
+   "price": 1147.33
+  },
+  {
+   "title": "Veloria Ergonomic Desk Lamp M313",
+   "url": "/product/ksv0zaw",
+   "price": 785.16
+  },
+  {
+   "title": "Altara Premium Running Shoes M405",
+   "url": "/product/ewv2h7u",
+   "price": 546.41
+  },
+  {
+   "title": "Kestrel Ultralight Desk Lamp X683",
+   "url": "/product/7h2r9yw",
+   "price": 167282.0
+  },
+  {
+   "title": "Oakhaven Insulated Running Shoes T617",
+   "url": "/product/k0nvx97",
+   "price": 163.19
+  },
+  {
+   "title": "Brightline Insulated Air Purifier M188",
+   "url": "/product/be18g9y",
+   "price": 1809.28
+  },
+  {
+   "title": "Veloria Premium Running Shoes X169",
+   "url": "/product/bjcq5bs",
+   "price": 1355.3
+  },
+  {
+   "title": "Quorra Classic Backpack M336",
+   "url": "/product/h4qg39c",
+   "price": 97467.0
+  },
+  {
+   "title": "Veloria Ultralight Backpack M788",
+   "url": "/product/anc3xnp",
+   "price": 1115.71
+  },
+  {
+   "title": "Kestrel Wireless Monitor Arm T866",
+   "url": "/product/njm1u2g",
+   "price": 1745.78
+  },
+  {
+   "title": "Veloria Compact Blender R460",
+   "url": "/product/g2k53vv",
+   "price": 941.43
+  },
+  {
+   "title": "Veloria Wireless Keyboard M231",
+   "url": "/product/7b14uey",
+   "price": 11302.0
+  },
+  {
+   "title": "Kestrel Premium Cookware Set M100",
+   "url": "/product/x40e7p8",
+   "price": 781.51
+  },
+  {
+   "title": "Veloria Classic Cookware Set M643",
+   "url": "/product/13ozmmw",
+   "price": 2228.6
+  },
+  {
+   "title": "Quorra Wireless Running Shoes M470",
+   "url": "/product/79yfo3v",
+   "price": 927.45
+  },
+  {
+   "title": "Oakhaven Insulated Water Bottle K150",
+   "url": "/product/dxigw5r",
+   "price": 136891.0
+  }
+ ],
+ "has_price": true,
+ "noise_titles": [
+  "Advertisement Shipping",
+  "Alerts Categories Warranty",
+  "App",
+  "App Licensing",
+  "Authors",
+  "Careers Digest Archives",
+  "Chat Moderator",
+  "Chat Press Rewards",
+  "Comments",
+  "Comments Delivery",
+  "Comments Topics Licensing",
+  "Community Ombudsman",
+  "Community Syndication Instagram",
+  "Conditions",
+  "Cookies Guidelines Cookies",
+  "Copyright",
+  "Coupon Sponsored",
+  "Dashboard Signup Linkedin",
+  "Discount",
+  "Dispatch Archives",
+  "Faq",
+  "Forum Share",
+  "Headlines Headlines",
+  "Help Download Topics",
+  "Helpdesk",
+  "Inbox",
+  "Inbox Help",
+  "Investors Ombudsman",
+  "Linkedin",
+  "Livechat Notifications Copyright",
+  "Logout Downvote",
+  "Loyalty",
+  "Mastercard",
+  "Masthead Tweet Faq",
+  "Membership",
+  "Moderator",
+  "Payment Checkout Thread",
+  "Paypal Rewards Community",
+  "Popular Voucher Headlines",
+  "Press",
+  "Recommended",
+  "Refund",
+  "Returns Faq",
+  "Rewards Authors",
+  "Share",
+  "Signup Accessibility",
+  "Signup Clearance Courier",
+  "Signup Logout Youtube",
+  "Signup Masthead Affiliate",
+  "Sitemap",
+  "Sitemap Promoted",
+  "Sponsored Upvote",
+  "Support Alerts Guidelines",
+  "Syndication Signup",
+  "Tags Sponsored",
+  "Thread App",
+  "Thread Dispatch Tracking",
+  "Ticket Membership Digest",
+  "Voucher",
+  "Voucher Login Register",
+  "Wishlist",
+  "Youtube"
+ ],
+ "split": "holdout",
+ "noise_urls": [
+  "/c/83y3h",
+  "/c/8uvbg",
+  "/c/aw146",
+  "/c/fp99r",
+  "/c/ghpb5",
+  "/c/nh0qf",
+  "/c/u8fjx",
+  "/c/uvpl9",
+  "/c/wm6qf",
+  "/cat/5191",
+  "/cat/57h0",
+  "/cat/7h2c",
+  "/cat/bbjc",
+  "/cat/c5mb",
+  "/cat/ce6m",
+  "/cat/gozl",
+  "/cat/h920",
+  "/cat/iuyb",
+  "/cat/owew",
+  "/cat/u1pd",
+  "/cat/uhre",
+  "/cat/upgl",
+  "/cat/yy6z",
+  "/i/1mhv9",
+  "/i/4rdkm",
+  "/i/6jc15",
+  "/i/81d70",
+  "/i/bvoza",
+  "/i/h6gfq",
+  "/i/i8sge",
+  "/i/mchoe",
+  "/i/phtso",
+  "/i/tyx7p",
+  "/i/unous",
+  "/i/ve1xy",
+  "/i/vz7hy",
+  "/i/wci77",
+  "/i/wh2o1",
+  "/i/wt0vm",
+  "/i/x7eyr",
+  "/i/ybcaj",
+  "/p/1z62n",
+  "/p/cjuux",
+  "/p/ecm2e",
+  "/p/fx6h0",
+  "/p/mnbck",
+  "/p/sodbw",
+  "/promo/2cxy",
+  "/promo/42n7",
+  "/promo/a5kh",
+  "/promo/fe5c",
+  "/promo/v60n"
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_nginx_429_plain",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 429,
+ "headers": {
+  "content-type": "text/html",
+  "server": "nginx/1.25.3"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://nginx-429-plain.bench.local/",
+ "note": "nginx limit_req 429 (plain rate limit)",
+ "source": "realish2"
+}

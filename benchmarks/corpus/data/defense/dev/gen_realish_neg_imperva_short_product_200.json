@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_imperva_short_product_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html",
+  "x-iinfo": "9-1234-0 0NNN RT(1 2) q(0 -1 -1 0) r(0 -1)",
+  "x-cdn": "Imperva",
+  "set-cookie": "incap_ses_1234_5678=abc; path=/; Domain=.example.com"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-imperva-short-product-200.bench.local/",
+ "note": "",
+ "source": "realish"
+}

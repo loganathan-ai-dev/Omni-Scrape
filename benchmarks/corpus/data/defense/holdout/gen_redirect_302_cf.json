@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_redirect_302_cf",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 302,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9b1e0a7c2d3f4a64-AMS",
+  "location": "https://www.example.com/en/",
+  "content-type": "text/html"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://redirect-302-cf.bench.local/",
+ "note": "a redirect behind Cloudflare"
+}

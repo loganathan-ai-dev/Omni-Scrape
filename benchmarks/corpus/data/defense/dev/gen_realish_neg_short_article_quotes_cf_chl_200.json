@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_short_article_quotes_cf_chl_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-short-article-quotes-cf-chl-200.bench.local/",
+ "note": "mailing-list message quoting challenge markers",
+ "source": "realish"
+}

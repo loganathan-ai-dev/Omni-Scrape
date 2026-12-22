@@ -1,0 +1,373 @@
+{
+ "type": "grid",
+ "family": "news",
+ "template": "newsgrid",
+ "url": "https://newsgrid.bench.local/gen_newsgrid_01",
+ "n_items": 40,
+ "items": [
+  {
+   "title": "Humble Lofty Raven Umber Drift",
+   "url": "/news/wio4xahr"
+  },
+  {
+   "title": "Hidden Dusk Estuary Harbor Saddle Opal",
+   "url": "/news/ch66qb9g"
+  },
+  {
+   "title": "Kiln Whistle Keen Noble Orbit Grand Onyx Mosaic Violet",
+   "url": "/news/55y7k98r"
+  },
+  {
+   "title": "Granite Nutmeg Plume Lark",
+   "url": "/news/vo2gq4r4"
+  },
+  {
+   "title": "Thunder Plume Lofty Raven Krill Paprika Valley Umber",
+   "url": "/news/db6f5a4l"
+  },
+  {
+   "title": "Hollow Vivid Sturdy Calm Acorn Upland Glacier",
+   "url": "/news/hzuychd7"
+  },
+  {
+   "title": "Knoll Anchor Quaint Zinc Fierce Dune",
+   "url": "/news/hebhc9lc"
+  },
+  {
+   "title": "Garden Golden Sculpt Raven Quarry Gentle Harbor Sable",
+   "url": "/news/wnun4667"
+  },
+  {
+   "title": "Pillar Lofty Nimbus Sculpt Measure Yarrow",
+   "url": "/news/tzx7ykno"
+  },
+  {
+   "title": "Verdant Grove Raven Ferry Pattern Calm",
+   "url": "/news/mv4e74id"
+  },
+  {
+   "title": "Deft Ember Valley Saffron Valley Sequoia",
+   "url": "/news/ttc6nde9"
+  },
+  {
+   "title": "Tranquil Navigate Walnut Yew",
+   "url": "/news/nvuhav1i"
+  },
+  {
+   "title": "Inlet Lotus Witty Polished Paprika",
+   "url": "/news/z3qksllu"
+  },
+  {
+   "title": "Bloom Silver Nimble Temper Mango",
+   "url": "/news/hff1oocx"
+  },
+  {
+   "title": "Illuminate Nimbus Polish Heath Faint Weave Sequoia Wisp Geyser",
+   "url": "/news/dptclwe8"
+  },
+  {
+   "title": "Summit Lark Tunnel Beacon Bold",
+   "url": "/news/c3mo8xvz"
+  },
+  {
+   "title": "Granite Temper Island Placid Maple Thunder Analyze Jade Husk",
+   "url": "/news/95h7xtrd"
+  },
+  {
+   "title": "Witty Signal Reef Unveil Maple Harvest Sturdy Cinder Nimble",
+   "url": "/news/18h0eosa"
+  },
+  {
+   "title": "Thunder Rapid Nimble Calibrate Lantern Hidden",
+   "url": "/news/1tsdefzj"
+  },
+  {
+   "title": "Willow Orchid Delta Bison Calm Pebble Thistle",
+   "url": "/news/c3id0s1i"
+  },
+  {
+   "title": "Compass Yarrow Vapor Robust Rust Quarry Serene Paprika",
+   "url": "/news/vcd3itgi"
+  },
+  {
+   "title": "Meadow Ripple Nickel Polish Verdant Tide Illuminate Cobalt Bramble",
+   "url": "/news/2x25p16l"
+  },
+  {
+   "title": "Wisp Fjord Indigo Keen Radish Pillar Alpine Velvet",
+   "url": "/news/j7npfl4i"
+  },
+  {
+   "title": "Cultivate Quartz Quartz Husk Navigate Mesa",
+   "url": "/news/p6csqi70"
+  },
+  {
+   "title": "Meadow Lark Tundra Pillar Hidden Mesa",
+   "url": "/news/o483umil"
+  },
+  {
+   "title": "Whistle Nimbus Topaz Tranquil Fjord",
+   "url": "/news/set0jh1b"
+  },
+  {
+   "title": "Canvas Humble Husk Lagoon Lively Oyster Cobalt Drift",
+   "url": "/news/59hglhi7"
+  },
+  {
+   "title": "Island Weave Quartz Quill Temper Beacon Cedar",
+   "url": "/news/wqj1u9ru"
+  },
+  {
+   "title": "Mellow Refine Thunder Bold Jungle Refine Topaz Lark Bramble",
+   "url": "/news/nvjf7kxk"
+  },
+  {
+   "title": "Velvet Copper Analyze Upland",
+   "url": "/news/dzginpib"
+  },
+  {
+   "title": "Iris Moss Silver Quince Zephyr Zealous",
+   "url": "/news/b4k14sa2"
+  },
+  {
+   "title": "River Saddle Eager Mighty Violet Fierce Rapid Jade Refine",
+   "url": "/news/g2ze1w25"
+  },
+  {
+   "title": "Zinc Jasmine Violet Silent Poplar",
+   "url": "/news/t1raf89f"
+  },
+  {
+   "title": "Ancient Delta Inlet Falcon River Canyon Timber",
+   "url": "/news/cfwh8dzn"
+  },
+  {
+   "title": "Cedar Ivory Urchin Nimble Tundra",
+   "url": "/news/dhlpzpjy"
+  },
+  {
+   "title": "Knoll Temper Wheat Acorn Mosaic Indigo",
+   "url": "/news/v6qx721c"
+  },
+  {
+   "title": "Krill Poplar Bramble Vine Iris Voyage Mosaic Beacon Kettle",
+   "url": "/news/uvn89h88"
+  },
+  {
+   "title": "Dense Orchid Copper Dense Cobalt Ember Quartz Canyon",
+   "url": "/news/8px1myo1"
+  },
+  {
+   "title": "Paprika Mountain Quill Prism Paprika Mango",
+   "url": "/news/0hze98da"
+  },
+  {
+   "title": "Cultivate Glacier Witty Silver Silent Ember",
+   "url": "/news/ol3bokx7"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [
+  "Affiliate Ticket Facebook",
+  "Agent",
+  "Alerts Account Cookies",
+  "Alerts Paypal Feedback",
+  "Alerts Topics",
+  "App",
+  "Archives",
+  "Authors Loyalty Digest Careers Sponsored",
+  "Basket Licensing",
+  "Billing",
+  "Billing Syndication Instagram",
+  "Breaking",
+  "Careers",
+  "Categories",
+  "Categories Invoice Ombudsman",
+  "Chat Editorial",
+  "Chat Privacy",
+  "Chat Upvote",
+  "Checkout",
+  "Clearance",
+  "Clearance Deals Recommended",
+  "Community",
+  "Community Livechat Wishlist Share",
+  "Contact Deals",
+  "Contact Downvote App",
+  "Cookies",
+  "Cookies Logout Daily",
+  "Coupon Subscribe",
+  "Courier",
+  "Daily",
+  "Dashboard Feedback",
+  "Delivery",
+  "Digest Promoted Guidelines",
+  "Discount",
+  "Discount Download Coupon",
+  "Dispatch",
+  "Editorial",
+  "Facebook",
+  "Facebook Ombudsman Wishlist",
+  "Feedback",
+  "Feedback Advertisement",
+  "Feedback Inbox",
+  "Forum Chat Masthead",
+  "Guidelines",
+  "Guidelines Reserved",
+  "Headlines Daily Loyalty",
+  "Hotline",
+  "Hotline Discount Masthead",
+  "Hotline Logout Instagram",
+  "Inbox Topics Comments",
+  "Instagram",
+  "Investors Press",
+  "Invoice",
+  "Invoice Partners",
+  "Licensing Accessibility Logout",
+  "Livechat",
+  "Livechat Clearance Billing",
+  "Login Register Facebook Courier Settings",
+  "Login Returns",
+  "Logout Helpdesk",
+  "Loyalty App Tracking",
+  "Mastercard",
+  "Masthead Chat Categories",
+  "Membership",
+  "Newsletter Chat Store",
+  "Notifications",
+  "Outlet",
+  "Outlet Daily Accessibility",
+  "Partners Advertisement",
+  "Payment",
+  "Payment Careers Ticket",
+  "Paypal",
+  "Popular",
+  "Popular Tags Billing",
+  "Preferences",
+  "Preferences Survey",
+  "Preferences Tracking Promoted",
+  "Press",
+  "Privacy",
+  "Privacy Signup Unsubscribe",
+  "Promoted Help Sitemap Dispatch Authors Delivery",
+  "Promoted Sitemap",
+  "Promoted Warranty",
+  "Refund Headlines",
+  "Register",
+  "Related",
+  "Report",
+  "Reserved",
+  "Rewards",
+  "Rewards Feedback",
+  "Settings",
+  "Settings Youtube Returns",
+  "Share",
+  "Share Warranty Account",
+  "Shipping",
+  "Signup Conditions Reserved",
+  "Store",
+  "Support",
+  "Survey",
+  "Survey Discount",
+  "Syndication Invoice Follow",
+  "Terms Sitemap Newsletter",
+  "Ticket",
+  "Topics",
+  "Tracking Store Refund",
+  "Trending",
+  "Trending Notifications Headlines",
+  "Trending Outlet Checkout",
+  "Tweet",
+  "Unsubscribe Editorial",
+  "Unsubscribe Recommended Report",
+  "Upvote Account Payment",
+  "Upvote Sitemap Instagram Paypal Membership Chat",
+  "Visa",
+  "Voucher",
+  "Weekly",
+  "Youtube"
+ ],
+ "split": "dev",
+ "noise_urls": [
+  "/",
+  "/c/0jo7v",
+  "/c/0kcs7",
+  "/c/10iiq",
+  "/c/1xnav",
+  "/c/2afzg",
+  "/c/3sn8k",
+  "/c/3wts1",
+  "/c/42gos",
+  "/c/55fkw",
+  "/c/5vxor",
+  "/c/7sonc",
+  "/c/86dbi",
+  "/c/8g1rp",
+  "/c/9uqr9",
+  "/c/afvhu",
+  "/c/ag55j",
+  "/c/agc97",
+  "/c/aget5",
+  "/c/be9m0",
+  "/c/bzsdc",
+  "/c/f3vjy",
+  "/c/flax8",
+  "/c/h05sw",
+  "/c/hsiwd",
+  "/c/i3obt",
+  "/c/ibsmz",
+  "/c/j0rkt",
+  "/c/jd8xs",
+  "/c/mdvpa",
+  "/c/nd4m1",
+  "/c/odfb4",
+  "/c/ogtt6",
+  "/c/qsoez",
+  "/c/r18cp",
+  "/c/r979n",
+  "/c/ro29c",
+  "/c/sx4dc",
+  "/c/t21do",
+  "/c/v06k2",
+  "/c/vj0d9",
+  "/c/wt7z7",
+  "/c/yfz48",
+  "/c/z9hnz",
+  "/c/zvt7a",
+  "/i/3ixuj",
+  "/i/3nrc8",
+  "/i/3uhit",
+  "/i/4zg27",
+  "/i/7iq81",
+  "/i/8xviw",
+  "/i/8zhoc",
+  "/i/9ol14",
+  "/i/a7tp1",
+  "/i/atpp7",
+  "/i/b2ui8",
+  "/i/ccvj7",
+  "/i/cp419",
+  "/i/dn8xi",
+  "/i/ewj3j",
+  "/i/jbjzw",
+  "/i/jcq4p",
+  "/i/kk49p",
+  "/i/mehvi",
+  "/i/n9lr8",
+  "/i/nqo08",
+  "/i/qfheh",
+  "/i/r7qdx",
+  "/i/sa09i",
+  "/i/un5qe",
+  "/i/w7fpy",
+  "/m/5d1a4",
+  "/m/dgg2e",
+  "/m/eidq6",
+  "/m/fr9w1",
+  "/m/isjj0",
+  "/m/pgl83",
+  "/m/rtuk3",
+  "/m/su1bt",
+  "/m/x2q3i",
+  "/m/ys5n2"
+ ]
+}

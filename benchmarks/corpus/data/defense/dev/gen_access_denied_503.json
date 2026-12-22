@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_access_denied_503",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 503,
+ "headers": {
+  "server": "nginx",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://access-denied-503.bench.local/",
+ "note": "unrecognised 503 block page"
+}

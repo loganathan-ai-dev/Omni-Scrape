@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish_wordfence_firewall_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8",
+  "server": "Apache"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://wordfence-firewall-403.bench.local/",
+ "note": "",
+ "source": "realish"
+}

@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish_de_custom_waf_zugriff_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html; charset=utf-8",
+  "server": "nginx"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://de-custom-waf-zugriff-403.bench.local/",
+ "note": "",
+ "source": "realish"
+}

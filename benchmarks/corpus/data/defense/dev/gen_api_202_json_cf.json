@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_api_202_json_cf",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 202,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8a3f2c1d4e5b6a70-LHR",
+  "content-type": "application/json"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://api-202-json-cf.bench.local/",
+ "note": "a normal 202 API response behind Cloudflare"
+}

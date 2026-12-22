@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_cf_text_1020_api_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 403,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9a1b0000aaaa1111-SIN",
+  "content-type": "text/plain; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "block",
+ "url": "https://cf-text-1020-api-403.bench.local/",
+ "note": "plain-text 1020 to a non-browser client",
+ "source": "realish2"
+}

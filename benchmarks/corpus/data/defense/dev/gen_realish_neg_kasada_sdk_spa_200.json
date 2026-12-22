@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_kasada_sdk_spa_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8",
+  "server": "envoy"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-kasada-sdk-spa-200.bench.local/",
+ "note": "Kasada client SDK (p.js + KPSDK.configure) is on every page of a protected site",
+ "source": "realish"
+}

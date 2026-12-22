@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_akamai_plain_ref_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "akamai",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "akamai",
+ "kind": "block",
+ "url": "https://akamai-plain-ref-403.bench.local/",
+ "note": "Reference # number without any Akamai header"
+}

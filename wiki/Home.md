@@ -44,14 +44,14 @@ pip install omni-scraper                 # the import and the command are both `
 
 | | |
 |---|---|
-| **Selector healing** | 100% of 1,377 deliberately broken selectors recovered, 0 wrong elements (Scrapling 0.5.1: 85.3%, 202 wrong) |
-| **Parsing speed** | 466.6 pages/s vs Scrapling's 393.1 on the same 143-page corpus (the bare selectolax parser is faster) |
-| **Crawling** | 180.2 pages/s on a 300-page local site, 0 `robots.txt` violations, 0 duplicate requests |
+| **Selector healing** | 100% of 1,377 deliberately broken selectors recovered, 0 wrong elements (Scrapling 0.5.4: 85.3%, 202 wrong) |
+| **Parsing** | 237.3 pages/s vs Scrapling's 185.7, with less memory (the bare selectolax parser is faster) |
+| **Crawling** | 252.2 pages/s at steady speed, level with Scrapling's 247.2; 0 `robots.txt` violations, 0 duplicate requests |
 | **Content quality** | Main-content Markdown F1 0.9903 (Trafilatura 0.9807); product extraction F1 1.000 |
 | **Page types** | 9 page types detected; 11 kinds of data extracted without selectors (products and articles through FAQs, contacts and tables) |
 | **Agents** | 11-tool MCP server (plus 2 opt-in LLM tools), agent skill and Claude Code plugin |
 
-Numbers come from the committed benchmark run of 2026-12-11 (`20261211-163036-rival-recheck`); method, caveats and
+Numbers come from the committed benchmark run of 2026-12-22 (`20261222-171803-scoreboard-0.3.0`); method, caveats and
 the rows OmniScrape does *not* win are on [[Benchmarks]].
 
 ## Quick start
@@ -66,7 +66,7 @@ page = omniscrape.scrape_sync("https://books.toscrape.com/catalogue/a-light-in-t
 page.content_type                    # 'product'
 page.product.title, page.product.price, page.product.currency    # ('A Light in the Attic', 51.77, 'GBP')
 [c.name for c in page.entities.breadcrumbs]                         # ['Home', 'Books', 'Poetry', 'A Light in the Attic']
-page.markdown[:200]                  # main content only, boilerplate removed
+page.fit_markdown[:200]              # main content only, boilerplate removed (page.markdown = the whole page)
 ```
 
 **Use the extractors on HTML you already have** (no network):
@@ -158,7 +158,7 @@ category page does not get one card's price as its product.
 flowchart LR
     U[URL] --> T1["Tier 1: HTTP<br/>browser TLS fingerprint + headers<br/>HTTP/2 or HTTP/3"]
     T1 -->|empty JavaScript shell| T2["Tier 2: Playwright<br/>actions, screenshots, XHR capture"]
-    T1 -->|blocked + allow_stealth| T3["Tier 3: stealth browser"]
+    T1 -.->|explicit tier=3 only| T3["Tier 3: stealth browser"]
     T1 --> R[FetchResult]
     T2 --> R
     T3 --> R
@@ -189,7 +189,7 @@ flowchart LR
 - [ ] **Handle blocks explicitly**: blocked responses carry `defense_detected`; nothing silently passes a challenge page
       off as content.
 - [ ] **Keep stdout for data**: logs go to stderr, so `omniscrape get URL -f json | jq` and the MCP stdio transport stay clean.
-- [ ] **Pin the version** in production: `omni-scraper==0.2.0`. Python 3.11 to 3.13; HTTP/3 needs `curl_cffi>=0.15`
+- [ ] **Pin the version** in production: `omni-scraper==0.3.0`. Python 3.11 to 3.13; HTTP/3 needs `curl_cffi>=0.15`
       (installed by default).
 
 ## Limits and responsible use

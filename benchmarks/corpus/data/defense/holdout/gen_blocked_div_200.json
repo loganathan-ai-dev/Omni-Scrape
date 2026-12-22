@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_blocked_div_200",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://blocked-div-200.bench.local/",
+ "note": "a block notice with no headings, served with 200"
+}

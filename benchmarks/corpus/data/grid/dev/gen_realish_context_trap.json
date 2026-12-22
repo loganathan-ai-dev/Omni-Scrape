@@ -1,0 +1,100 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "context_trap",
+ "url": "https://context_trap.bench.local/gen_realish_context_trap",
+ "n_items": 20,
+ "items": [
+  {
+   "title": "Filtered result product 0"
+  },
+  {
+   "title": "Filtered result product 1"
+  },
+  {
+   "title": "Filtered result product 2"
+  },
+  {
+   "title": "Filtered result product 3"
+  },
+  {
+   "title": "Filtered result product 4"
+  },
+  {
+   "title": "Filtered result product 5"
+  },
+  {
+   "title": "Filtered result product 6"
+  },
+  {
+   "title": "Filtered result product 7"
+  },
+  {
+   "title": "Filtered result product 8"
+  },
+  {
+   "title": "Filtered result product 9"
+  },
+  {
+   "title": "Filtered result product 10"
+  },
+  {
+   "title": "Filtered result product 11"
+  },
+  {
+   "title": "Filtered result product 12"
+  },
+  {
+   "title": "Filtered result product 13"
+  },
+  {
+   "title": "Filtered result product 14"
+  },
+  {
+   "title": "Filtered result product 15"
+  },
+  {
+   "title": "Filtered result product 16"
+  },
+  {
+   "title": "Filtered result product 17"
+  },
+  {
+   "title": "Filtered result product 18"
+  },
+  {
+   "title": "Filtered result product 19"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/c/0",
+  "/c/1",
+  "/c/2",
+  "/c/3",
+  "/c/4",
+  "/c/5",
+  "/p/0",
+  "/p/1",
+  "/p/10",
+  "/p/11",
+  "/p/12",
+  "/p/13",
+  "/p/14",
+  "/p/15",
+  "/p/16",
+  "/p/17",
+  "/p/18",
+  "/p/19",
+  "/p/2",
+  "/p/3",
+  "/p/4",
+  "/p/5",
+  "/p/6",
+  "/p/7",
+  "/p/8",
+  "/p/9"
+ ]
+}

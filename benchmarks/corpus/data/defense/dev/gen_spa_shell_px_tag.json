@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_spa_shell_px_tag",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://spa-shell-px-tag.bench.local/",
+ "note": "an empty single-page-app shell that also carries the HUMAN tag"
+}

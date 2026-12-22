@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_kasada_pjs_200",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html",
+  "x-kpsdk-ct": "0F7bnQ2",
+  "x-kpsdk-cr": "true"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://kasada-pjs-200.bench.local/",
+ "note": "the Kasada SDK (p.js + KPSDK) on a 200 is a normal protected page; relabelled from a positive after Review B (the challenge is ips.js, or the same bootstrap on a 403 / 429)"
+}

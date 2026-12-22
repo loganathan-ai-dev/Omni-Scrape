@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://ssr-product-portal-root.bench.local/gen_realish_ssr_product_portal_root"
+}

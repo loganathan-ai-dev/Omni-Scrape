@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_blocked_users_settings_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://blocked-users-settings-200.bench.local/",
+ "note": "settings page listing blocked accounts",
+ "source": "realish2"
+}

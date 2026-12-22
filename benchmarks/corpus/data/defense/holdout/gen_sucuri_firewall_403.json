@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_sucuri_firewall_403",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 403,
+ "headers": {
+  "x-sucuri-id": "15016",
+  "server": "Sucuri/Cloudproxy",
+  "content-type": "text/html"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://sucuri-firewall-403.bench.local/",
+ "note": "a firewall vendor the detector has no name for"
+}

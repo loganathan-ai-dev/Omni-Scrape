@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish_akamai_edgesuite_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "akamai",
+ "status": 403,
+ "headers": {
+  "server": "AkamaiGHost",
+  "mime-version": "1.0",
+  "content-type": "text/html",
+  "expires": "Sat, 21 Dec 2026 10:00:00 GMT"
+ },
+ "blocked": true,
+ "system": "akamai",
+ "kind": "block",
+ "url": "https://akamai-edgesuite-403.bench.local/",
+ "note": "",
+ "source": "realish"
+}

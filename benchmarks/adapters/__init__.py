@@ -40,6 +40,15 @@ SUITE_TOOLS: dict[str, list[str]] = {
     "render": ["omniscrape", "omniscrape-isolated", "crawl4ai", "scrapling"],
     "crawl": ["omniscrape", "scrapy", "crawlee", "scrapling", "crawl4ai"],
     "live": ["omniscrape", "scrapy", "crawlee", "scrapling"],
+    "crawl_multi": ["omniscrape", "scrapling", "crawl4ai"],
+    "crawl_js": ["omniscrape", "scrapling", "crawl4ai"],
+    "crawl_resume": ["omniscrape", "scrapling", "crawl4ai"],
+    "crawl_focus": ["omniscrape", "scrapling", "crawl4ai"],
+    "crawl_proxy": ["omniscrape", "scrapling", "crawl4ai"],
+    # self-benchmarks of OmniScrape's own zero-config behaviour (no rival offers an equivalent)
+    "listing": ["omniscrape"],
+    "render_detect": ["omniscrape"],
+    "defense_detect": ["omniscrape"],
 }
 
 

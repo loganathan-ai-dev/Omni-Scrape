@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_cf_verify_security_403",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 403,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9b1e0a7c2d3f4a55-AMS",
+  "content-type": "text/html; charset=UTF-8",
+  "cf-mitigated": "challenge",
+  "critical-ch": "Sec-CH-UA-Bitness"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "challenge",
+ "url": "https://cf-verify-security-403.bench.local/",
+ "note": "2025-style 'Performing security verification' page"
+}

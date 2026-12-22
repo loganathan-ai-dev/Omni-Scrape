@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_awswaf_202_empty_header",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "aws_waf",
+ "status": 202,
+ "headers": {
+  "X-Amzn-Waf-Action": "challenge",
+  "Content-Type": "text/html"
+ },
+ "blocked": true,
+ "system": "aws_waf",
+ "kind": "challenge",
+ "url": "https://awswaf-202-empty-header.bench.local/",
+ "note": "generic body, only the Title-Case X-Amzn-Waf-Action header says challenge"
+}

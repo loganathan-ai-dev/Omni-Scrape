@@ -1,17 +1,20 @@
 """OmniScrape command line interface.
 
-    omniscrape get URL [-f summary|json|markdown] [--css SELECTOR] [--tier N] [--stealth] ...
-    omniscrape crawl URL --max-pages 100 -o items.jsonl [--resume]
+    omniscrape get URL [-f summary|json|markdown] [--css SELECTOR] [--tier N] ...
+    omniscrape crawl URL --max-pages 100 -o items.jsonl [--resume] [--requests-per-minute N] [--block-pause S]
     omniscrape map URL [--search TERMS]
     omniscrape extract URL --schema schema.json
     omniscrape extract URL --json-schema schema.json --llm claude [--dry-run]
     omniscrape schema generate URL URL --json-schema schema.json --llm claude -o generated.json
     omniscrape shell [URL]
     omniscrape mcp [--transport stdio|http]
+    omniscrape session URL --save state.json [--engine auto|patchright|chromium] [--channel chrome]
+    omniscrape get URL --state state.json --tier 3 [--engine patchright] [--headed]
 """
 
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any, Optional
@@ -22,6 +25,7 @@ from rich.markup import escape
 from rich.table import Table
 
 from omniscrape._version import __version__
+from omniscrape.cli.proxies_cmd import build_pool, proxies, proxy_options, with_pool
 
 # Human-facing output (tables, spinners) goes to stderr so stdout carries only data and
 # `omniscrape get -f json | jq` / `... > page.md` stay clean.
@@ -43,20 +47,37 @@ def _parse_headers(values: tuple[str, ...]) -> dict[str, str]:
 
 def _fetch_options(tier: Optional[int], stealth: bool, proxy: Optional[str], header: tuple[str, ...],
                    timeout: float, wait_for: Optional[str], impersonate: Optional[str] = None,
-                   http_version: Optional[str] = None) -> dict[str, Any]:
-    opts: dict[str, Any] = {"tier": tier, "allow_stealth": stealth, "proxy": proxy,
-                            "headers": _parse_headers(header) or None, "timeout": timeout}
+                   http_version: Optional[str] = None, engine: Optional[str] = None, headed: bool = False,
+                   state: Optional[str] = None) -> dict[str, Any]:
+    if stealth:
+        console.print("[bold yellow]note:[/bold yellow] --stealth is deprecated and has no effect: a blocked page is no longer "
+                      "re-fetched with the stealth tier. Use --tier 3 to select the stealth tier explicitly.")
+    opts: dict[str, Any] = {"tier": tier, "proxy": proxy, "headers": _parse_headers(header) or None, "timeout": timeout}
     if wait_for:
         opts["wait_for"] = wait_for
     if impersonate:
         opts["impersonate"] = impersonate
     if http_version:
         opts["http_version"] = http_version
+    if state:
+        opts["state"] = state
+    if engine and tier != 3:
+        console.print(f"[bold yellow]warning:[/bold yellow] --engine {escape(engine)} only applies to the stealth tier; add "
+                      "--tier 3, otherwise it is ignored")
+    # per-tier constructor options of the browser tiers: --headed shows the window, --engine picks the stealth engine
+    per_tier: dict[int, dict[str, Any]] = {}
+    if headed:
+        per_tier[2] = {"headless": False}
+        per_tier[3] = {"headless": False}
+    if engine and engine != "auto":
+        per_tier[3] = {**per_tier.get(3, {}), "engine": engine}
+    if per_tier:
+        opts["fetcher_options"] = per_tier
     return opts
 
 
 def _fail(message: str) -> "click.exceptions.Exit":
-    console.print(f"[bold red]error:[/bold red] {message}")
+    console.print(f"[bold red]error:[/bold red] {escape(message)}")     # a message may hold [extra] or other markup-like text
     return click.exceptions.Exit(1)
 
 
@@ -81,15 +102,21 @@ def _run(coro):
 
 _common_fetch_options = [
     click.option("--tier", "-t", type=int, default=None, help="Force fetcher tier (1 HTTP, 2 browser, 3 stealth)"),
-    click.option("--stealth", is_flag=True, help="Allow escalation to the stealth browser tier"),
-    click.option("--proxy", default=None, help="Proxy URL, e.g. http://user:pass@host:8080"),
+    click.option("--stealth", is_flag=True, help="Deprecated, has no effect (use --tier 3 for the stealth browser tier)"),
+    click.option("--proxy", default=None, help="One proxy: http://user:pass@host:8080 or host:port:user:pass"),
     click.option("--header", "-H", multiple=True, help=_HEADER_HELP),
-    click.option("--timeout", type=float, default=30.0, show_default=True, help="Request timeout in seconds"),
+    click.option("--timeout", type=click.FloatRange(min=0, min_open=True), default=30.0, show_default=True,
+                 help="Request timeout in seconds (a positive number)"),
     click.option("--wait-for", default=None, help="CSS selector to wait for (browser tiers)"),
     click.option("--impersonate", default=None,
                  help="Browser profile for the HTTP tier: chrome, edge, safari, firefox, chrome_android, safari_ios"),
     click.option("--http-version", type=click.Choice(["1.1", "2", "3"]), default=None,
                  help="HTTP version for the HTTP tier (3 = HTTP/3)"),
+    click.option("--engine", type=click.Choice(["auto", "patchright", "camoufox", "chromium"]), default=None,
+                 help="Stealth tier engine (default auto: patchright if installed)"),
+    click.option("--headed", is_flag=True, help="Show the browser window for the browser tiers (needs a display)"),
+    click.option("--state", default=None, type=click.Path(dir_okay=False),
+                 help="Session file from `omniscrape session` (login cookies; keep it private)"),
 ]
 
 
@@ -114,7 +141,7 @@ def cli():
 
 
 # ------------------------------------------------------------------------------------------ get
-_FORMATS = ["summary", "json", "markdown", "html", "text"]
+_FORMATS = ["summary", "json", "markdown", "fit", "html", "text"]
 _EXT_FORMAT = {".json": "json", ".md": "markdown", ".markdown": "markdown", ".html": "html", ".htm": "html",
                ".txt": "text"}
 
@@ -136,6 +163,10 @@ def _summary_table(result: Any) -> Table:
     table.add_row("Page type", result.content_type)
     table.add_row("Latency", f"{result.latency_ms:.1f}ms")
     table.add_row("Fetcher Tier", f"Tier {result.fetcher_tier}")
+    for warning in result.metadata.get("warnings", []):
+        table.add_row("Warning", warning)
+    if result.metadata.get("block_reason"):
+        table.add_row("Blocked", str(result.metadata["block_reason"]))
     if result.product:
         table.add_row("Product Title", result.product.title)
         table.add_row("Price", f"{result.product.price} {result.product.currency}")
@@ -181,6 +212,8 @@ def _output_result(result: Any, fmt: str, output: Optional[str], css: Optional[s
         _emit(json.dumps(result.model_dump(mode="json"), indent=2, ensure_ascii=False), output)
     elif fmt == "markdown":
         _emit(result.markdown, output)
+    elif fmt == "fit":
+        _emit(result.fit_markdown, output)
     elif fmt == "html":
         _emit(result.html, output)
     elif fmt == "text":
@@ -201,15 +234,19 @@ def _output_result(result: Any, fmt: str, output: Optional[str], css: Optional[s
 @click.option("--output", "-o", default=None, type=click.Path(dir_okay=False),
               help="Write output to a file; .json/.md/.html/.txt choose the format")
 @_with_fetch_options
+@proxy_options
 def get(url: str, fmt: Optional[str], css: Optional[str], output: Optional[str], tier, stealth, proxy, header,
-        timeout, wait_for, impersonate, http_version):
+        timeout, wait_for, impersonate, http_version, engine, headed, state, proxies_file, proxy_strategy):
     """Scrape and extract data from a single URL."""
     import omniscrape
 
-    opts = _fetch_options(tier, stealth, proxy, header, timeout, wait_for, impersonate, http_version)
+    pool = build_pool(proxies_file, proxy_strategy, proxy)
+    opts = _fetch_options(tier, stealth, proxy, header, timeout, wait_for, impersonate, http_version, engine, headed, state)
 
     async def _go():
         with console.status(f"[bold green]Scraping {url}..."):
+            if pool is not None:
+                return await with_pool(pool, "scrape", url, opts)
             return await omniscrape.scrape(url, **opts)
 
     _output_result(_run(_go()), _resolve_format(fmt, output), output, css)
@@ -260,14 +297,26 @@ def curl_cmd(command: str, fmt: Optional[str], css: Optional[str], output: Optio
 @click.option("--append", is_flag=True, help="Append to an existing --output instead of replacing it")
 @click.option("--no-robots", is_flag=True, help="Do not obey robots.txt (only for sites you own or may crawl)")
 @click.option("--sitemap", is_flag=True, help="Also seed the queue from the site's sitemaps")
-@click.option("--tier", "-t", type=int, default=1, show_default=True, help="Fetcher tier for every page")
+@click.option("--tier", "-t", type=int, default=None,
+              help="Fetcher tier for every page (default: HTTP, and a browser for client-rendered pages; 1 = HTTP only)")
+@click.option("--max-browser-pages", type=click.IntRange(min=0), default=None,
+              help="Render at most this many pages in a browser (0 disables; default: no limit)")
+@click.option("--retry-failed", is_flag=True,
+              help="Resume the saved crawl and fetch its failed pages again (implies --resume)")
+@click.option("--requests-per-minute", type=click.IntRange(min=1), default=None,
+              help="At most this many requests per minute per domain (sliding window; default: no limit)")
+@click.option("--block-pause", type=click.FloatRange(min=0, max=60), default=30.0, show_default=True,
+              help="Seconds to pause a domain after a challenge / access-denied page (0 disables; at most 60)")
+@proxy_options
 def crawl(url: str, max_pages: int, max_depth: Optional[int], concurrency: int, delay: float, output: str,
           allow: Optional[str], deny: Optional[str], resume: bool, append: bool, no_robots: bool, sitemap: bool,
-          tier: int):
+          tier: Optional[int], max_browser_pages: Optional[int], retry_failed: bool,
+          requests_per_minute: Optional[int], block_pause: float, proxies_file: Optional[str],
+          proxy_strategy: str):
     """Crawl a site from URL, extracting each page, and save items to a file."""
     from urllib.parse import urlsplit
 
-    from omniscrape.client import build_scrape_result
+    from omniscrape.client import OmniClient, build_scrape_result
     from omniscrape.crawler import CrawlEngine, LinkExtractor, Request, Spider
     from omniscrape.storage import BaseStorage, DuckDBStorage, JSONLStorage
 
@@ -275,6 +324,8 @@ def crawl(url: str, max_pages: int, max_depth: Optional[int], concurrency: int, 
     if not parsed_host:
         raise _fail(f"not a valid URL: {url}")
     host: str = parsed_host
+    resume = resume or retry_failed
+    pool = build_pool(proxies_file, proxy_strategy)     # first: a bad proxy file must not cost an earlier output
     out_path = Path(output)
     suffix = out_path.suffix.lower()
     if suffix not in (".jsonl", ".ndjson", ".duckdb"):
@@ -308,15 +359,28 @@ def crawl(url: str, max_pages: int, max_depth: Optional[int], concurrency: int, 
             for link in links.extract(selector, response.url):
                 yield Request(link)
 
+    # with proxies the engine gets a client of ours, which it does not close; the request limit belongs to that client
+    client = None
+    if pool is not None:
+        client = OmniClient(proxy_pool=pool, retry_delay=0.1, requests_per_minute=requests_per_minute)
     engine = CrawlEngine(CliSpider(), storage=storage, use_checkpoint=resume, max_pages=max_pages,
                          max_depth=max_depth, concurrency=concurrency, download_delay=delay,
-                         obey_robots=not no_robots, start_from_sitemap=sitemap, resume=resume, tier=tier)
+                         obey_robots=not no_robots, start_from_sitemap=sitemap, resume=resume, tier=tier,
+                         requests_per_minute=None if client else requests_per_minute, block_pause_s=block_pause,
+                         max_browser_pages=max_browser_pages, retry_failed=retry_failed, client=client)
 
     async def _go():
         with console.status(f"[bold green]Crawling {url} (max {max_pages} pages)..."):
-            return await engine.run()
+            try:
+                return await engine.run()
+            finally:
+                if client is not None:
+                    await client.close()
 
     stats = _run(_go())
+    if stats.already_finished:
+        console.print(f"[yellow]This crawl is already finished ({engine.queue_path}). Use --retry-failed to fetch the failed "
+                      "pages again, or delete that file to start over.[/yellow]")
     summary = stats.to_dict()
     table = Table(title=f"Crawl finished -> {output}")
     table.add_column("Metric", style="cyan")
@@ -371,11 +435,12 @@ def map_(url: str, search: Optional[str], limit: int, fmt: str):
 @click.option("--no-heal", is_flag=True, help="Do not relocate moved elements when applying a generated schema")
 @click.option("--output", "-o", default=None, type=click.Path(dir_okay=False), help="Write JSON to a file")
 @_with_fetch_options
+@proxy_options
 def extract(url: str, schema_path: Optional[str], json_schema_path: Optional[str], llm_spec: Optional[str],
             mode: str, instructions: Optional[str], max_input_tokens: int, max_output_tokens: Optional[int],
             max_cost: Optional[float], max_total_tokens: Optional[int], cache: bool, cache_path: Optional[str],
             dry_run: bool, no_heal: bool, output: Optional[str], tier, stealth, proxy, header, timeout, wait_for,
-            impersonate, http_version):
+            impersonate, http_version, engine, headed, state, proxies_file, proxy_strategy):
     """Extract fields from URL.
 
     With --schema FILE: CSS/XPath selectors (or a schema made by `omniscrape schema generate`, applied with no
@@ -409,12 +474,14 @@ def extract(url: str, schema_path: Optional[str], json_schema_path: Optional[str
     if model is not None and not generated and not dry_run:
         provider = llm_cmd.make_provider_or_exit(llm_spec, max_output_tokens)   # before any output
 
-    opts = _fetch_options(tier, stealth, proxy, header, timeout, wait_for, impersonate, http_version)
-    opts.pop("allow_stealth")
+    pool = build_pool(proxies_file, proxy_strategy, proxy)
+    opts = _fetch_options(tier, stealth, proxy, header, timeout, wait_for, impersonate, http_version, engine, headed, state)
 
     async def _go():
         with console.status(f"[bold green]Fetching {url}..."):
-            return await omniscrape.fetch(url, allow_stealth=stealth, **opts)
+            if pool is not None:
+                return await with_pool(pool, "fetch", url, opts)
+            return await omniscrape.fetch(url, **opts)
 
     res = _run(_go())
 
@@ -486,7 +553,7 @@ def schema_generate(urls: tuple[str, ...], json_schema_path: str, llm_spec: Opti
                     instructions: Optional[str], min_coverage: float, max_repairs: int, max_input_tokens: int,
                     max_cost: Optional[float], max_total_tokens: Optional[int], cache: bool,
                     cache_path: Optional[str], dry_run: bool, output: Optional[str], tier, stealth, proxy, header,
-                    timeout, wait_for, impersonate, http_version):
+                    timeout, wait_for, impersonate, http_version, engine, headed, state):
     """Write selectors for a JSON Schema from 2+ sample pages (URLs), validated on all of them."""
     import omniscrape
     from omniscrape.cli import llm_cmd
@@ -498,12 +565,11 @@ def schema_generate(urls: tuple[str, ...], json_schema_path: str, llm_spec: Opti
     if not dry_run:
         llm_cmd.require_llm_spec(llm_spec)
         provider = llm_cmd.make_provider_or_exit(llm_spec, None)
-    opts = _fetch_options(tier, stealth, proxy, header, timeout, wait_for, impersonate, http_version)
-    opts.pop("allow_stealth")
+    opts = _fetch_options(tier, stealth, proxy, header, timeout, wait_for, impersonate, http_version, engine, headed, state)
 
     async def _go():
         with console.status(f"[bold green]Fetching {len(urls)} pages..."):
-            return await omniscrape.fetch_many(list(urls), allow_stealth=stealth, return_exceptions=True, **opts)
+            return await omniscrape.fetch_many(list(urls), return_exceptions=True, **opts)
 
     fetched = _run(_go())
     failed = [(u, r) for u, r in zip(urls, fetched) if isinstance(r, Exception)]
@@ -517,6 +583,32 @@ def schema_generate(urls: tuple[str, ...], json_schema_path: str, llm_spec: Opti
         min_coverage=min_coverage, max_repairs=max_repairs, budget=llm_cmd.build_budget(max_cost, max_total_tokens),
         cache=llm_cmd.resolve_cache(cache, cache_path),
     ), output)
+
+
+# ---------------------------------------------------------------------------------------- session
+@cli.command("session")
+@click.argument("url")
+@click.option("--save", "save_path", required=True, type=click.Path(dir_okay=False),
+              help="Where to write the session file (cookies, localStorage, IndexedDB)")
+@click.option("--engine", type=click.Choice(["auto", "patchright", "chromium"]), default="auto", show_default=True,
+              help="Browser engine (auto: patchright if installed, else Playwright Chromium)")
+@click.option("--channel", default=None, help="Use an installed browser, e.g. chrome or msedge")
+def session_cmd(url: str, save_path: str, engine: str, channel: Optional[str]):
+    """Open a real browser on URL so YOU can log in or set a location; save the session when you press Enter.
+
+    Reuse it with --state FILE on get/extract, OmniClient(state=FILE), or DynamicFetcher/StealthFetcher(storage_state=FILE).
+    Needs a display. OmniScrape does not solve or click CAPTCHAs and challenges: you do that part, in the window.
+    """
+    from omniscrape.fetchers.state import describe_state, load_storage_state
+    from omniscrape.session import record_session
+
+    console.print(f"[bold]Opening a browser on[/bold] {escape(url)}")
+    saved = _run(record_session(url, save_path, engine=engine, channel=channel))
+    console.print(f"[green]saved[/green] {escape(str(saved))} ({describe_state(load_storage_state(saved))})")
+    console.print("[bold yellow]warning:[/bold yellow] this file holds your login cookies. Do not commit it, share it or "
+                  "upload it; delete it when you are done. Sessions expire, so record a new one when requests start failing.")
+    if os.name == "nt":
+        console.print("[dim]On Windows the file keeps the access rights of its folder: keep it in a folder only you can read.[/dim]")
 
 
 # ------------------------------------------------------------------------------------------ shell
@@ -574,6 +666,9 @@ def mcp(transport: str, host: str, port: int):
     from omniscrape.mcp.server import run_mcp_server
 
     run_mcp_server(transport=transport, host=host, port=port)
+
+
+cli.add_command(proxies)
 
 
 def main() -> None:  # pragma: no cover - console-script helper

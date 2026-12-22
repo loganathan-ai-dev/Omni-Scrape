@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_amazon_dogs_503",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 503,
+ "headers": {
+  "content-type": "text/html;charset=UTF-8",
+  "server": "Server"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://amazon-dogs-503.bench.local/",
+ "note": "Amazon 503 dogs page served to bots (status-only)",
+ "source": "realish2"
+}

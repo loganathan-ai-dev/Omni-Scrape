@@ -80,6 +80,9 @@ def main(job_path: str, out_path: str) -> None:
         result["traceback"] = traceback.format_exc(limit=20)
     finally:
         result["peak_rss_mb"] = round(sampler.stop(), 1)
+        ours = sys.modules.get("omniscrape")
+        if ours is not None:                       # which copy was measured; the orchestrator checks it
+            result["source"] = ours.__file__
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(result, f, default=str)
 

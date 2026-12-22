@@ -22,7 +22,8 @@ import omniscrape
 
 page = omniscrape.scrape_sync("https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html")
 page.product.title, page.product.price, page.product.currency   # ('A Light in the Attic', 51.77, 'GBP')
-print(page.markdown)                                             # main content only, as clean Markdown
+print(page.fit_markdown)                                         # main content only, as clean Markdown
+print(len(page.markdown))                                        # the whole page (minus navigation chrome) as Markdown
 ```
 
 > [!NOTE]
@@ -39,7 +40,8 @@ pip install omni-scraper
 | Extra | Adds | Install |
 |---|---|---|
 | `browser` | Playwright Chromium rendering, actions, screenshots, PDF | `pip install "omni-scraper[browser]"` then `playwright install chromium` |
-| `stealth` | Camoufox for opt-in stealth (`tier=3`) | `pip install "omni-scraper[stealth]"` |
+| `stealth` | patchright (undetected Chromium) for opt-in stealth (`tier=3`); then `patchright install chromium` (the `browser` extra needs `playwright install chromium`, a different revision) | `pip install "omni-scraper[stealth]"` |
+| `stealth-firefox` | Camoufox/Camoucat (patched Firefox) as the stealth engine; pins an older Playwright, so not in `all` | `pip install "omni-scraper[stealth-firefox]"` |
 | `fast` | Opt-in `selectolax` Lexbor CSS backend | `pip install "omni-scraper[fast]"` |
 | `httpx` | Alternative HTTP/2 client (`tier="httpx"`) | `pip install "omni-scraper[httpx]"` |
 | `storage` | DuckDB output | `pip install "omni-scraper[storage]"` |
@@ -54,15 +56,16 @@ pip install omni-scraper
 
 | | |
 |---|---|
-| **3-tier fetching** | `curl_cffi` HTTP with a real browser's TLS fingerprint *and* matching headers (`tier=1`; Chrome, Edge, Safari, Firefox, Android, iOS profiles, rotation, HTTP/3), automatic escalation of empty JS shells to Playwright (`tier=2`), opt-in stealth browser (`tier=3`). |
+| **3-tier fetching** | `curl_cffi` HTTP with a real browser's TLS fingerprint *and* matching headers (`tier=1`; Chrome, Edge, Safari, Firefox, Android, iOS profiles, rotation, HTTP/3), automatic escalation of client-rendered pages to Playwright (`tier=2`; detected from the HTML, with a re-render safety net in `scrape()`), opt-in stealth browser (`tier=3`: patchright Chromium or Camoufox). |
 | **Self-healing selectors** | Remembers 12 structural, context and content signals per element and relocates it after class renames, tag swaps, wrappers and attribute churn, rejecting ambiguous matches. |
 | **Zero-config extraction for every page type** | Products, articles, listing cards, recipes, events, job postings, reviews and ratings, FAQs, organisation contacts, breadcrumbs, next-page links and data tables, from JSON-LD, Microdata, RDFa, OpenGraph and DOM fallbacks. No selectors needed. |
 | **Page-type detection** | Every `scrape()` result says what the page is: product, article, recipe, event, job, listing, faq, organization or other. |
 | **Declarative schemas** | `Selector.extract({...})` with price, date, unit, number, text and url normalizers. |
 | **Optional LLM extraction** | `extract_llm` fills your pydantic or JSON schema from a page (rules first, the model only for missing fields), with token/cost budgets and a cache; `generate_schema` has a model write selectors once so later pages need no model. Claude or any LiteLLM provider, opt-in extras, page content is sent to the provider you choose. See [docs/llm-extraction.md](docs/llm-extraction.md). |
 | **LLM-ready Markdown** | Main-content `fit_markdown`, BM25 query filtering, numbered citations, token-bounded `chunk_markdown`. |
-| **Polite resumable crawler** | `robots.txt` on by default, `Crawl-delay`, AutoThrottle, `Retry-After` pauses, sitemap seeding, SQLite pause/resume, streaming, multi-session spiders (HTTP and browser pages in one crawl). |
-| **CLI** | `get`, `crawl`, `map`, `extract`, `schema generate`, `curl` (replay "Copy as cURL"), `shell`, `mcp`; output format from the file extension. |
+| **Polite resumable crawler** | Renders JavaScript pages only when they need it, keeps other sites moving while one is slow, `robots.txt` on by default, `Crawl-delay`, AutoThrottle, `Retry-After` pauses, a per-domain `requests_per_minute` cap, a pause after blocked pages (never crawled through), sitemap seeding (XML, gzip, text), SQLite pause/resume with retry of failed pages, POST requests, streaming, multi-session spiders (HTTP and browser pages in one crawl). |
+| **Proxy lists** | Reads plain `host:port:user:pass` files, rests dead proxies and tries them again later, masks passwords everywhere; proxies are never switched to get around a block. |
+| **CLI** | `get`, `crawl`, `map`, `extract`, `schema generate`, `curl` (replay "Copy as cURL"), `session` (log in once in a real browser, reuse it with `--state`), `proxies check`, `shell`, `mcp`; output format from the file extension. |
 | **MCP server** | FastMCP over stdio or streamable HTTP, eleven tools including page entities, schema extraction, listings, links, bounded crawls and screenshots, plus two opt-in LLM tools (`OMNISCRAPE_MCP_LLM=1`). |
 | **Agent skill and plugin** | Ready-made skill for Claude Code and other agents, plus a Claude Code plugin. |
 
@@ -70,7 +73,7 @@ pip install omni-scraper
 flowchart LR
     U[URL] --> F1[Tier 1<br/>HTTP + TLS fingerprint]
     F1 -->|empty JS shell| F2[Tier 2<br/>Playwright browser]
-    F1 -->|blocked and allow_stealth| F3[Tier 3<br/>Stealth browser]
+    F1 -.->|explicit tier=3 only| F3[Tier 3<br/>Stealth browser]
     F2 --> R[FetchResult]
     F1 --> R
     F3 --> R
@@ -93,7 +96,7 @@ import omniscrape
 async def main():
     page = await omniscrape.scrape("https://quotes.toscrape.com/")
     print(page.title)           # page title
-    print(page.markdown[:300])  # main-content Markdown, boilerplate removed
+    print(page.fit_markdown[:300])  # main-content Markdown, boilerplate removed (page.markdown = the whole page)
     print(page.links[:5])       # absolute links
     print(page.metadata)        # title, author, dates, site name, description, language
 
@@ -150,7 +153,8 @@ async with OmniClient(
     pages = await client.scrape_many(["https://example.com/b", "https://example.com/c"], concurrency=4)
 ```
 
-Proxy strategies: `round_robin`, `random`, `sticky` (one proxy per domain). Register your own fetcher with `register_fetcher("my-api", MyApiFetcher)`.
+Proxy strategies: `round_robin`, `random`, `sticky` (one proxy per domain), `latency`. `ProxyPoolManager.from_file()`
+reads a plain list (`host:port:user:pass` and friends); `omniscrape proxies check FILE` tests it. Register your own fetcher with `register_fetcher("my-api", MyApiFetcher)`.
 
 Browser identity for the HTTP tier: every profile sends its own TLS fingerprint *and* headers, so they never contradict each other.
 
@@ -302,90 +306,79 @@ omniscrape mcp --transport http --port 8000                     # streamable HTT
 
 Reproducible, offline-first and honest about scope. Each tool runs in its own isolated virtual environment against the same corpus and a local test server. Ground truth comes from each page's own markup, never from another tool's output.
 
-**Run:** `20261211-163036-rival-recheck`, 2026-12-11, Windows 11, Intel 12-thread CPU, 11.7 GB RAM, Python 3.12 environments, 5 repeats, measured at commit `215967f` plus uncommitted release fixes (`git_dirty: true`). OmniScrape (development build after 0.1.0; it still reports version 0.1.0) against Scrapling 0.5.1 and Trafilatura 2.4.0, plus Crawl4AI 0.9.6, Scrapy 2.20.0, Crawlee 1.11.3, selectolax 1.0.2, lxml 6.1.3, parsel 1.12.1, BeautifulSoup 4.15.0, markdownify 1.2.4 and html2text 2025.4.15 in the suites each of them supports. Raw numbers are committed in [`benchmarks/published/2026-12-11-rival-recheck/`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/benchmarks/published/2026-12-11-rival-recheck); the previous run, made for the 0.1.0 release, stays in [`benchmarks/published/2026-11-27-release/`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/benchmarks/published/2026-11-27-release) for comparison.
+**Runs:** `20261222-171803-scoreboard-0.3.0` (head to head, median of 5 runs per tool, taking turns) and `20261222-165833-0.3.0` (all tools), 2026-12-22, Windows 11, Intel 12-thread CPU, 11.7 GB RAM, Python 3.12 environments, OmniScrape 0.3.0 at commit `c95edf3`. Raw numbers: [`benchmarks/published/2026-12-22-release-0.3.0/`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/benchmarks/published/2026-12-22-release-0.3.0). Earlier runs stay in [`benchmarks/published/`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/benchmarks/published).
 
-### At a glance
+### Against Scrapling and Crawl4AI
 
-| Suite | Metric | OmniScrape | Scrapling 0.5.1 | Trafilatura 2.4.0 |
-|---|---|---:|---:|---:|
-| Self-healing selectors | Recovered, 1,377 broken cases | **100.0%** | 85.3% | n/a |
-| Self-healing selectors | Wrong element picked | **0** | 202 | n/a |
-| Self-healing selectors | Time per page | **23.3 ms** | 68.9 ms | n/a |
-| Parsing, 143 pages × 5 | Pages per second | **466.6** | 393.1 | n/a |
-| Crawl, 300 pages, concurrency 8 | Pages per second | **180.2** | 159.8 | n/a |
-| JavaScript rendering, 60 pages | Pages per second | **13.9** | 10.4 | n/a |
-| Live crawl, quotes.toscrape.com | Pages per second | **4.05** | 3.71 | n/a |
-| Live crawl, books.toscrape.com | Pages per second | **5.29** | 4.83 | n/a |
-| Main-content Markdown, 66 pages | F1 | **0.9903** | n/a | 0.9807 |
-| Article extraction, 126 pages | F1 | **0.9418** | n/a | 0.9003 |
-| Product extraction | F1 | **1.000** | n/a | not supported |
-| Recipes, events, jobs, reviews, FAQ, contacts, page type | Zero-config | **yes** | not offered | not offered |
+Against Scrapling and Crawl4AI over 38 scores: **37 wins, 24 ties, 4 losses** (17 / 15 / 2 against Scrapling, 20 / 9 / 2 against Crawl4AI). A win is a lead of more than twice the run-to-run spread; anything closer is a tie.
 
-OmniScrape does not win every row. selectolax, a bare HTML parser with no selector healing or extraction on top, parsed about 4× faster (1872.3 vs 466.6 pages/s); OmniScrape can use it as an opt-in CSS backend (the `fast` extra). Scrapling used slightly less peak memory while parsing and in the selector suite. OmniScrape's parsing lead over Scrapling is about 19%, much smaller than the 40% of the previous run, and run-to-run variance is large: Scrapling 0.5.1's own parse speed moved from 338.1 to 393.1 pages/s between the two runs with no version change, so numbers from different runs and machines are not directly comparable. Both live crawls are network-bound and only 20 and 40 pages long.
+| Score | OmniScrape | Scrapling 0.5.4 | Crawl4AI 0.9.6 |
+|---|---:|---:|---:|
+| Parsing, pages per second | **237.3** | 185.7 | not offered |
+| Parsing, peak memory | **44.0 MB** | 47.1 MB | not offered |
+| Self-healing selectors, recovered (1,377 broken) | **100%** | 85.3% | not offered |
+| Self-healing, wrong element returned | **0%** | 14.7% | not offered |
+| Self-healing, time per page | **48.9 ms** | 78.9 ms | not offered |
+| Self-healing, peak memory | **43.3 MB** | 50.7 MB | not offered |
+| Main-content Markdown, F1 | **0.9903** | not offered | 0.8100 |
+| Main-content Markdown, boilerplate left in | **0.3%** | not offered | 10.7% |
+| Markdown, time per page | **14.5 ms** | not offered | 26.0 ms |
+| Markdown, peak memory | **44.4 MB** | not offered | 111 MB |
+| JavaScript rendering, pages per second | **16.9** | 11.1 | 7.64 |
+| JavaScript rendering, peak memory | **686 MB** | 1,122 MB | 965 MB |
+| Crawl with start-up, pages per second | 160.6 | 141.2 (tie) | 57.9 |
+| Crawl at steady speed, pages per second | 252.2 | 247.2 (tie) | 113.5 |
+| Crawl, duplicate requests | 0 | 0 (tie) | 11 |
+| Crawl of 3,000 pages, peak memory | **52.5 MB** | 64.2 MB | 147 MB |
+| Four sites, one slow: total time | **2.85 s** | 5.27 s | 6.35 s |
+| Four sites, one slow: fast sites done after | **2.01 s** | 5.27 s | 6.35 s |
+| Crawl of a JavaScript site, time | **3.05 s** | 5.62 s | 7.67 s |
+| Crawl of a JavaScript site, peak memory | **541 MB** | 1,166 MB | 934 MB |
+| Killed and resumed, pages fetched twice | 0 | 0 (tie) | 56 |
+| Crawl through 10 proxies (3 dead), time | **3.44 s** | 3.79 s | 6.85 s |
+| Pages needed to find 20 on one topic | 356 | **25** | **25** |
 
-### Other tools in the same run
+Bold in the first column: ahead of every rival that offers it. Bold elsewhere: that rival is ahead. The table leaves out 15 of the 38 scores: 10 that are tied with every rival (accuracy, coverage, `robots.txt`, pages lost or delivered), 3 more peak-memory rows OmniScrape leads, duplicate requests on several sites (tied with Scrapling, ahead of Crawl4AI) and a second measure of focused crawling, which is a loss to both. All are in `scoreboard.txt` next to the raw numbers.
 
-The same run also measured the other tools the harness supports, each only in the suites it supports.
+**Where OmniScrape loses or only ties:**
+- **Focused crawling is a clear loss.** Scrapling and Crawl4AI can visit the most promising links first and needed 25 pages to find 20 on one topic; OmniScrape crawls in order and needed 356. All four losses are this one missing feature, which is planned.
+- **Plain crawl speed is level with Scrapling** (252.2 against 247.2 pages/s at steady speed, 160.6 against 141.2 with start-up).
+- The leads in parsing speed and JavaScript rendering speed are wins by the rule above but small next to the spread, so another run may read differently.
+- **selectolax**, a bare HTML parser, parses about 3 times as fast; OmniScrape can use it as an opt-in CSS backend (the `fast` extra).
+- Not scored: opening Cloudflare Turnstile pages. Scrapling solves the challenge; OmniScrape does not, by design.
+
+### Other tools
 
 | Suite | Metric | Tool | Result | OmniScrape, same run |
 |---|---|---|---:|---:|
-| Parsing, 143 pages × 5 | Pages per second | selectolax 1.0.2 | 1872.3 | 466.6 |
-| Parsing | Pages per second | lxml 6.1.3 | 371.4 | 466.6 |
-| Parsing | Pages per second | parsel 1.12.1 | 250.1 | 466.6 |
-| Parsing | Pages per second | BeautifulSoup 4.15.0 + lxml | 73.1 | 466.6 |
-| Parsing | Pages per second | BeautifulSoup 4.15.0 + html.parser | 67.1 | 466.6 |
-| Main-content Markdown, 66 pages | F1 | Crawl4AI 0.9.6, fit Markdown | 0.8100 | 0.9903 |
-| Main-content Markdown | F1 | Crawl4AI 0.9.6, raw Markdown | 0.6729 | 0.9903 |
-| Main-content Markdown | F1 | markdownify 1.2.4 (whole page) | 0.7591 | 0.9903 |
-| Main-content Markdown | F1 | html2text 2025.4.15 (whole page) | 0.6950 | 0.9903 |
-| JavaScript rendering, 60 pages | Pages per second | Crawl4AI 0.9.6 | 6.13 | 13.91 |
-| Crawl, 300 pages, concurrency 8 | Pages/s · duplicate requests · peak RSS | Scrapy 2.20.0 | 112.1 · 1 · 81.1 MB | 180.2 · 0 · 45.2 MB |
-| Crawl | Pages/s · duplicate requests · peak RSS | Crawlee 1.11.3 | 58.2 · 0 · 61.0 MB | 180.2 · 0 · 45.2 MB |
-| Crawl | Pages/s · duplicate requests · peak RSS | Crawl4AI 0.9.6 | timed out | 180.2 · 0 · 45.2 MB |
-| Live crawl, quotes / books | Pages per second | Scrapy 2.20.0 | 3.21 / 4.34 | 4.05 / 5.29 |
-| Live crawl, quotes / books | Pages per second | Crawlee 1.11.3 | 3.23 / 3.68 | 4.05 / 5.29 |
+| Parsing, 143 pages | Pages per second | selectolax 1.0.2 | 1,437.9 | 462.8 |
+| Parsing, 143 pages | Pages per second | lxml 6.1.3 | 354.2 | 462.8 |
+| Parsing, 143 pages | Pages per second | parsel 1.12.1 | 140.6 | 462.8 |
+| Parsing, 143 pages | Pages per second | BeautifulSoup 4.15.0 + lxml | 48.7 | 462.8 |
+| Parsing, 143 pages | Pages per second | BeautifulSoup 4.15.0 + html.parser | 34.0 | 462.8 |
+| Main-content Markdown, 66 pages | F1 | Trafilatura 2.4.0 | 0.9807 | 0.9903 |
+| Main-content Markdown, 66 pages | F1 | Crawl4AI 0.9.6, raw Markdown | 0.6729 | 0.9903 |
+| Main-content Markdown, 66 pages | F1 | markdownify 1.2.4 | 0.7591 | 0.9903 |
+| Main-content Markdown, 66 pages | F1 | html2text 2025.4.15 | 0.6950 | 0.9903 |
+| Crawl, 300 pages | Pages/s with start-up · steady · peak memory | Scrapy 2.20.0 | 94.2 · 202.5 · 81.5 MB | 175.3 · 283.6 · 46.5 MB |
+| Crawl, 300 pages | Pages/s with start-up · steady · peak memory | Crawlee 1.11.3 | 41.5 · 61.4 · 60.6 MB | 175.3 · 283.6 · 46.5 MB |
 
-Every tool runs through its default adapter in `benchmarks/adapters/`; none was tuned. Crawl4AI's crawl worker hit the harness's 900 s timeout: that is a harness timeout with the default (browser-driven, never-tuned) adapter, not a statement about Crawl4AI's real-world crawl speed, so it is not ranked. Scrapy 2.20.0 and Crawlee 1.11.3 fetched all 321 allowed pages with 0 `robots.txt` violations and recovered all 10 flaky HTTP 500s. Crawl4AI's raw Markdown, markdownify and html2text convert the whole page, navigation included, by design (baselines); Crawl4AI's "fit" Markdown applies its pruning filter. Live crawls are single polite runs of 20 and 40 pages and network-bound.
+Speeds in this second run differ from the table above because the tools did not take turns and the load on the machine differed; compare only within one table. Live crawls of two public practice sites are single runs over the internet, so they are not ranked. Pages per second on quotes / books.toscrape.com: OmniScrape 2.34 / 3.24, Scrapling 3.42 / 4.58, Scrapy 2.89 / 3.07, Crawlee 2.62 / 3.09.
 
 <details>
-<summary><b>Self-healing selectors: recovery by mutation type</b></summary>
+<summary><b>Self-healing selectors: recovery by kind of change</b></summary>
 
-1,377 deliberately broken selectors across 60 pages (dev set 592, holdout 785).
+1,377 deliberately broken selectors on 60 pages. The changes are generated by this repository's own script (`benchmarks/corpus/adaptive_cases.py`), so this is a self-benchmark: it shows how each tool copes with these kinds of change, not an independent verdict.
 
-| Tool | Recovered | Wrong element | Missed | ms per page variant | Peak RSS |
-|---|---:|---:|---:|---:|---:|
-| **OmniScrape** | **100.0%** (1,377) | **0** | 0 | **23.3** | 51.1 MB |
-| Scrapling 0.5.1 | 85.3% (1,175) | 202 | 0 | 68.9 | **50.5 MB** |
-
-| Mutation | OmniScrape | Scrapling |
+| Mutation | OmniScrape | Scrapling 0.5.4 |
 |---|---:|---:|
-| All classes renamed | **100%** | 100% |
-| Content changed | **100%** | 100% |
-| IDs and `data-*` churned | **100%** | 96.5% |
-| Look-alike siblings inserted | **100%** | 92.9% |
-| Element wrapped | **100%** | 92.2% |
-| Tag swapped | **100%** | 60.1% |
-| Combined redesign | **100%** | 57.1% |
-
-> [!NOTE]
-> The mutations are generated by this repository's own script (`benchmarks/corpus/adaptive_cases.py`), so this is a self-benchmark: it shows how each tool copes with these classes of change, not an independent verdict. Run it yourself.
-</details>
-
-<details>
-<summary><b>Parsing, crawling, rendering and startup</b></summary>
-
-| Suite | Metric | OmniScrape | Scrapling 0.5.1 |
-|---|---|---:|---:|
-| Startup | Cold `import` time | **0.004 s** | 0.132 s |
-| Startup | RSS after import | **26.8 MB** | 31.7 MB |
-| Parse, 143 docs × 5 | Docs/s · MB/s · peak RSS | **466.6** · 12.8 · 51.8 MB | 393.1 · 10.8 · **45.6 MB** |
-| Crawl, 300 pages, concurrency 8, robots on, 10 flaky 500s | Pages/s · peak RSS | **180.2** · **45.2 MB** | 159.8 · 59.9 MB |
-| Live crawl, quotes (20 pages, concurrency 2) | Pages/s · peak RSS | **4.05** · **48.7 MB** | 3.71 · 62.6 MB |
-| Live crawl, books (40 pages, concurrency 2) | Pages/s · peak RSS | **5.29** · **48.7 MB** | 4.83 · 62.6 MB |
-| JS render, 60 pages, concurrency 4, shared context | Pages/s · peak RSS | **13.91** · 879 MB | 10.41 · 1,136 MB |
-| JS render, isolated contexts | Pages/s · peak RSS | 13.82 · **598 MB** | n/a |
-
-Crawl correctness for both tools: 321/321 allowed pages fetched, 0 `robots.txt` violations, 0 duplicate requests, 10/10 flaky HTTP 500s recovered. All 60 rendered pages succeeded for every tool, Crawl4AI included. Crawl throughput over 3 runs: OmniScrape 180.2 pages/s (stdev 5.8), Scrapling 159.8 (stdev 3.5), Scrapy 112.1 (stdev 5.8), Crawlee 58.2 (stdev 12.3).
+| All classes renamed | 100% | 100% |
+| Content changed | 100% | 100% |
+| IDs and `data-*` churned | 100% | 96.5% |
+| Look-alike siblings inserted | 100% | 92.9% |
+| Element wrapped | 100% | 92.2% |
+| Tag swapped | 100% | 60.1% |
+| Combined redesign | 100% | 57.1% |
 </details>
 
 <details>
@@ -393,34 +386,36 @@ Crawl correctness for both tools: 321/321 allowed pages fetched, 0 `robots.txt` 
 
 | Suite | Metric | OmniScrape | Trafilatura 2.4.0 |
 |---|---|---:|---:|
-| Markdown, 66 pages | F1, overall | **0.9903** | 0.9807 |
+| Markdown, 66 pages | F1, all pages | **0.9903** | 0.9807 |
 | Markdown | F1, holdout | **0.9854** | 0.9811 |
 | Markdown | F1, handwritten pages | **0.9838** | 0.9602 |
-| Markdown | Boilerplate leakage, overall | **0.31%** | 0.96% |
-| Markdown | ms per doc · peak RSS | **13.7 ms** · **52.3 MB** | 22.0 ms · 57.3 MB |
-| Extract, 126 pages | Product F1 (all / holdout) | **1.000 / 1.000** | not supported |
-| Extract | Article F1 (all / holdout) | **0.9418 / 0.8966** | 0.9003 / 0.8479 |
-| Extract | ms per doc · peak RSS | **27.6 ms** · **56.7 MB** | 39.5 ms · 101.4 MB |
+| Markdown | Boilerplate left in | **0.31%** | 0.96% |
+| Markdown | Time per page | **15.9 ms** | 28.6 ms |
+| Markdown | Peak memory | **44.7 MB** | 57.7 MB |
+| Extraction, 126 pages | Product F1 (all / holdout) | **1.000 / 1.000** | not supported |
+| Extraction | Article F1 (all / holdout) | **0.9418 / 0.8966** | 0.9003 / 0.8479 |
+| Extraction | Time per page | 65.0 ms | **63.8 ms** |
+| Extraction | Peak memory | **62.4 MB** | 101.9 MB |
 
-Trafilatura is scored on article metadata only (title, author, date). The extract timing includes everything `scrape()` does per page: page-type detection and the recipe, event, job, review, FAQ, contact, breadcrumb, pagination and table extractors.
+Trafilatura is scored on article metadata only (title, author, date). The extraction time includes everything `scrape()` does per page: page type, products, recipes, events, jobs, reviews, FAQ, contacts, breadcrumbs, pagination and tables.
 </details>
 
 <details>
 <summary><b>Methodology and reproducing</b></summary>
 
-- One subprocess per (tool, suite); competitor tools live in separate environments built by `python -m benchmarks envs`. Each tool runs through its default adapter in `benchmarks/adapters/`, untuned.
-- Crawl suite: a local server with 300 pages, 5-25 ms latency, a `robots.txt`, duplicate links and flaky pages. Coverage, duplicates and robots violations are counted **server-side**, not by the tool.
-- The render suite reports OmniScrape's shared and isolated browser contexts separately.
-- The run was made at commit `215967f` with release fixes applied but not yet committed (`git_dirty`). The package version had not been bumped yet, so the JSON reports OmniScrape as 0.1.0; the library code is the code released as 0.2.0 (no source file changed after the run started).
-- Numbers from different runs and machines are not directly comparable. The previous run (`20261127-183312-release-0.1.0`, kept in `benchmarks/published/2026-11-27-release/`, with an earlier run of that day in `benchmarks/published/2026-11-27/`) shows how much they move: Scrapling 0.5.1 parsed at 338.1 pages/s there and 393.1 here. Browser and network suites vary even more.
-- LLM extraction is opt-in and has an opt-in benchmark hook (`omniscrape-llm`, `omniscrape-llm-hybrid`; see `benchmarks/README.md`). No LLM extraction numbers have been published yet.
+- One subprocess per tool and suite; rival tools live in separate environments built by `python -m benchmarks envs`.
+- **Rivals run with their documented fast settings**, not their slowest defaults: Crawl4AI crawls over HTTP with its per-site delay and memory gate switched off. Every setting is listed in `benchmarks/README.md`.
+- The crawl suites use local servers with 5-25 ms latency, a `robots.txt`, duplicate links and pages that fail once. Coverage, duplicates and violations are counted **on the server**, not by the tool.
+- Crawl speed is reported with start-up (321 pages, imports included) and at steady speed (3,000 pages, timed on the server), because a short crawl mostly measures imports.
+- Numbers from different runs and machines are not directly comparable. The results of 2026-12-11 for the earlier version are kept in `benchmarks/published/2026-12-11-rival-recheck/`.
+- LLM extraction is opt-in and has an opt-in benchmark hook; no LLM numbers have been published yet.
 
 ```bash
 git clone https://github.com/loganathan-ai-dev/Omni-Scrape.git && cd Omni-Scrape
 pip install -e ".[dev,bench]"
 python -m benchmarks envs                  # isolated environments per tool (needs uv)
-python -m benchmarks run                   # all 7 suites, writes benchmarks/results/<run>/report.html
-python -m benchmarks compare OLD_DIR NEW_DIR
+python -m benchmarks scoreboard            # head to head: win / tie / lose (about 30 minutes)
+python -m benchmarks run                   # all suites and tools, writes benchmarks/results/<run>/report.html
 ```
 
 See [`benchmarks/README.md`](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/benchmarks/README.md).
@@ -453,18 +448,18 @@ Cells come from each project's own README or documentation, read on 2026-11-27. 
 | Agent skill | ✅ | ✅ | — | — | — | — |
 | License | MIT | BSD-3 | Apache-2.0 | BSD-3 | Apache-2.0 | Apache-2.0 |
 
-**Where OmniScrape is behind today:** light browser stealth patches (no browser fingerprint randomisation) and no Cloudflare challenge solving, which this project deliberately does not build. LLM extraction is new and opt-in: no per-page cost figures are published yet. Scrapling ships a more mature anti-bot story; if Turnstile bypass is your main need, use it.
+**Where OmniScrape is behind today:** no best-first crawling yet (Scrapling and Crawl4AI find pages on a topic with far fewer requests), no browser fingerprint randomisation beyond what patchright and Camoufox do themselves, and no Cloudflare challenge solving, which this project deliberately does not build. LLM extraction is new and opt-in: no per-page cost figures are published yet. Scrapling ships a more mature anti-bot story; if Turnstile bypass is your main need, use it.
 
 ## Documentation
 
 - **Wiki:** [github.com/loganathan-ai-dev/Omni-Scrape/wiki](https://github.com/loganathan-ai-dev/Omni-Scrape/wiki)
-- **Guides in the repo:** [docs/README.md](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/README.md): [fetching and stealth](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/fetching-and-stealth.md), [selectors and extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/selectors-and-extraction.md), [crawling and storage](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/crawling-and-storage.md), [Markdown, CLI and agents](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/markdown-and-agents.md), [LLM extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/llm-extraction.md)
+- **Guides in the repo:** [docs/README.md](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/README.md): [fetching and stealth](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/fetching-and-stealth.md), [selectors and extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/selectors-and-extraction.md), [crawling and storage](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/crawling-and-storage.md), [Markdown, CLI and agents](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/markdown-and-agents.md), [LLM extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/llm-extraction.md), [releasing](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/RELEASING.md) (maintainers)
 - **Agents:** the `omniscrape` skill ships in [`.claude/skills`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/.claude/skills/omniscrape) and [`.agents/skills`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/.agents/skills/omniscrape). As a Claude Code plugin: `/plugin marketplace add loganathan-ai-dev/Omni-Scrape` then `/plugin install omniscrape@omni-scraper`.
 
 ## Responsible use
 
 > [!WARNING]
-> OmniScrape detects anti-bot systems (Cloudflare, DataDome, PerimeterX, Akamai, Kasada, AWS WAF) and reports them in `defense_detected`. It does **not** solve CAPTCHAs or interactive challenges. The stealth tier runs only when you pass `allow_stealth=True` or `tier=3`. Only scrape what you are allowed to scrape.
+> OmniScrape detects anti-bot systems (Cloudflare, DataDome, PerimeterX, Akamai, Kasada, AWS WAF, Imperva, and unnamed CAPTCHA or access-denied walls as `unknown`) and reports them in `defense_detected`, with the reason in `block_reason`; `OmniClient(on_challenge=callback)` notifies you when a fetch ends blocked. It does **not** solve CAPTCHAs or interactive challenges. A blocked page is never retried or re-fetched with a heavier tier; the stealth tier runs only when you choose it with `tier=3` (`allow_stealth` is deprecated and does nothing). Only scrape what you are allowed to scrape.
 
 - `CrawlEngine` and `map_site` obey `robots.txt`, including `Crawl-delay` and `*` / `$` wildcards, by default.
 - `DomainThrottle` shares `Retry-After` cool-downs across workers. Respect site terms and prefer official APIs.

@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_yandex_smartcaptcha_ru_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "captcha",
+ "url": "https://yandex-smartcaptcha-ru-200.bench.local/",
+ "note": "Russian 'are you a robot' with Yandex SmartCaptcha",
+ "source": "realish2"
+}

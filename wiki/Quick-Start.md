@@ -9,7 +9,8 @@ import omniscrape
 
 page = omniscrape.scrape_sync("https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html")
 page.product.title, page.product.price, page.product.currency   # ('A Light in the Attic', 51.77, 'GBP')
-print(page.markdown)                                             # main content only, as clean Markdown
+print(page.fit_markdown)                                         # main content only, as clean Markdown
+print(len(page.markdown))                                        # the whole page (minus navigation chrome) as Markdown
 ```
 
 ## Async and batch scraping
@@ -21,7 +22,7 @@ import omniscrape
 async def main():
     page = await omniscrape.scrape("https://quotes.toscrape.com/")
     print(page.title)           # page title
-    print(page.markdown[:300])  # main-content Markdown, boilerplate removed
+    print(page.fit_markdown[:300])  # main-content Markdown, boilerplate removed (page.markdown = the whole page)
     print(page.links[:5])       # absolute links
     print(page.metadata)        # title, author, dates, site name, description, language
 

@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_geetest_cn_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "captcha",
+ "url": "https://geetest-cn-200.bench.local/",
+ "note": "Chinese security verification (GeeTest)",
+ "source": "realish2"
+}

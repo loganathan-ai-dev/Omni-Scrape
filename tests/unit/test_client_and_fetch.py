@@ -124,19 +124,19 @@ async def test_block_is_not_escalated_to_stealth_by_default():
     assert len(t3.calls) == 0
 
 
-async def test_block_escalates_only_with_allow_stealth():
-    client = OmniClient(retries=0, allow_stealth=True)
+async def test_a_block_never_escalates_to_stealth_even_with_allow_stealth():
+    client = OmniClient(retries=0, allow_stealth=True)          # deprecated no-op since Part 2 (it escalated to tier 3 before)
     t1 = ScriptedFetcher([(403, "<html>blocked</html>", {"server": "cloudflare"})])
     t3 = ScriptedFetcher([(200, CONTENT_HTML, {})], tier=3)
     install(client, t1=t1, t3=t3)
     res = await client.fetch("https://blocked.example/")
-    assert res.fetcher_tier == 3 and len(t3.calls) == 1
+    assert res.fetcher_tier == 1 and res.status_code == 403 and len(t3.calls) == 0
 
 
 def test_should_escalate_backward_compatible_names():
     blocked = FetchResult(url="u", status_code=403, html="", fetcher_tier=1)
     assert EscalationStrategy.should_escalate(blocked) is None
-    assert EscalationStrategy.should_escalate(blocked, allow_stealth=True) == "StealthFetcher"
+    assert EscalationStrategy.should_escalate(blocked, allow_stealth=True) is None       # deprecated: no block escalation
     spa = FetchResult(url="u", status_code=200, html=SPA_HTML, fetcher_tier=1)
     assert EscalationStrategy.should_escalate(spa) == "DynamicFetcher"
 

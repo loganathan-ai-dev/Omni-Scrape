@@ -20,18 +20,21 @@ Commands:
 
 ## Shared fetch options
 
-`get` and `extract` accept the same fetch options:
+`get`, `extract` and `schema generate` accept the same fetch options (`crawl` and `curl` have their own `--tier`):
 
 | Flag | Default | Description |
 |---|---|---|
 | `--tier`, `-t INT` | auto | Force fetcher tier (1 HTTP, 2 browser, 3 stealth) |
-| `--stealth` | off | Allow escalation to the stealth browser tier |
+| `--stealth` | off | **Deprecated, has no effect** (prints a one-line note on stderr): a blocked page is no longer re-fetched with the stealth tier. Use `--tier 3` to select it |
 | `--proxy URL` | none | Proxy URL, e.g. `http://user:pass@host:8080` |
 | `--header`, `-H "Name: value"` | none | Extra request header (repeatable) |
 | `--timeout FLOAT` | `30.0` | Request timeout in seconds |
 | `--wait-for SELECTOR` | none | CSS selector to wait for (browser tiers) |
 | `--impersonate PROFILE` | `chrome` | Browser profile for the HTTP tier: `chrome`, `edge`, `safari`, `firefox`, `chrome_android`, `safari_ios` |
 | `--http-version` | `2` | `1.1`, `2` or `3` (HTTP/3) for the HTTP tier |
+| `--engine` | auto | Stealth tier (3) engine: `auto`, `patchright`, `camoufox` or `chromium` |
+| `--headed` | off | Show the browser window for the browser tiers (needs a display) |
+| `--state FILE` | none | A session recorded with `omniscrape session`: login cookies for tier 1 (matching cookies only), the whole state for the browser tiers. Keep the file private |
 
 Tiers 2 and 3 need extras; see [[Installation]] and [[Fetching-and-Stealth]].
 
@@ -52,11 +55,12 @@ Scrape and extract data from a single URL.
 
 ```bash
 omniscrape get https://books.toscrape.com/                         # summary table
-omniscrape get https://books.toscrape.com/ -f markdown             # clean Markdown on stdout
+omniscrape get https://books.toscrape.com/ -f markdown             # the whole page as Markdown on stdout (navigation removed)
+omniscrape get https://books.toscrape.com/ -f fit                  # what the page is about: main content, or a listing's items
 omniscrape get https://example.com/app -f json --tier 2 > page.json
 omniscrape get https://example.com --css "h1" -H "Accept-Language: en" --proxy http://p:8080
 omniscrape get https://example.com/shop --tier 2 --wait-for ".product-card" -f markdown -o shop.md
-omniscrape get https://blocked.example/ --stealth -f json
+omniscrape get https://shop.example/ --tier 3 -f json              # the stealth tier is only used when you ask for it
 ```
 
 ## `omniscrape curl COMMAND`
@@ -97,11 +101,17 @@ Crawl a site starting at URL, staying on the start URL's host, and save one item
 | `--append` | off | Append to an existing `--output` instead of replacing it |
 | `--no-robots` | off | Do not obey `robots.txt` (only for sites you own or may crawl) |
 | `--sitemap` | off | Also seed the queue from the site's sitemaps |
-| `--tier`, `-t INT` | `1` | Fetcher tier for every page |
+| `--tier`, `-t INT` | auto | Fetcher tier for every page (auto: HTTP, and a browser for client-rendered pages; `1` = HTTP only) |
+| `--max-browser-pages N` | no limit | Render at most this many pages in a browser (`0` disables) |
+| `--retry-failed` | off | Resume the saved crawl and fetch its failed pages again (implies `--resume`) |
+| `--proxies FILE` | none | Proxy list, one per line (or `OMNISCRAPE_PROXIES_FILE`); also on `get` and `extract` |
+| `--proxy-strategy NAME` | `round_robin` | `round_robin`, `random`, `sticky` or `latency` |
+| `--requests-per-minute INT` | none | At most this many requests per minute per domain (a sliding 60-second window, an integer >= 1; robots.txt and sitemap fetches count) |
+| `--block-pause SECONDS` | `30` | Pause a domain this long after a challenge or access-denied page (0 disables, at most 60). Blocked pages are counted in the stats (`blocked`), never parsed or followed |
 
 Each saved item contains `url`, `status`, `title`, `content_type` and `markdown` (the main-content Markdown), plus `product`, `article` and `entities` (recipe, events, jobs, reviews, FAQ, contacts, breadcrumbs, next page, tables) when the page has them. When the crawl finishes, a table of crawl statistics (pages, items, failed, `robots_blocked`, duplicates, pages per second and more) is printed to stderr.
 
-With `--resume`, the request queue and de-duplication state are stored in SQLite under `~/.omniscrape/queues/` (one file per crawl, named after the start host). Re-run the same command after an interruption to continue.
+With `--resume`, the request queue and de-duplication state are stored in SQLite under `~/.omniscrape/queues/` (one file per crawl, named after the start host). Re-run the same command after an interruption to continue. Resuming a finished crawl only fetches start URLs it has never seen; use `--retry-failed` to fetch the failed pages again.
 
 ```bash
 omniscrape crawl https://books.toscrape.com/ --max-pages 100 -o books.jsonl --resume
@@ -109,6 +119,16 @@ omniscrape crawl https://example.com/ --depth 2 --allow "/docs/" --deny "/docs/a
 omniscrape crawl https://example.com/ --sitemap --concurrency 8 --delay 0.5 --max-pages 500
 ```
 
+
+## `omniscrape proxies check FILE`
+
+Tests a proxy list and reports how many work, with their response times. Passwords are never printed.
+
+```bash
+omniscrape proxies check proxies.txt --output good.txt     # good.txt holds passwords: keep it private
+```
+
+Options: `--url`, `--concurrency`/`-c`, `--timeout`, `--limit`, `--output`/`-o`.
 ## `omniscrape map URL`
 
 List a site's URLs from its sitemaps and start page. `robots.txt` is respected.
@@ -194,6 +214,24 @@ omniscrape shell https://example.com
 >>> page.css("h1::text").get()
 >>> response.status_code
 ```
+
+## `omniscrape session URL`
+
+Open a **real, headed browser** on URL so *you* log in, accept cookies or set a delivery location; press **Enter** in the terminal to save the session and close the browser. Needs a display. OmniScrape does not solve or click CAPTCHAs and challenges: that part is yours, in the window.
+
+| Flag | Default | Description |
+|---|---|---|
+| `--save FILE` | required | Where to write the session (cookies, localStorage, IndexedDB) |
+| `--engine` | `auto` | `auto` (patchright if installed, else Playwright Chromium), `patchright` or `chromium` |
+| `--channel TEXT` | none | Use an installed browser, e.g. `chrome` or `msedge` |
+
+```bash
+omniscrape session https://shop.example/ --save state.json
+omniscrape get https://shop.example/account --state state.json -f markdown
+omniscrape get https://shop.example/account --state state.json --tier 3 --engine patchright --headed
+```
+
+The prompt, a warning and a one-line summary go to stderr; stdout stays empty. The file is created owner-only on POSIX (on Windows it keeps its folder's access rights) and holds **every cookie from the window** (a sign-in provider's too): never commit or share it, keep it out of a cloud-synced folder, name it `*.state.json`, and record a new one when it expires. Closing the browser window yourself before pressing Enter cancels and saves nothing. A bad target (a symlink, a directory, an existing file that is not a session) is refused before the browser opens. `--engine` only applies to the stealth tier (an explicit `--tier 3`); without it the flag warns on stderr. See [[Fetching-and-Stealth]] for what is reused where.
 
 ## `omniscrape mcp`
 

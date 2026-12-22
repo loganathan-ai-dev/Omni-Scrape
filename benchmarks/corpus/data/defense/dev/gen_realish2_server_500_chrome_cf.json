@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_server_500_chrome_cf",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 500,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9a1b2c3d4e5f6071-BOM",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://server-500-chrome-cf.bench.local/",
+ "note": "500 behind Cloudflare",
+ "source": "realish2"
+}

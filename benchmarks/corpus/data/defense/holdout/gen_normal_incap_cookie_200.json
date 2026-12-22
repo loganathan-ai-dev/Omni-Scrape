@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_normal_incap_cookie_200",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "set-cookie": "visid_incap_55=AbCd1; path=/, incap_ses_12_55=XyZ2; path=/",
+  "x-cdn": "Imperva",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://normal-incap-cookie-200.bench.local/",
+ "note": "short logged-in page with Imperva cookies"
+}

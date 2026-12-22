@@ -1,0 +1,23 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_api_429_json_cf_retry_after",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 429,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8f3c2a1b9d4e7f60-FRA",
+  "content-type": "application/json",
+  "retry-after": "20",
+  "x-ratelimit-limit-requests": "500",
+  "x-ratelimit-remaining-requests": "0",
+  "x-ratelimit-reset-requests": "20s"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-api-429-json-cf-retry-after.bench.local/",
+ "note": "an API's own rate limit, behind Cloudflare",
+ "source": "realish"
+}

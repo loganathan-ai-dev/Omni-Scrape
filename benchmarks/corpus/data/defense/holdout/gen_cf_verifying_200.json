@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_cf_verifying_200",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8",
+  "cache-control": "private, max-age=0, no-store"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "challenge",
+ "url": "https://cf-verifying-200.bench.local/",
+ "note": "no Cloudflare headers survived the proxy; body only"
+}

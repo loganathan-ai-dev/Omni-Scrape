@@ -1,0 +1,200 @@
+{
+ "type": "grid",
+ "family": "shop",
+ "template": "ldtrap",
+ "url": "https://ldtrap.bench.local/gen_ldtrap_00",
+ "n_items": 24,
+ "items": [
+  {
+   "title": "Tessaro Classic Keyboard R675",
+   "url": "/item/ryk0s64",
+   "price": 1520.76
+  },
+  {
+   "title": "Tessaro Classic Keyboard X384",
+   "url": "/item/6tschvj",
+   "price": 1140.4
+  },
+  {
+   "title": "Brightline Ultralight Kettle X330",
+   "url": "/item/x964x67",
+   "price": 2255.04
+  },
+  {
+   "title": "Tessaro Ultralight Cookware Set X329",
+   "url": "/item/cvoys8i",
+   "price": 145600.0
+  },
+  {
+   "title": "Altara Compact Cookware Set K619",
+   "url": "/item/km7l3mu",
+   "price": 44.47
+  },
+  {
+   "title": "Veloria Compact Cookware Set K567",
+   "url": "/item/ceu7693",
+   "price": 574.44
+  },
+  {
+   "title": "Veloria Insulated Cookware Set K615",
+   "url": "/item/plg9zsa",
+   "price": 1248.45
+  },
+  {
+   "title": "Quorra Wireless Blender T549",
+   "url": "/item/9vasyik",
+   "price": 174924.0
+  },
+  {
+   "title": "Quorra Classic Blender X450",
+   "url": "/item/ravngq3",
+   "price": 2102.38
+  },
+  {
+   "title": "Altara Compact Tent K841",
+   "url": "/item/chbgsy6",
+   "price": 555.76
+  },
+  {
+   "title": "Veloria Premium Cookware Set T216",
+   "url": "/item/8kg2yjd",
+   "price": 1551.14
+  },
+  {
+   "title": "Nordvik Insulated Office Chair K521",
+   "url": "/item/9glmkey",
+   "price": 151040.0
+  },
+  {
+   "title": "Veloria Ergonomic Backpack X502",
+   "url": "/item/nh8d5x8",
+   "price": 2081.93
+  },
+  {
+   "title": "Altara Smart Water Bottle K764",
+   "url": "/item/1ut04ss",
+   "price": 2393.49
+  },
+  {
+   "title": "Quorra Ergonomic Office Chair T210",
+   "url": "/item/zhk7h3x",
+   "price": 385.77
+  },
+  {
+   "title": "Brightline Classic Monitor Arm X693",
+   "url": "/item/yfpkoj1",
+   "price": 10788.0
+  },
+  {
+   "title": "Oakhaven Premium Water Bottle X923",
+   "url": "/item/isikb4u",
+   "price": 413.91
+  },
+  {
+   "title": "Nordvik Ultralight Rice Cooker M322",
+   "url": "/item/cqpt77m",
+   "price": 2434.18
+  },
+  {
+   "title": "Veloria Insulated Keyboard M972",
+   "url": "/item/v49i9pt",
+   "price": 1785.04
+  },
+  {
+   "title": "Nordvik Compact Running Shoes K405",
+   "url": "/item/190dl5a",
+   "price": 106228.0
+  },
+  {
+   "title": "Quorra Smart Running Shoes T956",
+   "url": "/item/0gk79b3",
+   "price": 28.47
+  },
+  {
+   "title": "Veloria Smart Cookware Set T536",
+   "url": "/item/as07jq2",
+   "price": 1061.76
+  },
+  {
+   "title": "Veloria Wireless Cookware Set M845",
+   "url": "/item/qvpywmw",
+   "price": 1741.23
+  },
+  {
+   "title": "Nordvik Wireless Monitor Arm K639",
+   "url": "/item/i96cvt8",
+   "price": 159216.0
+  }
+ ],
+ "has_price": true,
+ "noise_titles": [
+  "Advertisement Chat Categories",
+  "App Dispatch Clearance",
+  "Careers",
+  "Careers Upvote Report",
+  "Contact Terms Subscribe",
+  "Cookies Download",
+  "Coupon Popular Refund",
+  "Daily Guidelines Comments",
+  "Dashboard",
+  "Download",
+  "Facebook Download Terms",
+  "Faq Helpdesk",
+  "Forum Tags Livechat",
+  "Headlines Rewards",
+  "Licensing",
+  "Licensing Editorial Digest",
+  "Linkedin",
+  "Login",
+  "Loyalty",
+  "Newsletter Account",
+  "Ombudsman",
+  "Partners Privacy Accessibility",
+  "Popular Forum Coupon",
+  "Press Archives",
+  "Press Deals",
+  "Recommended Courier Hotline",
+  "Related",
+  "Rewards",
+  "Share Reserved",
+  "Syndication Forum",
+  "Trending",
+  "Visa Checkout",
+  "Voucher",
+  "Voucher Visa Cookies",
+  "Warranty Archives Popular",
+  "Wishlist Headlines"
+ ],
+ "split": "holdout",
+ "noise_urls": [
+  "/",
+  "/c/377ds",
+  "/c/5b3mf",
+  "/c/5ww5p",
+  "/c/gb6oz",
+  "/c/hrymv",
+  "/c/ivxeu",
+  "/c/jjpkz",
+  "/c/vmtfo",
+  "/i/0nlwq",
+  "/i/1gssm",
+  "/i/398v2",
+  "/i/5gzn8",
+  "/i/6xxq7",
+  "/i/9lqib",
+  "/i/b569h",
+  "/i/b5ibc",
+  "/i/coq35",
+  "/i/dvo8n",
+  "/i/hhglc",
+  "/i/ireos",
+  "/i/jclgs",
+  "/i/jxybd",
+  "/i/kihxr",
+  "/i/mlifc",
+  "/i/ojzhp",
+  "/i/p3uny",
+  "/i/pu8hs",
+  "/i/wh8ns"
+ ]
+}

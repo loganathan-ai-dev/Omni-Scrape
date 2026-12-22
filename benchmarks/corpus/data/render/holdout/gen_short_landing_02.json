@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "short_landing",
+ "needs_js": false,
+ "split": "holdout",
+ "url": "https://short-landing.bench.local/gen_short_landing_02"
+}

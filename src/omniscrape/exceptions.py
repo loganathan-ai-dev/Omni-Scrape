@@ -63,9 +63,11 @@ class ServerError(OmniScrapeError):
     """Target server responded with 5xx status code."""
     retryable: bool = True
 
-    def __init__(self, message: str, status_code: int = 500, details: Optional[dict[str, Any]] = None):
+    def __init__(self, message: str, status_code: int = 500, details: Optional[dict[str, Any]] = None,
+                 retry_after: Optional[float] = None):
         super().__init__(message, details)
         self.status_code = status_code
+        self.retry_after = retry_after        # seconds from the response's Retry-After; ``with_retry`` honours it (capped at 60 s)
 
 
 # 4. Parsing & Extraction Errors
@@ -87,6 +89,11 @@ class SchemaValidationError(ParseError):
 # 5. Configuration & Resilience Errors
 class ConfigError(OmniScrapeError):
     """Invalid user configuration, bad proxy, or missing credentials."""
+    retryable: bool = False
+
+
+class PageActionError(OmniScrapeError):
+    """A ``page_action`` callable raised. Not retried: it may have side effects (clicks, form posts)."""
     retryable: bool = False
 
 

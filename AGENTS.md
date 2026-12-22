@@ -15,6 +15,8 @@ ruff check .                         # must pass
 pytest                               # offline; integration tests use a local site
 mypy                                 # advisory, do not add new errors
 python scripts/sync_skills.py        # after editing .agents/skills/omniscrape/
+python scripts/release_check.py      # version, CHANGELOG and release-notes consistency (also CI); --tag vX.Y.Z in the release workflow
+python scripts/check_no_proxy_credentials.py   # no proxy passwords in tracked files (also CI)
 python -m build && twine check dist/*
 ```
 

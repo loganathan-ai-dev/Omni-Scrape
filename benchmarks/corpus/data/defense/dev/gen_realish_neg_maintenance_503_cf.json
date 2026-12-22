@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_maintenance_503_cf",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 503,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8f3c2a1b9d4e7f60-FRA",
+  "content-type": "text/html; charset=UTF-8",
+  "retry-after": "1800"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-maintenance-503-cf.bench.local/",
+ "note": "is_blocked True by status is pre-existing; diagnose should be NONE",
+ "source": "realish"
+}

@@ -1,0 +1,137 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "wiki_list",
+ "url": "https://wiki_list.bench.local/gen_realish_wiki_list",
+ "n_items": 30,
+ "items": [
+  {
+   "title": "Famous Person 0"
+  },
+  {
+   "title": "Famous Person 1"
+  },
+  {
+   "title": "Famous Person 2"
+  },
+  {
+   "title": "Famous Person 3"
+  },
+  {
+   "title": "Famous Person 4"
+  },
+  {
+   "title": "Famous Person 5"
+  },
+  {
+   "title": "Famous Person 6"
+  },
+  {
+   "title": "Famous Person 7"
+  },
+  {
+   "title": "Famous Person 8"
+  },
+  {
+   "title": "Famous Person 9"
+  },
+  {
+   "title": "Famous Person 10"
+  },
+  {
+   "title": "Famous Person 11"
+  },
+  {
+   "title": "Famous Person 12"
+  },
+  {
+   "title": "Famous Person 13"
+  },
+  {
+   "title": "Famous Person 14"
+  },
+  {
+   "title": "Famous Person 15"
+  },
+  {
+   "title": "Famous Person 16"
+  },
+  {
+   "title": "Famous Person 17"
+  },
+  {
+   "title": "Famous Person 18"
+  },
+  {
+   "title": "Famous Person 19"
+  },
+  {
+   "title": "Famous Person 20"
+  },
+  {
+   "title": "Famous Person 21"
+  },
+  {
+   "title": "Famous Person 22"
+  },
+  {
+   "title": "Famous Person 23"
+  },
+  {
+   "title": "Famous Person 24"
+  },
+  {
+   "title": "Famous Person 25"
+  },
+  {
+   "title": "Famous Person 26"
+  },
+  {
+   "title": "Famous Person 27"
+  },
+  {
+   "title": "Famous Person 28"
+  },
+  {
+   "title": "Famous Person 29"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/wiki/P0",
+  "/wiki/P1",
+  "/wiki/P10",
+  "/wiki/P11",
+  "/wiki/P12",
+  "/wiki/P13",
+  "/wiki/P14",
+  "/wiki/P15",
+  "/wiki/P16",
+  "/wiki/P17",
+  "/wiki/P18",
+  "/wiki/P19",
+  "/wiki/P2",
+  "/wiki/P20",
+  "/wiki/P21",
+  "/wiki/P22",
+  "/wiki/P23",
+  "/wiki/P24",
+  "/wiki/P25",
+  "/wiki/P26",
+  "/wiki/P27",
+  "/wiki/P28",
+  "/wiki/P29",
+  "/wiki/P3",
+  "/wiki/P4",
+  "/wiki/P5",
+  "/wiki/P6",
+  "/wiki/P7",
+  "/wiki/P8",
+  "/wiki/P9",
+  "/wiki/x",
+  "/wiki/y",
+  "/wiki/z"
+ ]
+}

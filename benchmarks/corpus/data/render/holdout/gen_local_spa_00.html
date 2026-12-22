@@ -1,0 +1,1 @@
+<!DOCTYPE html><html><head><title>Catalog</title></head><body><div id='app'>Loading</div><script>fetch('/api/items').then(r=>r.json()).then(d=>{document.getElementById('app').innerHTML=d.items.map(i=>'<div class="product"><h2>'+i.name+'</h2><span class="price">$'+i.price+'</span></div>').join('');});</script></body></html>

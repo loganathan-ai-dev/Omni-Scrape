@@ -24,7 +24,8 @@ The base install covers HTTP fetching (tier 1), parsing, extraction, Markdown, t
 | Extra | Adds | Install |
 |---|---|---|
 | `browser` | Playwright Chromium rendering, actions, screenshots, PDF | `pip install "omni-scraper[browser]"` then `playwright install chromium` |
-| `stealth` | Camoufox for opt-in stealth (`tier=3`) | `pip install "omni-scraper[stealth]"` |
+| `stealth` | patchright (undetected Chromium) for opt-in stealth (`tier=3`); then `patchright install chromium` | `pip install "omni-scraper[stealth]"` |
+| `stealth-firefox` | Camoufox/Camoucat (patched Firefox) as the stealth engine; pins an older Playwright, so not in `all` | `pip install "omni-scraper[stealth-firefox]"` |
 | `fast` | Opt-in `selectolax` Lexbor CSS backend | `pip install "omni-scraper[fast]"` |
 | `httpx` | Alternative HTTP/2 client (`tier="httpx"`) | `pip install "omni-scraper[httpx]"` |
 | `storage` | DuckDB output | `pip install "omni-scraper[storage]"` |

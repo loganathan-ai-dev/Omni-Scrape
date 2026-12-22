@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "toscrape_quotes_js",
+ "needs_js": true,
+ "split": "holdout",
+ "url": "https://quotes.toscrape.com/js/"
+}

@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_cf_turnstile_page_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 403,
+ "headers": {
+  "server": "cloudflare",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "captcha",
+ "url": "https://cf-turnstile-page-403.bench.local/",
+ "note": "full-page Turnstile gate on a block status"
+}

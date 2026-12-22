@@ -1,0 +1,55 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "serp",
+ "url": "https://serp.bench.local/gen_realish_serp",
+ "n_items": 10,
+ "items": [
+  {
+   "title": "Result title 0 - Example documentation site"
+  },
+  {
+   "title": "Result title 1 - Example documentation site"
+  },
+  {
+   "title": "Result title 2 - Example documentation site"
+  },
+  {
+   "title": "Result title 3 - Example documentation site"
+  },
+  {
+   "title": "Result title 4 - Example documentation site"
+  },
+  {
+   "title": "Result title 5 - Example documentation site"
+  },
+  {
+   "title": "Result title 6 - Example documentation site"
+  },
+  {
+   "title": "Result title 7 - Example documentation site"
+  },
+  {
+   "title": "Result title 8 - Example documentation site"
+  },
+  {
+   "title": "Result title 9 - Example documentation site"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "?start=10",
+  "https://ex0.com/doc",
+  "https://ex1.com/doc",
+  "https://ex2.com/doc",
+  "https://ex3.com/doc",
+  "https://ex4.com/doc",
+  "https://ex5.com/doc",
+  "https://ex6.com/doc",
+  "https://ex7.com/doc",
+  "https://ex8.com/doc",
+  "https://ex9.com/doc"
+ ]
+}

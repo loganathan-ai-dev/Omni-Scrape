@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_short_login_awswaf_script",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://short-login-awswaf-script.bench.local/",
+ "note": "short sign-in form that loads the AWS WAF CAPTCHA API script"
+}

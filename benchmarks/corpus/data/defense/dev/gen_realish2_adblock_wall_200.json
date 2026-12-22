@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_adblock_wall_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://adblock-wall-200.bench.local/",
+ "note": "ad-blocker wall",
+ "source": "realish2"
+}

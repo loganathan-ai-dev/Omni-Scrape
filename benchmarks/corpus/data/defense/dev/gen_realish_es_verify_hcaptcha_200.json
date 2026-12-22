@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish_es_verify_hcaptcha_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "captcha",
+ "url": "https://es-verify-hcaptcha-200.bench.local/",
+ "note": "Spanish CAPTCHA gate on 200",
+ "source": "realish"
+}

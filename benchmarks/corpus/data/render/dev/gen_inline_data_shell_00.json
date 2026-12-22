@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "inline_data_shell",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://inline-data-shell.bench.local/gen_inline_data_shell_00"
+}

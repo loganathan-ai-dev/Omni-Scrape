@@ -1,0 +1,253 @@
+{
+ "type": "grid",
+ "family": "rank",
+ "template": "storylist",
+ "url": "https://storylist.bench.local/gen_storylist_00",
+ "n_items": 25,
+ "items": [
+  {
+   "title": "Gentle Onyx Fjord",
+   "url": "https://y887t.example.net/5ae9mo"
+  },
+  {
+   "title": "Forge Bison Mellow Pepper Navigate Thistle Anchor",
+   "url": "https://q1xhk.example.net/vxltbh"
+  },
+  {
+   "title": "Oyster Elm Orbit Noble Faint",
+   "url": "https://4iacl.example.net/o17nus"
+  },
+  {
+   "title": "Hidden Lichen Nebula Tangerine Silent",
+   "url": "https://yyjwy.example.net/xm8voq"
+  },
+  {
+   "title": "Cultivate Drizzle Warm Basil Vapor",
+   "url": "https://p6c5d.example.net/bjj78g"
+  },
+  {
+   "title": "Saffron Basil Voyage Witty Inlet Raven Saddle",
+   "url": "https://ic7os.example.net/szzgpq"
+  },
+  {
+   "title": "Hollow Calibrate Lantern Ripple Jasmine",
+   "url": "https://ei4h7.example.net/to817p"
+  },
+  {
+   "title": "Oyster Gravel Compass Mosaic Jungle",
+   "url": "https://51x28.example.net/96vez9"
+  },
+  {
+   "title": "Dahlia Voyage Zinc Tundra Paprika Ember Birch",
+   "url": "https://3cv7j.example.net/bb2doq"
+  },
+  {
+   "title": "Dense Orbit Lichen Polished Bison",
+   "url": "https://jjw8y.example.net/r8dk4c"
+  },
+  {
+   "title": "Juniper Wisp Canvas Bloom Jungle Oyster",
+   "url": "https://u2l8n.example.net/mwp4y9"
+  },
+  {
+   "title": "Compass Granite Warm Granite Timber Drift Topaz",
+   "url": "https://anveu.example.net/gmi9xg"
+  },
+  {
+   "title": "Thistle Basil Radish",
+   "url": "https://2dlu3.example.net/w4zits"
+  },
+  {
+   "title": "Signal Drift Quill Falcon",
+   "url": "https://ecewg.example.net/0s1g0a"
+  },
+  {
+   "title": "Nutmeg Compass Mellow Reef Pebble Unveil Cinder",
+   "url": "https://u020d.example.net/otdfgx"
+  },
+  {
+   "title": "Grove Weave Fjord Engine",
+   "url": "https://f38e2.example.net/1gauy4"
+  },
+  {
+   "title": "Deft Eager Bramble Quince Thunder Birch",
+   "url": "https://kof75.example.net/t4eoum"
+  },
+  {
+   "title": "Elm Navigate Noble Pillar Evaluate Cinder Mesa",
+   "url": "https://ogfaq.example.net/9wsknu"
+  },
+  {
+   "title": "Vapor Violet Nickel Gravel",
+   "url": "https://tbhrp.example.net/cun4sm"
+  },
+  {
+   "title": "Maple Yarrow Vivid Noble Tender Weave",
+   "url": "https://8qc02.example.net/4rj888"
+  },
+  {
+   "title": "Tunnel Saffron Sturdy Vivid",
+   "url": "https://rqakd.example.net/3yk26h"
+  },
+  {
+   "title": "Saffron Ferry Garnet Flint Jetty Zinc",
+   "url": "https://i09it.example.net/66tmam"
+  },
+  {
+   "title": "River Violet Summit Swift",
+   "url": "https://7e0cn.example.net/gf78j6"
+  },
+  {
+   "title": "Acorn Ancient Cobalt Balance Drizzle",
+   "url": "https://8ufpc.example.net/tdrk48"
+  },
+  {
+   "title": "Canyon Thunder Warm Cinder Bloom",
+   "url": "https://rri8x.example.net/ffio3p"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [
+  "Chat Wishlist Instagram",
+  "Community",
+  "Cookies Youtube",
+  "Delivery Warranty Promoted",
+  "Instagram",
+  "Livechat Tweet",
+  "Masthead Delivery Sitemap",
+  "Newsletter",
+  "Recommended",
+  "Sitemap",
+  "Sponsored",
+  "Support",
+  "Syndication Cookies Reply",
+  "Tags Instagram Authors",
+  "Thread",
+  "Thread Forum Comments",
+  "Trending Tweet",
+  "Voucher",
+  "Voucher Settings"
+ ],
+ "split": "holdout",
+ "noise_urls": [
+  "/",
+  "/c/0uylh",
+  "/c/1xns5",
+  "/c/5pbza",
+  "/c/9bghb",
+  "/c/b7mo3",
+  "/c/bztn0",
+  "/c/d3gox",
+  "/c/dn3lk",
+  "/c/e6hc0",
+  "/c/ejlm9",
+  "/c/g91iw",
+  "/c/l0qfl",
+  "/c/o2n5g",
+  "/c/o3ofn",
+  "/c/qh7t2",
+  "/c/re0v1",
+  "/c/tvtmx",
+  "/s/42rdf",
+  "/s/6bb1n",
+  "/s/7hxqw",
+  "/s/8sl0i",
+  "/s/9p9zr",
+  "/s/9rryl",
+  "/s/b57e4",
+  "/s/buktu",
+  "/s/cgw4f",
+  "/s/dbddw",
+  "/s/dtcp0",
+  "/s/f09hw",
+  "/s/gexn3",
+  "/s/h5z4x",
+  "/s/j0okm",
+  "/s/k80gq",
+  "/s/knxfp",
+  "/s/mnmzs",
+  "/s/n4kdq",
+  "/s/nleoi",
+  "/s/pt6a5",
+  "/s/rh1ff",
+  "/s/upeb6",
+  "/s/uxib1",
+  "/s/yq5se",
+  "/t/0e4",
+  "/t/1wy",
+  "/t/2bd",
+  "/t/432",
+  "/t/4iz",
+  "/t/8em",
+  "/t/9lp",
+  "/t/act",
+  "/t/ayr",
+  "/t/bir",
+  "/t/byw",
+  "/t/c4q",
+  "/t/j3f",
+  "/t/kvg",
+  "/t/lf8",
+  "/t/lfz",
+  "/t/m2r",
+  "/t/m8k",
+  "/t/riw",
+  "/t/rlm",
+  "/t/ukb",
+  "/t/wec",
+  "/t/wom",
+  "/t/xzr",
+  "/t/zcd",
+  "/u/029wr",
+  "/u/15h4t",
+  "/u/2x633",
+  "/u/5ic5k",
+  "/u/5xeo7",
+  "/u/7e5pw",
+  "/u/91tr0",
+  "/u/9f2od",
+  "/u/aj429",
+  "/u/e94e1",
+  "/u/fjorh",
+  "/u/fthf6",
+  "/u/fy6gu",
+  "/u/jmp8p",
+  "/u/lnib9",
+  "/u/mhkvc",
+  "/u/nc33s",
+  "/u/nih6z",
+  "/u/p6sox",
+  "/u/qfd3d",
+  "/u/tuwyy",
+  "/u/u4xfb",
+  "/u/ukhau",
+  "/u/w223q",
+  "/u/wuulj",
+  "/up/0k2q",
+  "/up/1vb4",
+  "/up/2212",
+  "/up/4d6i",
+  "/up/4gca",
+  "/up/70rq",
+  "/up/aoin",
+  "/up/br0z",
+  "/up/c1lu",
+  "/up/d4v6",
+  "/up/ehy7",
+  "/up/fawv",
+  "/up/ful6",
+  "/up/ib7w",
+  "/up/jwdp",
+  "/up/k40x",
+  "/up/rjl9",
+  "/up/rpct",
+  "/up/rukz",
+  "/up/sxdy",
+  "/up/t1c2",
+  "/up/u4mk",
+  "/up/ue02",
+  "/up/vsol",
+  "/up/xes8",
+  "?page=2"
+ ]
+}

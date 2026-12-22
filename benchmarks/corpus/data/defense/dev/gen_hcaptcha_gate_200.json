@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_hcaptcha_gate_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "captcha",
+ "url": "https://hcaptcha-gate-200.bench.local/",
+ "note": "hCaptcha gate on 200"
+}

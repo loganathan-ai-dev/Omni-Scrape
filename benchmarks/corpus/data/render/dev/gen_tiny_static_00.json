@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "tiny_static",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://tiny-static.bench.local/gen_tiny_static_00"
+}

@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_api_403_json_cf",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 403,
+ "headers": {
+  "content-type": "application/json",
+  "server": "cloudflare",
+  "cf-ray": "9a1b1111bbbb2222-LHR"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://api-403-json-cf.bench.local/",
+ "note": "API authz 403 JSON behind Cloudflare. is_blocked True by its 403 rule. [is_blocked is True by design: it also flags every 403 / 503]",
+ "source": "realish2"
+}

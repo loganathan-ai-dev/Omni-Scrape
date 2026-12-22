@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish_wordfence_rate_limit_503",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 503,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8",
+  "retry-after": "600"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://wordfence-rate-limit-503.bench.local/",
+ "note": "close to the known holdout miss; independent wording",
+ "source": "realish"
+}

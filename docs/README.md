@@ -25,11 +25,16 @@ OmniScrape is structured around five composable layers under `src/omniscrape/` w
 
 ## Guides
 
-1. **[Fetching, Retries & Stealth](fetching-and-stealth.md)** — Tier 1/2/3 engines, auto-escalation, `OmniClient`, `fetch_many` / `scrape_many`, conditional `ETag`/`304` caching, proxy rotation, circuit breakers, DLQ, browser actions, and custom fetchers.
+1. **[Fetching, Retries & Stealth](fetching-and-stealth.md)** — Tier 1/2/3 engines, auto-escalation, `OmniClient`, `fetch_many` / `scrape_many`, conditional `ETag`/`304` caching, proxy rotation, circuit breakers, DLQ, browser actions, block diagnosis, reusable sessions you record by hand (`omniscrape session`, `OmniClient(state=...)`), a persistent stealth profile, tracker blocking, and custom fetchers.
 2. **[Selectors, Schemas & Extraction](selectors-and-extraction.md)** — CSS/XPath pseudo-elements, opt-in `selectolax` backend, self-healing `adaptive=True` selectors, declarative `Selector.extract(schema)`, zero-config `extract_product`, `extract_listings`, `extract_metadata`, and normalizers.
 3. **[Crawling, Sitemaps & Storage](crawling-and-storage.md)** — Building `Spider` classes, `CrawlEngine`, `LinkExtractor`, `map_site`, `robots.txt` & `Crawl-delay`, domain-wide `429 Retry-After` pauses, SQLite checkpoint/resume, and `JSONLStorage` / `DuckDBStorage`.
 4. **[LLM Markdown, CLI & AI Agent Skills](markdown-and-agents.md)** — Main-content `fit_markdown`, BM25 query filtering, `chunk_markdown`, the CLI (`get`, `crawl`, `map`, `extract`, `schema`, `shell`, `mcp`), FastMCP server (`stdio` / HTTP), and repository skills for Antigravity (`.agents/skills/omniscrape/`) and Claude Code (`.claude/skills/omniscrape/`).
 5. **[LLM extraction](llm-extraction.md)** — `extract_llm` (rules first, the model only for missing fields), `generate_schema` / `extract_with` (a model writes selectors once), providers and extras (including the pinned LiteLLM install), budgets, cache, dry runs, CLI and MCP usage, privacy and selector-safety notes.
+
+## Maintainers
+
+- **[Releasing](RELEASING.md)** — the `dev` → `main` → tag flow, pre-flight commands, required CI checks, release and rollback gates.
+- **[GitHub and PyPI setup](GITHUB_SETUP.md)** — repository settings, trusted publishing, branch and tag protection.
 
 ## Quick Install Reference
 
@@ -40,7 +45,8 @@ pip install omni-scraper          # PyPI name; you still `import omniscrape` and
 | Extra | Purpose |
 |---|---|
 | `[browser]` | Playwright Chromium rendering (`DynamicFetcher`) — run `playwright install chromium` |
-| `[stealth]` | Camoufox engine (`StealthFetcher`) |
+| `[stealth]` | patchright (undetected Chromium) engine for `StealthFetcher`; run `patchright install chromium` |
+| `[stealth-firefox]` | Camoufox/Camoucat engine (`engine="camoufox"`); pins an older Playwright, not in `all` |
 | `[fast]` | `selectolax` Lexbor CSS backend (`Selector(..., backend="selectolax")`) |
 | `[httpx]` | Optional `httpx` HTTP/2 fetcher (`tier="httpx"`) |
 | `[storage]` | `DuckDBStorage` analytical storage |

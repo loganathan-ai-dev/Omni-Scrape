@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_awswaf_captcha_403",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "aws_waf",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html",
+  "x-amzn-waf-action": "captcha"
+ },
+ "blocked": true,
+ "system": "aws_waf",
+ "kind": "captcha",
+ "url": "https://awswaf-captcha-403.bench.local/",
+ "note": "WAF CAPTCHA widget on a 403"
+}

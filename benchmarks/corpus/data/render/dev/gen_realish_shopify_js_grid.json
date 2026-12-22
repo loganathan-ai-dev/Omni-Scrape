@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://shopify-js-grid.bench.local/gen_realish_shopify_js_grid"
+}

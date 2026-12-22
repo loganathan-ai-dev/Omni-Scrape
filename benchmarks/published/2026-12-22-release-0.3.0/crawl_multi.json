@@ -1,0 +1,83 @@
+{
+ "suite": "crawl_multi",
+ "params": {
+  "site_pages": [
+   200,
+   200,
+   200,
+   32
+  ],
+  "latency_ms": [
+   20,
+   20,
+   20,
+   300
+  ],
+  "concurrency": 16,
+  "per_site": 4,
+  "slow_site_alone_s": 2.48
+ },
+ "notes": [
+  "Every time is taken from the server's clock: from its first request to the last new page.",
+  "The slow site is one listing page that links to all of it; the fast sites are pagination chains still being discovered when it answers.",
+  "Every tool gets 16 requests in flight, at most 4 per site.",
+  "Plain HTTP for every tool: OmniScrape tier=1, Scrapling FetcherSession, Crawl4AI its HTTP strategy."
+ ],
+ "tools": {
+  "omniscrape": {
+   "ok": true,
+   "version": "0.3.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 46.4,
+   "rss_after_import_mb": 27.0,
+   "import_seconds": 0.0042,
+   "wall_seconds": 4.254,
+   "memory_sampled": true,
+   "source": "C:\\omni-lanes\\bench\\src\\omniscrape\\__init__.py",
+   "commit": "c95edf3",
+   "coverage": 1.0,
+   "total_s": 2.901,
+   "fast_done_s": 1.844,
+   "slow_share_when_fast_done": 0.515,
+   "duplicate_requests": 0,
+   "requests": 636
+  },
+  "scrapling": {
+   "ok": true,
+   "version": "0.5.4",
+   "python": "3.12.13",
+   "where": "env:scrapling",
+   "peak_rss_mb": 60.4,
+   "rss_after_import_mb": 32.2,
+   "import_seconds": 0.2726,
+   "wall_seconds": 7.597,
+   "memory_sampled": true,
+   "commit": "c95edf3",
+   "coverage": 1.0,
+   "total_s": 5.769,
+   "fast_done_s": 5.769,
+   "slow_share_when_fast_done": 1.0,
+   "duplicate_requests": 0,
+   "requests": 636
+  },
+  "crawl4ai": {
+   "ok": true,
+   "version": "0.9.6",
+   "python": "3.12.13",
+   "where": "env:crawl4ai",
+   "peak_rss_mb": 110.9,
+   "rss_after_import_mb": 101.7,
+   "import_seconds": 2.951,
+   "wall_seconds": 11.554,
+   "memory_sampled": true,
+   "commit": "c95edf3",
+   "coverage": 1.0,
+   "total_s": 7.425,
+   "fast_done_s": 7.425,
+   "slow_share_when_fast_done": 1.0,
+   "duplicate_requests": 4,
+   "requests": 640
+  }
+ }
+}

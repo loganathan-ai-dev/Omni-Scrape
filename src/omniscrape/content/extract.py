@@ -15,12 +15,11 @@ from typing import Any, Optional, Union
 
 import lxml.html
 
+from omniscrape.parsers.classnames import JUNK_ROLES, LANDMARK_TAGS
 from omniscrape.parsers.structured import as_root
 
 JUNK_TAGS = {"script", "style", "noscript", "template", "svg", "canvas", "iframe", "object", "embed",
              "button", "input", "select", "textarea", "option", "link", "meta", "map", "dialog"}
-LANDMARK_TAGS = {"nav", "aside", "footer", "header"}
-JUNK_ROLES = {"navigation", "banner", "contentinfo", "complementary", "search", "dialog", "alert", "menu", "menubar"}
 BLOCK_TAGS = {"p", "pre", "td", "blockquote", "li", "dd", "figcaption", "h1", "h2", "h3", "h4", "h5", "h6"}
 PRUNABLE = {"div", "section", "ul", "ol", "dl", "table", "aside", "p", "li", "figure", "form", "header", "footer",
             "nav", "article", "details", "menu"}
@@ -39,7 +38,6 @@ POSITIVE = re.compile(
     r"markdown|page-?content|post-?content|description|detail",
     re.IGNORECASE,
 )
-_WS = re.compile(r"\s+")
 
 
 @dataclass
@@ -53,7 +51,8 @@ class MainContent:
 
 
 def norm(s: str) -> str:
-    return _WS.sub(" ", s or "").strip()
+    """``s`` with runs of whitespace (as ``\\s`` and ``str.isspace`` define it) collapsed to one space."""
+    return " ".join((s or "").split())
 
 
 def text_len(el: Any) -> int:

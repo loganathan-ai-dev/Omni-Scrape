@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_api_429_plain_retry_after",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 429,
+ "headers": {
+  "content-type": "application/json",
+  "retry-after": "30",
+  "x-ratelimit-remaining": "0"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-api-429-plain-retry-after.bench.local/",
+ "note": "",
+ "source": "realish"
+}

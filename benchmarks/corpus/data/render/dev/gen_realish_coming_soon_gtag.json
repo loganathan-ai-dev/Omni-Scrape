@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://coming-soon-gtag.bench.local/gen_realish_coming_soon_gtag"
+}

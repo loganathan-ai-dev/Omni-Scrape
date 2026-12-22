@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_410_gone",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 410,
+ "headers": {
+  "content-type": "text/html"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-410-gone.bench.local/",
+ "note": "",
+ "source": "realish"
+}

@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_normal_page_datadome_tag",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "set-cookie": "datadome=7Jt2o9qLw1GxkPz3RmNvB8aYhCdEf0; Max-Age=31536000; Domain=.shop.example; Path=/; Secure; SameSite=Lax",
+  "server": "nginx",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://normal-page-datadome-tag.bench.local/",
+ "note": "the vendor's tag on a normal page"
+}

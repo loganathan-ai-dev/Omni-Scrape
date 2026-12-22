@@ -1,0 +1,63 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "aspnet_form",
+ "url": "https://aspnet_form.bench.local/gen_realish_aspnet_form",
+ "n_items": 15,
+ "items": [
+  {
+   "title": "Order Widget Part 0"
+  },
+  {
+   "title": "Order Widget Part 1"
+  },
+  {
+   "title": "Order Widget Part 2"
+  },
+  {
+   "title": "Order Widget Part 3"
+  },
+  {
+   "title": "Order Widget Part 4"
+  },
+  {
+   "title": "Order Widget Part 5"
+  },
+  {
+   "title": "Order Widget Part 6"
+  },
+  {
+   "title": "Order Widget Part 7"
+  },
+  {
+   "title": "Order Widget Part 8"
+  },
+  {
+   "title": "Order Widget Part 9"
+  },
+  {
+   "title": "Order Widget Part 10"
+  },
+  {
+   "title": "Order Widget Part 11"
+  },
+  {
+   "title": "Order Widget Part 12"
+  },
+  {
+   "title": "Order Widget Part 13"
+  },
+  {
+   "title": "Order Widget Part 14"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/a",
+  "/b",
+  "/c",
+  "/d"
+ ]
+}

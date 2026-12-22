@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish_awswaf_challenge_202_body_only",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "aws_waf",
+ "status": 202,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8",
+  "server": "CloudFront"
+ },
+ "blocked": true,
+ "system": "aws_waf",
+ "kind": "challenge",
+ "url": "https://awswaf-challenge-202-body-only.bench.local/",
+ "note": "",
+ "source": "realish"
+}

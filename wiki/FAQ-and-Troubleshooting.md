@@ -48,24 +48,22 @@ res = await omniscrape.fetch("https://example.com/app", tier=2, wait_for=".produ
 omniscrape get https://example.com/app --tier 2 --wait-for ".product-card" -f markdown
 ```
 
-Note that `omniscrape crawl` and `CrawlEngine` default to `tier=1` for every page; pass `--tier 2` (or `tier=2`) for JavaScript-rendered sites. See [[Fetching-and-Stealth]].
+`omniscrape crawl` and `CrawlEngine` do the same: HTTP first, and a browser only for pages that need one. Use `--tier 1` for HTTP only and `--max-browser-pages N` to cap the rendered pages.
 
 ### I am blocked (HTTP 403 or 429, Cloudflare, DataDome...)
 
-OmniScrape **detects** anti-bot systems but does not defeat them. The detected system is recorded in `FetchResult.defense_detected` (`cloudflare`, `datadome`, `akamai`, `perimeterx`, `kasada`, `aws_waf` or `none`). By default a blocked response is returned as is, with a warning in the logs.
-
-You can opt in to the stealth browser tier:
+OmniScrape **detects** anti-bot systems but does not defeat them. The detected system is recorded in `FetchResult.defense_detected` (`cloudflare`, `datadome`, `akamai`, `perimeterx`, `kasada`, `aws_waf`, `imperva`, `unknown` or `none`), with the reason in `FetchResult.block_reason`; `OmniClient(on_challenge=callback)` is called once when a fetch ends blocked. A blocked response is returned as is, with a warning in the logs: a recognised challenge, CAPTCHA or access block is **never retried and never re-fetched with a heavier tier** (earlier versions escalated it to the stealth tier with `allow_stealth=True`; that option is now a deprecated no-op, and so is the CLI's `--stealth`). A plain 429 or 503 is retried with the server's `Retry-After`. What helps: record a session as a person (`omniscrape session URL --save state.json`, then `--state state.json`), use the site's official API, or ask the owner. If you are allowed to use the stealth tier you can still choose it explicitly:
 
 ```python
-res = await omniscrape.fetch(url, allow_stealth=True)   # or tier=3
+res = await omniscrape.fetch(url, tier=3)
 print(res.status_code, res.defense_detected)
 ```
 
 ```bash
-omniscrape get URL --stealth
+omniscrape get URL --tier 3
 ```
 
-This needs `omni-scraper[stealth]`. It does **not** solve CAPTCHAs or interactive challenges, so some sites will still block you. Only scrape what you are allowed to scrape. See [[Comparison]] for where OmniScrape is behind.
+That needs `omni-scraper[stealth]`. It does **not** solve CAPTCHAs or interactive challenges, so some sites will still block you. Only scrape what you are allowed to scrape. See [[Comparison]] for where OmniScrape is behind.
 
 ### Requests keep failing or time out
 

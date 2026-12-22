@@ -1,0 +1,110 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "flipkart",
+ "url": "https://flipkart.bench.local/gen_realish_flipkart",
+ "n_items": 24,
+ "items": [
+  {
+   "title": "SAMSUNG Galaxy F0 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F1 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F2 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F3 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F4 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F5 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F6 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F7 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F8 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F9 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F10 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F11 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F12 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F13 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F14 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F15 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F16 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F17 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F18 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F19 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F20 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F21 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F22 (Blue, 128 GB)"
+  },
+  {
+   "title": "SAMSUNG Galaxy F23 (Blue, 128 GB)"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/p/itm0",
+  "/p/itm1",
+  "/p/itm10",
+  "/p/itm11",
+  "/p/itm12",
+  "/p/itm13",
+  "/p/itm14",
+  "/p/itm15",
+  "/p/itm16",
+  "/p/itm17",
+  "/p/itm18",
+  "/p/itm19",
+  "/p/itm2",
+  "/p/itm20",
+  "/p/itm21",
+  "/p/itm22",
+  "/p/itm23",
+  "/p/itm3",
+  "/p/itm4",
+  "/p/itm5",
+  "/p/itm6",
+  "/p/itm7",
+  "/p/itm8",
+  "/p/itm9"
+ ]
+}

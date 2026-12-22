@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_px_spa_humans_txt_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-px-spa-humans-txt-200.bench.local/",
+ "note": "HUMAN tag + 'human'/'verify' in non-visible markup on a SPA shell",
+ "source": "realish"
+}

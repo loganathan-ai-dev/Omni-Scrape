@@ -1,0 +1,205 @@
+{
+ "type": "grid",
+ "family": "news",
+ "template": "cardrows",
+ "url": "https://cardrows.bench.local/gen_cardrows_00",
+ "n_items": 30,
+ "items": [
+  {
+   "title": "Ivory Mango Alpine Mellow Grove Husk Geyser Canyon",
+   "url": "/story/gwnl0l6u"
+  },
+  {
+   "title": "Flint Opal Tender Nickel",
+   "url": "/story/xmi9thw1"
+  },
+  {
+   "title": "Ledger Raven Acorn Ancient",
+   "url": "/story/ib3c70g4"
+  },
+  {
+   "title": "Brisk Sequoia Golden Polished",
+   "url": "/story/wtr3mwa9"
+  },
+  {
+   "title": "Jetty Violet Spruce Verdant Deft",
+   "url": "/story/85anfc0z"
+  },
+  {
+   "title": "Quince Harbor Copper Violet Tunnel Bold Harbor",
+   "url": "/story/1efrqi5w"
+  },
+  {
+   "title": "Polished Indigo Geyser Analyze Saddle",
+   "url": "/story/3psa2hyo"
+  },
+  {
+   "title": "Refine Placid Ripple Orchid Olive Urchin Sculpt Pebble Crisp",
+   "url": "/story/m5xe4skb"
+  },
+  {
+   "title": "Warm Measure Poplar Forge Plume Hazel",
+   "url": "/story/g5m6kpnq"
+  },
+  {
+   "title": "Thistle Bison Pillar Warm Humble",
+   "url": "/story/9m1k5f71"
+  },
+  {
+   "title": "Opal Swift Knoll Krill",
+   "url": "/story/3qd610su"
+  },
+  {
+   "title": "Bold Brisk Juniper Lofty Polished",
+   "url": "/story/hkv62g1k"
+  },
+  {
+   "title": "Drizzle Violet Drift Meadow Cinder Lofty Ripple Kettle Cinder",
+   "url": "/story/pe33etrq"
+  },
+  {
+   "title": "Orchid Olive Dusk Grand Gather Deft",
+   "url": "/story/ifbx8pwv"
+  },
+  {
+   "title": "Hazel Distill Poplar Observe Balance",
+   "url": "/story/592uh3pk"
+  },
+  {
+   "title": "Warm Valley Sculpt Voyage",
+   "url": "/story/9fs1apgn"
+  },
+  {
+   "title": "Meadow Anchor Wheat Elm",
+   "url": "/story/9q95ps3c"
+  },
+  {
+   "title": "Kiln Ancient Poplar Thistle Warm",
+   "url": "/story/37cbb2x5"
+  },
+  {
+   "title": "Calm Cultivate Tangerine Brisk Vine Nectar Faint",
+   "url": "/story/z5a55bx8"
+  },
+  {
+   "title": "Oyster Sequoia Bison Mighty Pillar",
+   "url": "/story/717zn08y"
+  },
+  {
+   "title": "Violet Rapid Prism Evaluate Sculpt Crisp Ledger Orchid Whistle",
+   "url": "/story/iq60plob"
+  },
+  {
+   "title": "Voyage Calibrate Pebble Jasmine Golden",
+   "url": "/story/3qdrhjfl"
+  },
+  {
+   "title": "Calm Quaint Beacon Inlet",
+   "url": "/story/88bydkja"
+  },
+  {
+   "title": "Refine Aurora Kettle Zinc Thunder Evaluate Golden Grove",
+   "url": "/story/mrptbvei"
+  },
+  {
+   "title": "Garden Yew Observe Amber Fierce Silent Canyon Saddle Sculpt",
+   "url": "/story/lyk9apm4"
+  },
+  {
+   "title": "Harvest Compass Krill Hidden Lantern Calibrate",
+   "url": "/story/ujg2ho9q"
+  },
+  {
+   "title": "Faint Gather Copper Poplar",
+   "url": "/story/9v0gqvpu"
+  },
+  {
+   "title": "Dahlia Oyster Wisp Tender Flint Nimble Whistle",
+   "url": "/story/kiw7gr6d"
+  },
+  {
+   "title": "Pattern Deft Island Maple Polish Spruce Wheat Plume",
+   "url": "/story/5mmjg9xc"
+  },
+  {
+   "title": "Wisp Golden Husk Warm Prism",
+   "url": "/story/n20zg75t"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [
+  "Accessibility",
+  "Account",
+  "Account Courier",
+  "Account Rewards Subscribe",
+  "Coupon",
+  "Courier Categories",
+  "Dashboard",
+  "Dashboard Facebook",
+  "Discount",
+  "Dispatch",
+  "Dispatch Tags Feedback",
+  "Faq Checkout Careers",
+  "Faq Downvote",
+  "Forum Archives Upvote",
+  "Forum Partners",
+  "Investors Notifications Weekly Syndication",
+  "Invoice Downvote",
+  "Linkedin Guidelines Press",
+  "Livechat",
+  "Login Agent",
+  "Login Visa",
+  "Logout Privacy Chat",
+  "Loyalty",
+  "Masthead Authors",
+  "Membership Press Investors",
+  "Ombudsman Weekly Linkedin",
+  "Refund",
+  "Reply",
+  "Reserved Helpdesk Investors",
+  "Reserved Warranty",
+  "Settings Linkedin Archives",
+  "Share",
+  "Support Youtube Recommended",
+  "Survey Dashboard",
+  "Syndication Voucher Returns",
+  "Terms Paypal Store Dashboard",
+  "Topics Visa",
+  "Warranty"
+ ],
+ "split": "holdout",
+ "noise_urls": [
+  "/",
+  "/c/3jqt2",
+  "/c/4vt9c",
+  "/c/50rv6",
+  "/c/aazr8",
+  "/c/b3w0a",
+  "/c/fi54n",
+  "/c/gfn4x",
+  "/c/lya8y",
+  "/c/mh5io",
+  "/c/rsmsx",
+  "/c/v2l3p",
+  "/i/8edoo",
+  "/i/cmnfz",
+  "/i/cp41u",
+  "/i/f1nk6",
+  "/i/f6leu",
+  "/i/frpo6",
+  "/i/ghadu",
+  "/i/h0iyl",
+  "/i/ilzdl",
+  "/i/ja51v",
+  "/i/m2o6g",
+  "/i/ogd2b",
+  "/i/qia40",
+  "/i/sy6wg",
+  "/i/vxdm8",
+  "/i/yxd6h",
+  "https://ads.example.com/26wjtq",
+  "https://ads.example.com/72xe5d",
+  "https://ads.example.com/e21b8x",
+  "https://ads.example.com/h92k8l"
+ ]
+}

@@ -1,0 +1,257 @@
+{
+ "type": "grid",
+ "family": "shop",
+ "template": "ldtrap",
+ "url": "https://ldtrap.bench.local/gen_ldtrap_01",
+ "n_items": 36,
+ "items": [
+  {
+   "title": "Veloria Insulated Backpack M431",
+   "url": "/item/32hibdk",
+   "price": 2035.83
+  },
+  {
+   "title": "Kestrel Insulated Desk Lamp K703",
+   "url": "/item/2kosqt0",
+   "price": 1307.35
+  },
+  {
+   "title": "Kestrel Classic Air Purifier M221",
+   "url": "/item/sns74vi",
+   "price": 206.43
+  },
+  {
+   "title": "Quorra Ultralight Cookware Set K868",
+   "url": "/item/zcb4cu9",
+   "price": 126473.0
+  },
+  {
+   "title": "Altara Premium Keyboard R894",
+   "url": "/item/lgl943w",
+   "price": 955.79
+  },
+  {
+   "title": "Tessaro Wireless Tent K582",
+   "url": "/item/xb8kivy",
+   "price": 551.25
+  },
+  {
+   "title": "Veloria Wireless Kettle K491",
+   "url": "/item/1bpx36g",
+   "price": 2345.13
+  },
+  {
+   "title": "Quorra Ultralight Kettle K746",
+   "url": "/item/z0mqml7",
+   "price": 20557.0
+  },
+  {
+   "title": "Quorra Wireless Rice Cooker R976",
+   "url": "/item/unqokmq",
+   "price": 929.32
+  },
+  {
+   "title": "Veloria Smart Running Shoes X285",
+   "url": "/item/1g76v8d",
+   "price": 2287.42
+  },
+  {
+   "title": "Veloria Compact Keyboard X352",
+   "url": "/item/7eqejqk",
+   "price": 901.57
+  },
+  {
+   "title": "Tessaro Classic Blender T961",
+   "url": "/item/bq6sctr",
+   "price": 48718.0
+  },
+  {
+   "title": "Oakhaven Smart Air Purifier M640",
+   "url": "/item/s0bay30",
+   "price": 2341.83
+  },
+  {
+   "title": "Veloria Premium Kettle K930",
+   "url": "/item/awy9a61",
+   "price": 957.75
+  },
+  {
+   "title": "Brightline Premium Blender T741",
+   "url": "/item/k1f44ng",
+   "price": 887.28
+  },
+  {
+   "title": "Altara Premium Air Purifier M774",
+   "url": "/item/4eh1yoy",
+   "price": 132712.0
+  },
+  {
+   "title": "Nordvik Insulated Cookware Set X799",
+   "url": "/item/q7juzo6",
+   "price": 875.81
+  },
+  {
+   "title": "Quorra Ultralight Blender M609",
+   "url": "/item/k52s33k",
+   "price": 1173.06
+  },
+  {
+   "title": "Nordvik Premium Cookware Set R359",
+   "url": "/item/7v04d22",
+   "price": 1506.27
+  },
+  {
+   "title": "Altara Compact Backpack R324",
+   "url": "/item/y6naxld",
+   "price": 42480.0
+  },
+  {
+   "title": "Kestrel Wireless Tent M456",
+   "url": "/item/99tsgni",
+   "price": 1715.82
+  },
+  {
+   "title": "Tessaro Wireless Monitor Arm M131",
+   "url": "/item/ec4khui",
+   "price": 1502.39
+  },
+  {
+   "title": "Quorra Ultralight Monitor Arm T272",
+   "url": "/item/98s6s6c",
+   "price": 1825.46
+  },
+  {
+   "title": "Altara Compact Office Chair T879",
+   "url": "/item/06qyg5t",
+   "price": 133727.0
+  },
+  {
+   "title": "Tessaro Classic Rice Cooker X273",
+   "url": "/item/a3um2b2",
+   "price": 1424.6
+  },
+  {
+   "title": "Veloria Classic Water Bottle T768",
+   "url": "/item/k6zpp2o",
+   "price": 630.36
+  },
+  {
+   "title": "Veloria Wireless Rice Cooker R989",
+   "url": "/item/rsxnape",
+   "price": 2299.42
+  },
+  {
+   "title": "Altara Wireless Backpack X150",
+   "url": "/item/qahoauu",
+   "price": 69661.0
+  },
+  {
+   "title": "Oakhaven Compact Air Purifier R886",
+   "url": "/item/in5kamq",
+   "price": 2018.17
+  },
+  {
+   "title": "Nordvik Smart Water Bottle M924",
+   "url": "/item/lcx4ymg",
+   "price": 923.01
+  },
+  {
+   "title": "Oakhaven Ultralight Blender K623",
+   "url": "/item/kho8lef",
+   "price": 776.05
+  },
+  {
+   "title": "Altara Ultralight Kettle K191",
+   "url": "/item/j7o5676",
+   "price": 180378.0
+  },
+  {
+   "title": "Veloria Classic Keyboard T251",
+   "url": "/item/vqa6shg",
+   "price": 571.98
+  },
+  {
+   "title": "Veloria Ultralight Office Chair R266",
+   "url": "/item/3lfpr5h",
+   "price": 1720.11
+  },
+  {
+   "title": "Nordvik Classic Water Bottle T357",
+   "url": "/item/y4crrnq",
+   "price": 1895.21
+  },
+  {
+   "title": "Veloria Ergonomic Water Bottle R318",
+   "url": "/item/78pw8p0",
+   "price": 52462.0
+  }
+ ],
+ "has_price": true,
+ "noise_titles": [
+  "Agent Instagram",
+  "Archives Digest Dispatch",
+  "Careers Rewards Privacy",
+  "Categories",
+  "Clearance Courier",
+  "Clearance Reply",
+  "Conditions Hotline",
+  "Coupon Basket",
+  "Facebook",
+  "Follow Returns",
+  "Forum Rewards",
+  "Licensing Licensing Facebook",
+  "Livechat",
+  "Logout",
+  "Moderator",
+  "Moderator Signup",
+  "Moderator Store Downvote",
+  "Outlet",
+  "Paypal Hotline Reserved",
+  "Recommended Register Headlines",
+  "Related Login Faq",
+  "Reply",
+  "Report",
+  "Reserved",
+  "Reserved Follow Logout",
+  "Sponsored",
+  "Store Rewards Privacy",
+  "Syndication Login Account",
+  "Tracking Wishlist Follow",
+  "Upvote Deals",
+  "Upvote Weekly Warranty",
+  "Voucher",
+  "Warranty Logout Masthead",
+  "Youtube Masthead"
+ ],
+ "split": "holdout",
+ "noise_urls": [
+  "/",
+  "/c/4za3y",
+  "/c/dtuk0",
+  "/c/g7fe5",
+  "/c/jtx6e",
+  "/c/kqd4r",
+  "/c/najnk",
+  "/c/o4slu",
+  "/c/xfbv7",
+  "/i/0quxa",
+  "/i/1pgnd",
+  "/i/1t9go",
+  "/i/38pef",
+  "/i/3l7gh",
+  "/i/4ulph",
+  "/i/7ajxj",
+  "/i/avv2e",
+  "/i/cv94j",
+  "/i/djpyk",
+  "/i/g8c33",
+  "/i/hm9ce",
+  "/i/kfu7z",
+  "/i/n9gul",
+  "/i/p5c10",
+  "/i/ulvhf",
+  "/i/wa4im",
+  "/i/wixcz",
+  "/i/yags8"
+ ]
+}

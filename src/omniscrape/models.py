@@ -2,9 +2,12 @@
 
 from datetime import UTC, datetime
 from enum import Enum
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PrivateAttr
+
+if TYPE_CHECKING:
+    from omniscrape.classifier.models import DefenseAssessment
 
 
 class PageType(str, Enum):
@@ -21,6 +24,8 @@ class DefenseSystem(str, Enum):
     PERIMETERX = "perimeterx"
     KASADA = "kasada"
     AWS_WAF = "aws_waf"
+    IMPERVA = "imperva"
+    UNKNOWN = "unknown"     # blocked or challenged by a system we have no name for (a CAPTCHA wall, an "Access denied" page)
     NONE = "none"
 
 
@@ -45,6 +50,8 @@ class FetchResult(BaseModel):
     latency_ms: float = 0.0
     fetcher_tier: int = 1
     defense_detected: DefenseSystem = DefenseSystem.NONE
+    # Why the response counts as blocked, e.g. "cloudflare challenge: cf-mitigated header" (None when it is not).
+    block_reason: Optional[str] = None
     # Browser-only extras (empty for HTTP fetchers)
     screenshot: Optional[bytes] = None
     pdf: Optional[bytes] = None
@@ -53,6 +60,30 @@ class FetchResult(BaseModel):
     action_results: list[Any] = Field(default_factory=list)
     # Crawler only: the ``meta`` dict of the Request that produced this response (like Scrapy's response.meta).
     meta: dict[str, Any] = Field(default_factory=dict)
+    # Things the caller should know: e.g. the page looks client-rendered but no browser is installed.
+    warnings: list[str] = Field(default_factory=list)
+    # Not part of the public model (never serialized): the structured cookies of the final response (name, value, domain,
+    # path, secure, httpOnly, expires) that OmniClient hands to the next tier on an escalation, and the proxy the
+    # fetch used, which the scrape() auto-render re-fetch reuses.
+    _cookie_jar: list[dict[str, Any]] = PrivateAttr(default_factory=list)
+    _proxy: Optional[str] = PrivateAttr(default=None)
+    # The raw response bytes, filled by the HTTP fetchers only when asked with ``keep_body=True`` (the crawler needs them
+    # for gzipped sitemaps). Private: never serialised or shown.
+    _body: Optional[bytes] = PrivateAttr(default=None)
+    _redirected: bool = PrivateAttr(default=False)      # the HTTP fetchers followed at least one redirect
+    # Set by the built-in fetchers, which already ran ``diagnose_block`` on this very status, headers and body to fill
+    # ``defense_detected`` / ``block_reason``: ``is_blocked`` then trusts them instead of diagnosing the page a second time.
+    # A result built by hand (a custom fetcher, a test) leaves it False and is checked in full.
+    _diagnosed: bool = PrivateAttr(default=False)
+    # The structured assessment (``classifier.assess_result``) of this very response and the signature (SHA-256 of the status,
+    # headers, first 20,000 characters of the body and cookie names) it was made for. Private and never serialised; a copy whose
+    # inputs changed (``model_copy(update=...)``, a 304 replacement) fails the signature check and is assessed again.
+    _assessment: "Optional[DefenseAssessment]" = PrivateAttr(default=None)
+    _assessment_sig: Optional[str] = PrivateAttr(default=None)
+    # The built-in fetchers skip the full assessment for an ordinary 2xx / 3xx page (``classifier.diagnose_fetched``): they
+    # keep only this O(1) token ``(status, id(html), id(headers), len(headers), defense)``. While it still matches, the result
+    # is the clean page the fetcher saw; a copy or an edit that changes any of those fails it and is assessed in full.
+    _assessment_token: Optional[tuple[Any, ...]] = PrivateAttr(default=None)
 
     @property
     def ok(self) -> bool:

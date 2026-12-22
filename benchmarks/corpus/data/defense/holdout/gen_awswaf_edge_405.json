@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_awswaf_edge_405",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "aws_waf",
+ "status": 405,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8",
+  "x-amzn-waf-action": "challenge"
+ },
+ "blocked": true,
+ "system": "aws_waf",
+ "kind": "challenge",
+ "url": "https://awswaf-edge-405.bench.local/",
+ "note": "token.awswaf.com challenge with noscript text"
+}

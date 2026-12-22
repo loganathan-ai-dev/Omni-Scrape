@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_fastly_ngwaf_406",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 406,
+ "headers": {
+  "content-type": "text/html",
+  "server": "Varnish",
+  "x-served-by": "cache-bom4729-BOM"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://fastly-ngwaf-406.bench.local/",
+ "note": "Signal Sciences / Fastly NGWAF 406",
+ "source": "realish2"
+}

@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_cf_interstitial_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 200,
+ "headers": {
+  "server": "cloudflare",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "challenge",
+ "url": "https://cf-interstitial-200.bench.local/",
+ "note": "interstitial served with 200 and no cf-mitigated header"
+}

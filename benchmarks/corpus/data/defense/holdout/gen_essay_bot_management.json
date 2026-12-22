@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_essay_bot_management",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9b1e0a7c2d3f4a60-AMS",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://essay-bot-management.bench.local/",
+ "note": "an essay that mentions the same words, headers included in the prose"
+}

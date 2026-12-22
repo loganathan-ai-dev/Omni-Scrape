@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "vue_shell",
+ "needs_js": true,
+ "split": "holdout",
+ "url": "https://vue-shell.bench.local/gen_vue_shell_02"
+}

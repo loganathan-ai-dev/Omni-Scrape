@@ -698,15 +698,41 @@ def page_signals(html_or_root: Union[str, bytes, Any], url: str = "") -> tuple[i
     return (max(shapes.values()) if shapes else 0), len(_PRICE_RE.findall(text))
 
 
+_LEAD_PROSE = (2000, 150)          # (floor, per card) characters of paragraph text before the first card, unpriced cards
+_LEAD_PROSE_PRICED = (3000, 300)   # the same when most cards carry a price: shop grids often sit under a long intro
+_PROSE_CHROME = frozenset({"header", "nav", "footer", "aside"})
+
+
+def article_before_cards(root: Any, group: Any, cards: int, priced: int = 0) -> bool:
+    """True when the paragraphs before a page's first card are a long text of their own: an article followed by a grid
+    of related stories or products, which the card count alone would call a listing. A category page's intro or SEO
+    text above a large grid stays a listing (the bar rises with the number of cards, and with prices). The thresholds
+    were tuned on a few dozen hand-built pages, not on a large corpus."""
+    floor, per_card = _LEAD_PROSE_PRICED if priced * 2 >= cards else _LEAD_PROSE
+    need = max(floor, per_card * cards)
+    first = group.records[0][0]
+    total = 0
+    for el in root.iter():
+        if el is first:
+            break
+        if el.tag == "p" and not any(a.tag in _PROSE_CHROME for a in el.iterancestors()):
+            total += len(" ".join(el.text_content().split()))
+            if total >= need:
+                return True
+    return False
+
+
 def detect_content_type(html_or_root: Union[str, bytes, Any], url: str = "",
                         structured: Optional[dict[str, Any]] = None, *,
-                        entities: Optional[PageEntities] = None, product: Any = _UNSET, article: Any = _UNSET) -> str:
+                        entities: Optional[PageEntities] = None, product: Any = _UNSET, article: Any = _UNSET,
+                        cards: Optional[int] = None, groups: Optional[list[Any]] = None, priced_cards: int = 0) -> str:
     """Classify a page as one of :data:`CONTENT_TYPES`.
 
     Structured data decides when it is present (Recipe, JobPosting, Event, Product, FAQPage, Article, ItemList,
     ContactPage). Otherwise page signals decide: many same-shaped item links with matching prices or a grid of
     cards means a listing; a priced product with few item links means a product page; then article. On the
-    benchmark corpus (143 labelled pages) this matches the labels on 141.
+    benchmark corpus (143 labelled pages) this matches the labels on 141. ``cards``: the number of listing cards with a
+    link and a price or image, when the caller has already counted them.
     """
     root, structured = _prepare(html_or_root, url, structured)
     tops: set[str] = set()
@@ -754,9 +780,21 @@ def detect_content_type(html_or_root: Union[str, bytes, Any], url: str = "",
         article = semantic.extract_article() if article is _UNSET else article
     from omniscrape.extract.listings import extract_listings
 
+    priced = 0
+    if cards is None:
+        if groups is None:
+            from omniscrape.parsers.density import DensityAnalyzer
+
+            groups = DensityAnalyzer(root=root).detect_record_groups()
+        found = [c for c in extract_listings(root, url, groups=groups) if c.get("url") and (c.get("price") or c.get("image"))]
+        cards, priced = len(found), sum(1 for c in found if c.get("price"))
+    if cards >= 8:
+        # an article followed by a grid of related cards is still an article (a card's price does not make it a product)
+        lead = article is not None and groups is not None and len(groups) > 0 and article_before_cards(
+            root, groups[0], cards, priced or priced_cards)
+        return "article" if lead else "listing"
     links, prices = page_signals(root, url)
-    cards = sum(1 for c in extract_listings(root, url) if c.get("url") and (c.get("price") or c.get("image")))
-    if (links >= 20 and prices >= max(12, links // 2)) or cards >= 8:
+    if links >= 20 and prices >= max(12, links // 2):
         return "listing"
     words = len(article.body_text.split()) if article is not None else 0
     priced_product = product is not None and getattr(product, "price", None) is not None

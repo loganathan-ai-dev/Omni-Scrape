@@ -1,9 +1,12 @@
 name: Release
 
-# Publishes to PyPI when a tag like v0.1.0 is pushed. One-time setup, see docs/GITHUB_SETUP.md:
+# Publishes to PyPI when a tag like v0.1.0 is pushed. The flow (dev -> main -> tag) is in docs/RELEASING.md.
+# One-time setup, see docs/GITHUB_SETUP.md:
 # add a "trusted publisher" for this repo + workflow on pypi.org (project: omni-scraper, environment: pypi).
 # TestPyPI is an optional rehearsal: Actions -> Release -> Run workflow -> target "testpypi"
 # (needs a separate test.pypi.org account with the same publisher, environment: testpypi).
+# Publishing to the real PyPI is gated: the tag commit must be on main, scripts/release_check.py must pass for the tag,
+# and the CI workflow must have succeeded for that commit. Run workflow -> "pypi" is only allowed from the main branch.
 on:
   push:
     tags: ["v*"]
@@ -20,18 +23,55 @@ permissions:
 
 jobs:
   build:
+    name: Build and verify
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read   # `gh run list` in the CI gate below
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Tag must match the package version
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Publishing to PyPI by hand is only allowed from main
+        if: github.event_name == 'workflow_dispatch' && inputs.target == 'pypi' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run workflow with target 'pypi' from the main branch, not from ${GITHUB_REF}. Use 'testpypi' for rehearsals."
+          exit 1
+      - name: Tag commit must be on main
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          VERSION=$(python -c "import re,pathlib;print(re.search(r'__version__ = \"(.+?)\"', pathlib.Path('src/omniscrape/_version.py').read_text()).group(1))")
-          test "v$VERSION" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != version v$VERSION"; exit 1; }
-      - run: |
+          git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag ${GITHUB_REF_NAME} points at ${GITHUB_SHA}, which is not on main. Merge dev into main with a merge commit (not squash or rebase), tag the merge commit on main, and push the tag again."
+            exit 1
+          fi
+          echo "Tag commit ${GITHUB_SHA} is on main."
+      - name: Release metadata is consistent with the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python scripts/release_check.py --tag "$GITHUB_REF_NAME"
+      - name: Release metadata is consistent
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: python scripts/release_check.py
+      - name: CI must have passed for this commit
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          PASSED=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --status success --json conclusion --jq length)
+          echo "Successful CI runs for ${GITHUB_SHA}: ${PASSED:-0}"
+          if [ "${PASSED:-0}" -lt 1 ]; then
+            echo "::error::No successful CI run for commit ${GITHUB_SHA}. Wait for CI on main to finish (or fix it), then re-run this workflow or push the tag again."
+            exit 1
+          fi
+      - name: Build sdist and wheel
+        run: |
           python -m pip install --upgrade pip build twine
           python -m build
           twine check dist/*
@@ -41,9 +81,11 @@ jobs:
           path: dist/
 
   publish-testpypi:
+    name: Publish to TestPyPI
     needs: build
     if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment: testpypi
     permissions:
       id-token: write
@@ -58,9 +100,11 @@ jobs:
           skip-existing: true
 
   publish-pypi:
+    name: Publish to PyPI
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment: pypi
     permissions:
       id-token: write
@@ -72,9 +116,11 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
 
   github-release:
+    name: Create GitHub release
     needs: publish-pypi
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:

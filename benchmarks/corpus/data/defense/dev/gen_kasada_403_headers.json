@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_kasada_403_headers",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "kasada",
+ "status": 403,
+ "headers": {
+  "x-kpsdk-ct": "0Er5Dq8",
+  "x-kpsdk-cd": "{}",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "kasada",
+ "kind": "challenge",
+ "url": "https://kasada-403-headers.bench.local/",
+ "note": "header-only Kasada block"
+}

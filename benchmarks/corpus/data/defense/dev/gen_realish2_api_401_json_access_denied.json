@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_api_401_json_access_denied",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 401,
+ "headers": {
+  "content-type": "application/json",
+  "cf-ray": "9a1b3333cccc4444-AMS",
+  "server": "cloudflare",
+  "www-authenticate": "Bearer"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://api-401-json-access-denied.bench.local/",
+ "note": "401 JSON with 'access denied'",
+ "source": "realish2"
+}

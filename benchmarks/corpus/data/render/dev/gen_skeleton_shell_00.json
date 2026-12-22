@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "skeleton_shell",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://skeleton-shell.bench.local/gen_skeleton_shell_00"
+}

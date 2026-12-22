@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish_cf_attention_required_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "block",
+ "url": "https://cf-attention-required-403.bench.local/",
+ "note": "",
+ "source": "realish"
+}

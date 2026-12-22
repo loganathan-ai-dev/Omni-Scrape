@@ -16,24 +16,34 @@ permissions:
 
 jobs:
   lint:
+    name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - run: pip install -e ".[dev]"
       - name: Ruff
         run: ruff check .
       - name: Skills in sync
         run: python scripts/sync_skills.py --check
+      - name: Release metadata is consistent
+        run: python scripts/release_check.py
+      - name: No committed proxy credentials
+        run: python scripts/check_no_proxy_credentials.py
       - name: Mypy (advisory)
         run: mypy
         continue-on-error: true
 
   test:
+    name: Test (${{ matrix.os }}, py${{ matrix.python-version }})
     needs: lint
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -47,27 +57,60 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev,browser,mcp,storage,fast,httpx]"
+          pip install -e ".[dev,browser,stealth,mcp,storage,fast,httpx]"
       - name: Install Chromium (Linux, with system deps)
         if: runner.os == 'Linux'
         run: playwright install --with-deps chromium
       - name: Install Chromium (Windows)
         if: runner.os == 'Windows'
         run: playwright install chromium
+      - name: Install the stealth tier's Chromium (patchright, Linux)
+        if: runner.os == 'Linux'
+        run: python -m patchright install --with-deps chromium
+      - name: Install the stealth tier's Chromium (patchright, Windows)
+        if: runner.os == 'Windows'
+        run: python -m patchright install chromium
       - name: Run tests
         run: python -m pytest -v
 
-  build:
+  extras:
+    # Every extra in [all] must install together: a version conflict between them (patchright, playwright, fastmcp,
+    # duckdb, selectolax, ...) fails here. camoufox / stealth-firefox is deliberately not in [all] (it pins an older Playwright).
+    name: Extras install together
     needs: lint
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install the package with every extra
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[all]"
+      - name: No dependency conflicts
+        run: pip check
+
+  build:
+    name: Build and smoke-test
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - name: Build sdist and wheel
         run: |
           python -m pip install --upgrade pip build twine

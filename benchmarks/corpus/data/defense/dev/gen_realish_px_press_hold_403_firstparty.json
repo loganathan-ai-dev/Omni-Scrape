@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish_px_press_hold_403_firstparty",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "perimeterx",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html",
+  "server": "nginx"
+ },
+ "blocked": true,
+ "system": "perimeterx",
+ "kind": "captcha",
+ "url": "https://px-press-hold-403-firstparty.bench.local/",
+ "note": "",
+ "source": "realish"
+}

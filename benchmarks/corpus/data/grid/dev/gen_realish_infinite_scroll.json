@@ -1,0 +1,46 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "infinite_scroll",
+ "url": "https://infinite_scroll.bench.local/gen_realish_infinite_scroll",
+ "n_items": 8,
+ "items": [
+  {
+   "title": "Loaded item number 0"
+  },
+  {
+   "title": "Loaded item number 1"
+  },
+  {
+   "title": "Loaded item number 2"
+  },
+  {
+   "title": "Loaded item number 3"
+  },
+  {
+   "title": "Loaded item number 4"
+  },
+  {
+   "title": "Loaded item number 5"
+  },
+  {
+   "title": "Loaded item number 6"
+  },
+  {
+   "title": "Loaded item number 7"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/i/0",
+  "/i/1",
+  "/i/2",
+  "/i/3",
+  "/i/4",
+  "/i/5",
+  "/i/6",
+  "/i/7"
+ ]
+}

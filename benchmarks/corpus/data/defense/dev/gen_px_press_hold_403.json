@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_px_press_hold_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "perimeterx",
+ "status": 403,
+ "headers": {
+  "set-cookie": "_pxhd=Kx8s0q1ZlM:aa11-bb22-cc33; Path=/; Max-Age=31536000",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "perimeterx",
+ "kind": "captcha",
+ "url": "https://px-press-hold-403.bench.local/",
+ "note": "press and hold"
+}

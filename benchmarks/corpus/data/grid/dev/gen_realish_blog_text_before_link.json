@@ -1,0 +1,54 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "blog_text_before_link",
+ "url": "https://blog_text_before_link.bench.local/gen_realish_blog_text_before_link",
+ "n_items": 10,
+ "items": [
+  {
+   "title": "Weekly notes 0"
+  },
+  {
+   "title": "Weekly notes 1"
+  },
+  {
+   "title": "Weekly notes 2"
+  },
+  {
+   "title": "Weekly notes 3"
+  },
+  {
+   "title": "Weekly notes 4"
+  },
+  {
+   "title": "Weekly notes 5"
+  },
+  {
+   "title": "Weekly notes 6"
+  },
+  {
+   "title": "Weekly notes 7"
+  },
+  {
+   "title": "Weekly notes 8"
+  },
+  {
+   "title": "Weekly notes 9"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/n/0",
+  "/n/1",
+  "/n/2",
+  "/n/3",
+  "/n/4",
+  "/n/5",
+  "/n/6",
+  "/n/7",
+  "/n/8",
+  "/n/9"
+ ]
+}

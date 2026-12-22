@@ -1,0 +1,36 @@
+{
+ "run_id": "20261222-165833-0.3.0",
+ "label": "0.3.0",
+ "suites": [
+  "parse",
+  "extract",
+  "markdown",
+  "adaptive",
+  "render",
+  "crawl",
+  "live",
+  "listing",
+  "render_detect",
+  "defense_detect",
+  "crawl_multi",
+  "crawl_js",
+  "crawl_resume",
+  "crawl_focus",
+  "crawl_proxy"
+ ],
+ "isolation": "auto",
+ "repeats": 5,
+ "quick": false,
+ "machine": {
+  "timestamp": "2026-12-22T11:28:33+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "python_orchestrator": "3.14.4",
+  "cpu_count": 12,
+  "ram_gb": 11.7,
+  "cpu_mhz": 2400,
+  "git_commit": "c95edf3",
+  "git_dirty": false
+ }
+}

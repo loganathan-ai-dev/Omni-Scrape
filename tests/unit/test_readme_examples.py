@@ -16,7 +16,8 @@ def test_readme_intro_product_example():
     url = "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
     page = build_scrape_result(FetchResult(url=url, status_code=200, html=BOOK.read_text(encoding="utf-8")))
     assert (page.product.title, page.product.price, page.product.currency) == ("A Light in the Attic", 51.77, "GBP")
-    assert page.markdown.startswith("# A Light in the Attic")
+    assert page.fit_markdown.startswith("# A Light in the Attic")
+    assert "A Light in the Attic" in page.markdown and len(page.markdown) >= len(page.fit_markdown)
 
 
 def test_readme_utilities():

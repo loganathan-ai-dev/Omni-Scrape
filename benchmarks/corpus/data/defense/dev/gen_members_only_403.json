@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_members_only_403",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 403,
+ "headers": {
+  "server": "nginx",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://members-only-403.bench.local/",
+ "note": "a members-only page: a login prompt, not a block"
+}

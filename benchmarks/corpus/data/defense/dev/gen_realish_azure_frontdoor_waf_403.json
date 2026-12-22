@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_azure_frontdoor_waf_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html",
+  "x-azure-ref": "20261221T050211Z-17c8f6b9d7dxhlr8hC1FRA",
+  "x-cache": "CONFIG_NOCACHE"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://azure-frontdoor-waf-403.bench.local/",
+ "note": "",
+ "source": "realish"
+}

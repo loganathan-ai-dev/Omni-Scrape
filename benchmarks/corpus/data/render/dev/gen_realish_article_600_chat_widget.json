@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://article-600-chat-widget.bench.local/gen_realish_article_600_chat_widget"
+}

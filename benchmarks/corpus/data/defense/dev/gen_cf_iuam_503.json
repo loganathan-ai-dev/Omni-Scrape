@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_cf_iuam_503",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 503,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8a3f2c1d4e5b6a70-LHR",
+  "content-type": "text/html; charset=UTF-8",
+  "cache-control": "no-cache"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "challenge",
+ "url": "https://cf-iuam-503.bench.local/",
+ "note": "legacy 'Checking your browser' interstitial"
+}

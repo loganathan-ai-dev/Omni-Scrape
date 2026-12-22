@@ -1,0 +1,195 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "lobsters",
+ "url": "https://lobsters.bench.local/gen_realish_lobsters",
+ "n_items": 25,
+ "items": [
+  {
+   "title": "A story about compilers 0"
+  },
+  {
+   "title": "A story about compilers 1"
+  },
+  {
+   "title": "A story about compilers 2"
+  },
+  {
+   "title": "A story about compilers 3"
+  },
+  {
+   "title": "A story about compilers 4"
+  },
+  {
+   "title": "A story about compilers 5"
+  },
+  {
+   "title": "A story about compilers 6"
+  },
+  {
+   "title": "A story about compilers 7"
+  },
+  {
+   "title": "A story about compilers 8"
+  },
+  {
+   "title": "A story about compilers 9"
+  },
+  {
+   "title": "A story about compilers 10"
+  },
+  {
+   "title": "A story about compilers 11"
+  },
+  {
+   "title": "A story about compilers 12"
+  },
+  {
+   "title": "A story about compilers 13"
+  },
+  {
+   "title": "A story about compilers 14"
+  },
+  {
+   "title": "A story about compilers 15"
+  },
+  {
+   "title": "A story about compilers 16"
+  },
+  {
+   "title": "A story about compilers 17"
+  },
+  {
+   "title": "A story about compilers 18"
+  },
+  {
+   "title": "A story about compilers 19"
+  },
+  {
+   "title": "A story about compilers 20"
+  },
+  {
+   "title": "A story about compilers 21"
+  },
+  {
+   "title": "A story about compilers 22"
+  },
+  {
+   "title": "A story about compilers 23"
+  },
+  {
+   "title": "A story about compilers 24"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/",
+  "/acct",
+  "/cart",
+  "/deals",
+  "/domains/ex0.com",
+  "/domains/ex1.com",
+  "/domains/ex10.com",
+  "/domains/ex11.com",
+  "/domains/ex12.com",
+  "/domains/ex13.com",
+  "/domains/ex14.com",
+  "/domains/ex15.com",
+  "/domains/ex16.com",
+  "/domains/ex17.com",
+  "/domains/ex18.com",
+  "/domains/ex19.com",
+  "/domains/ex2.com",
+  "/domains/ex20.com",
+  "/domains/ex21.com",
+  "/domains/ex22.com",
+  "/domains/ex23.com",
+  "/domains/ex24.com",
+  "/domains/ex3.com",
+  "/domains/ex4.com",
+  "/domains/ex5.com",
+  "/domains/ex6.com",
+  "/domains/ex7.com",
+  "/domains/ex8.com",
+  "/domains/ex9.com",
+  "/login",
+  "/s/0",
+  "/s/1",
+  "/s/10",
+  "/s/11",
+  "/s/12",
+  "/s/13",
+  "/s/14",
+  "/s/15",
+  "/s/16",
+  "/s/17",
+  "/s/18",
+  "/s/19",
+  "/s/2",
+  "/s/20",
+  "/s/21",
+  "/s/22",
+  "/s/23",
+  "/s/24",
+  "/s/3",
+  "/s/4",
+  "/s/5",
+  "/s/6",
+  "/s/7",
+  "/s/8",
+  "/s/9",
+  "/t/compilers",
+  "/~u0",
+  "/~u1",
+  "/~u10",
+  "/~u11",
+  "/~u12",
+  "/~u13",
+  "/~u14",
+  "/~u15",
+  "/~u16",
+  "/~u17",
+  "/~u18",
+  "/~u19",
+  "/~u2",
+  "/~u20",
+  "/~u21",
+  "/~u22",
+  "/~u23",
+  "/~u24",
+  "/~u3",
+  "/~u4",
+  "/~u5",
+  "/~u6",
+  "/~u7",
+  "/~u8",
+  "/~u9",
+  "https://ex0.com/",
+  "https://ex1.com/",
+  "https://ex10.com/",
+  "https://ex11.com/",
+  "https://ex12.com/",
+  "https://ex13.com/",
+  "https://ex14.com/",
+  "https://ex15.com/",
+  "https://ex16.com/",
+  "https://ex17.com/",
+  "https://ex18.com/",
+  "https://ex19.com/",
+  "https://ex2.com/",
+  "https://ex20.com/",
+  "https://ex21.com/",
+  "https://ex22.com/",
+  "https://ex23.com/",
+  "https://ex24.com/",
+  "https://ex3.com/",
+  "https://ex4.com/",
+  "https://ex5.com/",
+  "https://ex6.com/",
+  "https://ex7.com/",
+  "https://ex8.com/",
+  "https://ex9.com/"
+ ]
+}

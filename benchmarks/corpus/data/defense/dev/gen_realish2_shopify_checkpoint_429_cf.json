@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_shopify_checkpoint_429_cf",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 429,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9a1b2c3d4e5f6071-BOM",
+  "content-type": "text/html; charset=UTF-8",
+  "retry-after": "5"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "captcha",
+ "url": "https://shopify-checkpoint-429-cf.bench.local/",
+ "note": "Shopify-style checkpoint on 429",
+ "source": "realish2"
+}

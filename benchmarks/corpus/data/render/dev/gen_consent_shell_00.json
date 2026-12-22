@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "consent_shell",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://consent-shell.bench.local/gen_consent_shell_00"
+}

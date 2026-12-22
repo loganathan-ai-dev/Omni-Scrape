@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "login_page",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://login-page.bench.local/gen_login_page_02"
+}

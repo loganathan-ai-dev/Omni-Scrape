@@ -1,0 +1,107 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "no_landmarks",
+ "url": "https://no_landmarks.bench.local/gen_realish_no_landmarks",
+ "n_items": 14,
+ "items": [
+  {
+   "title": "Bare product 0"
+  },
+  {
+   "title": "Bare product 1"
+  },
+  {
+   "title": "Bare product 2"
+  },
+  {
+   "title": "Bare product 3"
+  },
+  {
+   "title": "Bare product 4"
+  },
+  {
+   "title": "Bare product 5"
+  },
+  {
+   "title": "Bare product 6"
+  },
+  {
+   "title": "Bare product 7"
+  },
+  {
+   "title": "Bare product 8"
+  },
+  {
+   "title": "Bare product 9"
+  },
+  {
+   "title": "Bare product 10"
+  },
+  {
+   "title": "Bare product 11"
+  },
+  {
+   "title": "Bare product 12"
+  },
+  {
+   "title": "Bare product 13"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/b/0",
+  "/b/1",
+  "/b/10",
+  "/b/11",
+  "/b/12",
+  "/b/13",
+  "/b/2",
+  "/b/3",
+  "/b/4",
+  "/b/5",
+  "/b/6",
+  "/b/7",
+  "/b/8",
+  "/b/9",
+  "/c/0",
+  "/c/1",
+  "/c/10",
+  "/c/11",
+  "/c/12",
+  "/c/13",
+  "/c/14",
+  "/c/15",
+  "/c/16",
+  "/c/17",
+  "/c/18",
+  "/c/19",
+  "/c/2",
+  "/c/20",
+  "/c/21",
+  "/c/22",
+  "/c/23",
+  "/c/24",
+  "/c/3",
+  "/c/4",
+  "/c/5",
+  "/c/6",
+  "/c/7",
+  "/c/8",
+  "/c/9",
+  "/l/0",
+  "/l/1",
+  "/l/10",
+  "/l/11",
+  "/l/2",
+  "/l/3",
+  "/l/4",
+  "/l/5",
+  "/l/6",
+  "/l/7",
+  "/l/8",
+  "/l/9"
+ ]
+}

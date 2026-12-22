@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_article_captcha_ux",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://article-captcha-ux.bench.local/",
+ "note": "an essay about CAPTCHAs"
+}

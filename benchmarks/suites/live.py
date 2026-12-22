@@ -49,5 +49,6 @@ def run(ctx) -> dict[str, Any]:
         tools[tool] = entry
     return {"suite": "live", "params": {"targets": TARGETS, "concurrency": 2, "obey_robots": True},
             "notes": ["Single polite run per tool and target; network conditions vary between runs.",
-                      "Tools may overshoot max_pages slightly because in-flight requests finish."],
+                      "Tools may overshoot max_pages slightly because in-flight requests finish.",
+                      "Plain HTTP for every tool: OmniScrape tier=1, Scrapling FetcherSession."],
             "tools": tools}

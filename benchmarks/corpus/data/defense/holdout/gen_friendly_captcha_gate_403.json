@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_friendly_captcha_gate_403",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "captcha",
+ "url": "https://friendly-captcha-gate-403.bench.local/",
+ "note": "a CAPTCHA widget the detector has no name for, inside a site template"
+}

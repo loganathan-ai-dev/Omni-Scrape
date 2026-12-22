@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://next-pages-csr.bench.local/gen_realish_next_pages_csr"
+}

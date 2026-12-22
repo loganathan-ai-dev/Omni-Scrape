@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_datadome_json_403_api",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "datadome",
+ "status": 403,
+ "headers": {
+  "content-type": "application/json; charset=utf-8",
+  "x-datadome": "protected",
+  "x-dd-type": "captcha"
+ },
+ "blocked": true,
+ "system": "datadome",
+ "kind": "captcha",
+ "url": "https://datadome-json-403-api.bench.local/",
+ "note": "",
+ "source": "realish"
+}

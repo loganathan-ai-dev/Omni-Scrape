@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_paywall_access_restricted_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://paywall-access-restricted-200.bench.local/",
+ "note": "subscriber paywall headed 'Access restricted' (no sign-in link)",
+ "source": "realish2"
+}

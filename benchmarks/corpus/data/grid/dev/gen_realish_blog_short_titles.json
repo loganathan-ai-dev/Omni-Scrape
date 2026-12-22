@@ -1,0 +1,54 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "blog_short_titles",
+ "url": "https://blog_short_titles.bench.local/gen_realish_blog_short_titles",
+ "n_items": 10,
+ "items": [
+  {
+   "title": "Release 0"
+  },
+  {
+   "title": "Release 1"
+  },
+  {
+   "title": "Release 2"
+  },
+  {
+   "title": "Release 3"
+  },
+  {
+   "title": "Release 4"
+  },
+  {
+   "title": "Release 5"
+  },
+  {
+   "title": "Release 6"
+  },
+  {
+   "title": "Release 7"
+  },
+  {
+   "title": "Release 8"
+  },
+  {
+   "title": "Release 9"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/r/0",
+  "/r/1",
+  "/r/2",
+  "/r/3",
+  "/r/4",
+  "/r/5",
+  "/r/6",
+  "/r/7",
+  "/r/8",
+  "/r/9"
+ ]
+}

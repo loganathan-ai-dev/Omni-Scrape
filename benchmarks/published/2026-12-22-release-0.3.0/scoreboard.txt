@@ -1,0 +1,84 @@
+score                                          omniscrape  rival         their   verdict
+---------------------------------------------  ----------  ------------  ------  ------------------
+parse: documents per second [docs/s]           237.3       scrapling     185.7   win (within noise)
+parse: documents per second [docs/s]           237.3       crawl4ai      -       not supported
+parse: selector count accuracy                 1           scrapling     1       tie
+parse: selector count accuracy                 1           crawl4ai      -       not supported
+parse: peak memory [MB]                        44          scrapling     47.1    win
+parse: peak memory [MB]                        44          crawl4ai      -       not supported
+self-healing: broken selectors recovered       1           scrapling     0.8533  win
+self-healing: broken selectors recovered       1           crawl4ai      -       not supported
+self-healing: wrong element returned           0           scrapling     0.1467  win
+self-healing: wrong element returned           0           crawl4ai      -       not supported
+self-healing: ms per changed page [ms]         48.94       scrapling     78.86   win
+self-healing: ms per changed page [ms]         48.94       crawl4ai      -       not supported
+self-healing: peak memory [MB]                 43.3        scrapling     50.7    win
+self-healing: peak memory [MB]                 43.3        crawl4ai      -       not supported
+markdown: main-content F1                      0.9903      scrapling     -       not supported
+markdown: main-content F1                      0.9903      crawl4ai-fit  0.81    win
+markdown: boilerplate leakage                  0.0031      scrapling     -       not supported
+markdown: boilerplate leakage                  0.0031      crawl4ai-fit  0.1071  win
+markdown: ms per page [ms]                     14.55       scrapling     -       not supported
+markdown: ms per page [ms]                     14.55       crawl4ai      25.97   win
+markdown: peak memory [MB]                     44.4        scrapling     -       not supported
+markdown: peak memory [MB]                     44.4        crawl4ai      111.2   win
+JavaScript render: pages per second [pages/s]  16.9        scrapling     11.07   win (within noise)
+JavaScript render: pages per second [pages/s]  16.9        crawl4ai      7.64    win (within noise)
+JavaScript render: pages rendered              1           scrapling     1       tie
+JavaScript render: pages rendered              1           crawl4ai      1       tie
+render: peak memory [MB]                       685.7       scrapling     1122    win
+render: peak memory [MB]                       685.7       crawl4ai      965.2   win
+crawl, cold start: pages per second [pages/s]  160.6       scrapling     141.2   tie (within noise)
+crawl, cold start: pages per second [pages/s]  160.6       crawl4ai      57.93   win
+crawl, steady: pages per second [pages/s]      252.2       scrapling     247.2   tie (within noise)
+crawl, steady: pages per second [pages/s]      252.2       crawl4ai      113.5   win
+crawl: coverage                                1           scrapling     1       tie
+crawl: coverage                                1           crawl4ai      1       tie
+crawl: robots.txt violations                   0           scrapling     0       tie
+crawl: robots.txt violations                   0           crawl4ai      0       tie
+crawl: duplicate requests                      0           scrapling     0       tie
+crawl: duplicate requests                      0           crawl4ai      11      win
+crawl: flaky pages recovered                   1           scrapling     1       tie
+crawl: flaky pages recovered                   1           crawl4ai      1       tie
+crawl, small: peak memory [MB]                 46.4        scrapling     60.8    win
+crawl, small: peak memory [MB]                 46.4        crawl4ai      112.8   win
+crawl, large: peak memory [MB]                 52.5        scrapling     64.2    win
+crawl, large: peak memory [MB]                 52.5        crawl4ai      146.8   win
+multi-site: total time [s]                     2.846       scrapling     5.271   win
+multi-site: total time [s]                     2.846       crawl4ai      6.354   win
+multi-site: fast sites finished after [s]      2.008       scrapling     5.271   win
+multi-site: fast sites finished after [s]      2.008       crawl4ai      6.354   win
+multi-site: coverage                           1           scrapling     1       tie
+multi-site: coverage                           1           crawl4ai      1       tie
+multi-site: duplicate requests                 0           scrapling     0       tie
+multi-site: duplicate requests                 0           crawl4ai      4       win
+multi-site: peak memory [MB]                   46.1        scrapling     60.2    win
+multi-site: peak memory [MB]                   46.1        crawl4ai      110.9   win
+JavaScript crawl: script-only content found    1           scrapling     1       tie
+JavaScript crawl: script-only content found    1           crawl4ai      1       tie
+JavaScript crawl: time [s]                     3.053       scrapling     5.615   win
+JavaScript crawl: time [s]                     3.053       crawl4ai      7.673   win
+JavaScript crawl: peak memory [MB]             541.2       scrapling     1166    win
+JavaScript crawl: peak memory [MB]             541.2       crawl4ai      933.7   win
+resume after a kill: pages lost                0           scrapling     0       tie
+resume after a kill: pages lost                0           crawl4ai      0       tie
+resume after a kill: pages fetched twice       0           scrapling     0       tie
+resume after a kill: pages fetched twice       0           crawl4ai      56      win
+focused crawl: pages to find 20 relevant       356         scrapling     25      lose
+focused crawl: pages to find 20 relevant       356         crawl4ai      25      lose
+focused crawl: found in the first quarter      0.25        scrapling     1       lose
+focused crawl: found in the first quarter      0.25        crawl4ai      1       lose
+proxies: pages delivered                       1           scrapling     1       tie
+proxies: pages delivered                       1           crawl4ai      1       tie
+proxies: requests that skipped the proxies     0           scrapling     0       tie
+proxies: requests that skipped the proxies     0           crawl4ai      0       tie
+proxies: time [s]                              3.441       scrapling     3.789   win
+proxies: time [s]                              3.441       crawl4ai      6.847   win
+proxies: peak memory [MB]                      45.2        scrapling     60.4    win
+proxies: peak memory [MB]                      45.2        crawl4ai      110.4   win
+
+win: 37  tie: 24  lose: 4  not measured: 0  not supported: 11
+
+- parse: crawl4ai: no standalone parser or CSS/XPath selection API
+- adaptive: crawl4ai: no self-healing selectors
+- markdown: scrapling: no main-content Markdown; its Markdown export is a whole-page markdownify conversion behind the scrapling[rag] extra, which the locked environment does not have

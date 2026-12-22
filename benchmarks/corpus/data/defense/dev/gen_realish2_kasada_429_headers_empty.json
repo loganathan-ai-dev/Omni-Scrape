@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_kasada_429_headers_empty",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "kasada",
+ "status": 429,
+ "headers": {
+  "x-kpsdk-ct": "0Fq1x2y3z4",
+  "x-kpsdk-r": "1-AbCdEf",
+  "content-type": "text/html",
+  "content-length": "0"
+ },
+ "blocked": true,
+ "system": "kasada",
+ "kind": "challenge",
+ "url": "https://kasada-429-headers-empty.bench.local/",
+ "note": "Kasada 429 with only headers",
+ "source": "realish2"
+}

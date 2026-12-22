@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_cf_turnstile_interstitial_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8",
+  "server": "cloudflare"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "challenge",
+ "url": "https://cf-turnstile-interstitial-200.bench.local/",
+ "note": "managed challenge served with 200 (some origins rewrite status)",
+ "source": "realish2"
+}

@@ -1,0 +1,74 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "jobs",
+ "url": "https://jobs.bench.local/gen_realish_jobs",
+ "n_items": 15,
+ "items": [
+  {
+   "title": "Senior Backend Engineer 0"
+  },
+  {
+   "title": "Senior Backend Engineer 1"
+  },
+  {
+   "title": "Senior Backend Engineer 2"
+  },
+  {
+   "title": "Senior Backend Engineer 3"
+  },
+  {
+   "title": "Senior Backend Engineer 4"
+  },
+  {
+   "title": "Senior Backend Engineer 5"
+  },
+  {
+   "title": "Senior Backend Engineer 6"
+  },
+  {
+   "title": "Senior Backend Engineer 7"
+  },
+  {
+   "title": "Senior Backend Engineer 8"
+  },
+  {
+   "title": "Senior Backend Engineer 9"
+  },
+  {
+   "title": "Senior Backend Engineer 10"
+  },
+  {
+   "title": "Senior Backend Engineer 11"
+  },
+  {
+   "title": "Senior Backend Engineer 12"
+  },
+  {
+   "title": "Senior Backend Engineer 13"
+  },
+  {
+   "title": "Senior Backend Engineer 14"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/jobs/view/0",
+  "/jobs/view/1",
+  "/jobs/view/10",
+  "/jobs/view/11",
+  "/jobs/view/12",
+  "/jobs/view/13",
+  "/jobs/view/14",
+  "/jobs/view/2",
+  "/jobs/view/3",
+  "/jobs/view/4",
+  "/jobs/view/5",
+  "/jobs/view/6",
+  "/jobs/view/7",
+  "/jobs/view/8",
+  "/jobs/view/9"
+ ]
+}

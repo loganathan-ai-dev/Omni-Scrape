@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_maintenance_503_cf",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 503,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8a3f2c1d4e5b6a70-LHR",
+  "content-type": "text/html; charset=UTF-8",
+  "retry-after": "1800"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://maintenance-503-cf.bench.local/",
+ "note": "a maintenance 503 served through Cloudflare, in the site's own template"
+}

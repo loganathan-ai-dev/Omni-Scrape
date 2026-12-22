@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_product_review_recaptcha_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9a1b2c3d4e5f6071-BOM",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://product-review-recaptcha-200.bench.local/",
+ "note": "product page with reCAPTCHA on the review form",
+ "source": "realish2"
+}

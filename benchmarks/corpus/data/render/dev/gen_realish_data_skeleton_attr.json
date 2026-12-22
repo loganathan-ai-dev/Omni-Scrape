@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://data-skeleton-attr.bench.local/gen_realish_data_skeleton_attr"
+}

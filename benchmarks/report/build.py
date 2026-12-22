@@ -8,7 +8,18 @@ from typing import Any, Iterator, Optional
 SUITE_TITLES = {
     "parse": "Parsing speed", "extract": "Metadata extraction", "markdown": "Main-content Markdown",
     "adaptive": "Self-healing selectors", "render": "JavaScript rendering", "crawl": "Local crawl",
-    "live": "Live sandbox crawl",
+    "live": "Live sandbox crawl", "listing": "Listing extraction", "render_detect": "JavaScript detection",
+    "defense_detect": "Block detection", "crawl_multi": "Several sites, one slow", "crawl_js": "JavaScript crawl",
+    "crawl_resume": "Resume after a kill", "crawl_focus": "Focused crawl", "crawl_proxy": "Crawl through proxies",
+}
+
+# the numbers of the crawl lab suites that are worth a table row
+LAB_METRICS = {
+    "crawl_multi": ("total_s", "fast_done_s", "coverage", "duplicate_requests"),
+    "crawl_js": ("js_content_found", "js_text_found", "js_links_found", "seconds"),
+    "crawl_resume": ("lost_pages", "repeated_pages", "coverage"),
+    "crawl_focus": ("pages_to_goal", "found_in_budget"),
+    "crawl_proxy": ("delivered_share", "direct_requests", "seconds"),
 }
 
 # (label, higher_is_better, format)
@@ -27,6 +38,40 @@ METRICS: dict[str, tuple[str, bool, str]] = {
     "flaky_recovered": ("flaky pages recovered", True, "{:.0f}"),
     "peak_rss_mb": ("peak memory MB", False, "{:.0f}"),
     "ok_ratio": ("HTTP 2xx", True, "{:.1%}"),
+    "exact": ("exact item count", True, "{:.1%}"),
+    "recall": ("recall", True, "{:.1%}"),
+    "chrome": ("chrome reported as items", False, "{:.1%}"),
+    "false_escalation_rate": ("static pages sent to a browser", False, "{:.1%}"),
+    "block_recall": ("blocked pages found", True, "{:.1%}"),
+    "block_precision": ("block precision", True, "{:.1%}"),
+    "vendor_accuracy": ("vendor named correctly", True, "{:.1%}"),
+    "false_positives": ("pages wrongly flagged as blocked", False, "{:.0f}"),
+    "isb_block_recall": ("is_blocked: blocked pages found", True, "{:.1%}"),
+    "isb_block_precision": ("is_blocked: block precision", True, "{:.1%}"),
+    "isb_false_positives": ("is_blocked: pages wrongly flagged", False, "{:.0f}"),
+    "grid_coverage": ("grid titles in Markdown", True, "{:.1%}"),
+    "exact_items": ("exact and correct items", True, "{:.1%}"),
+    "url_acc": ("item link accuracy", True, "{:.1%}"),
+    "price_acc": ("item price accuracy", True, "{:.1%}"),
+    "grid_coverage_scrape": ("grid titles in scrape() output", True, "{:.1%}"),
+    "fit_share_min": ("smallest fit_markdown share of page text", True, "{:.1%}"),
+    "scrape_fit_f1": ("scrape() fit_markdown F1", True, "{:.3f}"),
+    "fit_bloat": ("scrape() fit_markdown bloat guard", False, "{:.3f}"),
+    "scrape_fit_precision": ("scrape() fit_markdown precision", True, "{:.3f}"),
+    "cold_pages_per_sec": ("pages/s, cold start", True, "{:.2f}"),
+    "steady_pages_per_sec": ("pages/s, steady", True, "{:.2f}"),
+    "total_s": ("total seconds", False, "{:.2f}"),
+    "fast_done_s": ("fast sites finished after s", False, "{:.2f}"),
+    "seconds": ("seconds", False, "{:.2f}"),
+    "js_content_found": ("script-only content found", True, "{:.1%}"),
+    "js_text_found": ("script-only text found", True, "{:.1%}"),
+    "js_links_found": ("script-only links followed", True, "{:.1%}"),
+    "lost_pages": ("pages lost", False, "{:.0f}"),
+    "repeated_pages": ("pages fetched twice", False, "{:.0f}"),
+    "pages_to_goal": ("pages to find 20 relevant", False, "{:.0f}"),
+    "found_in_budget": ("found in the first quarter", True, "{:.1%}"),
+    "delivered_share": ("pages delivered", True, "{:.1%}"),
+    "direct_requests": ("requests that skipped the proxies", False, "{:.0f}"),
 }
 
 
@@ -59,6 +104,19 @@ def flatten(run: dict[str, Any]) -> Iterator[tuple[str, str, str, float]]:
                     if g in e.get("groups", {}):
                         yield suite, tool, f"f1[{g}]", e["groups"][g]["f1"]
             elif suite == "markdown":
+                if e.get("grid_coverage", {}).get("all") is not None:
+                    yield suite, tool, "grid_coverage", e["grid_coverage"]["all"]["coverage"]
+                for k, g in e.get("grid_coverage_scrape", {}).items():          # markdown / fit_markdown of scrape()
+                    if g.get("all") is not None:
+                        yield suite, tool, f"grid_coverage_scrape[{k}]", g["all"]["coverage"]
+                fit_all = e.get("grid_coverage_scrape", {}).get("fit_markdown", {}).get("all", {})
+                if "share_min" in fit_all:
+                    yield suite, tool, "fit_share_min", fit_all["share_min"]
+                if "all" in e.get("scrape_fit_f1", {}):
+                    yield suite, tool, "scrape_fit_f1[all]", e["scrape_fit_f1"]["all"]
+                for k, v in e.get("scrape_fit_bloat", {}).items():
+                    if v is not None:
+                        yield suite, tool, ("scrape_fit_precision" if k == "precision" else f"fit_bloat[{k}]"), v
                 for g in ("holdout", "handwritten", "all"):
                     if g in e.get("groups", {}):
                         yield suite, tool, f"f1[{g}]", e["groups"][g].get("f1", 0)
@@ -76,9 +134,47 @@ def flatten(run: dict[str, Any]) -> Iterator[tuple[str, str, str, float]]:
                 yield suite, tool, "success_rate", e.get("success_rate", 0)
                 yield suite, tool, "pages_per_sec", e.get("pages_per_sec", 0)
             elif suite == "crawl":
-                for k in ("pages_per_sec", "coverage", "robots_violations", "duplicate_requests", "flaky_recovered"):
-                    if k in e:
+                for k in ("pages_per_sec", "cold_pages_per_sec", "steady_pages_per_sec", "coverage", "robots_violations",
+                          "duplicate_requests", "flaky_recovered"):
+                    if e.get(k) is not None:
                         yield suite, tool, k, e[k]
+            elif suite in LAB_METRICS:
+                for k in LAB_METRICS[suite]:
+                    if e.get(k) is not None:
+                        yield suite, tool, k, e[k]
+            elif suite == "listing":
+                for g in ("all", "dev", "holdout"):
+                    for k in ("f1", "exact", "exact_items", "recall"):
+                        if k in e.get("groups", {}).get(g, {}):
+                            yield suite, tool, f"{k}[{g}]", e["groups"][g][k]
+                for k in ("url_acc", "price_acc"):
+                    if k in e.get("groups", {}).get("all", {}):
+                        yield suite, tool, f"{k}[all]", e["groups"]["all"][k]
+                if "chrome" in e.get("groups", {}).get("all", {}):
+                    yield suite, tool, "chrome", e["groups"]["all"]["chrome"]
+            elif suite == "render_detect":
+                for g in ("synthetic:dev", "synthetic:holdout"):
+                    if "recall" in e.get("groups", {}).get(g, {}):
+                        yield suite, tool, f"recall[{g[10:]}]", e["groups"][g]["recall"]
+                for g in ("synthetic:dev", "synthetic:holdout", "kind:static_corpus", "split:static", "kind:tiny_static"):
+                    if "false_escalation_rate" in e.get("groups", {}).get(g, {}):
+                        yield suite, tool, f"false_escalation_rate[{g}]", e["groups"][g]["false_escalation_rate"]
+            elif suite == "defense_detect":
+                for g in ("dev", "realish", "realish2", "holdout", "all"):
+                    gr = e.get("groups", {}).get(g, {})
+                    if g != "all":
+                        for src, dst in (("recall", "block_recall"), ("precision", "block_precision"),
+                                         ("vendor_accuracy", "vendor_accuracy")):
+                            if src in gr:
+                                yield suite, tool, f"{dst}[{g}]", gr[src]
+                    for k in ("fp_hard_negative", "fp_static_corpus", "fp_static_grid", "fp_render"):
+                        if k in gr:
+                            yield suite, tool, f"false_positives[{g}:{k[3:]}]", gr[k]
+                        if f"isb_{k}" in gr:
+                            yield suite, tool, f"isb_false_positives[{g}:{k[3:]}]", gr[f"isb_{k}"]
+                    for src, dst in (("isb_recall", "isb_block_recall"), ("isb_precision", "isb_block_precision")):
+                        if src in gr:
+                            yield suite, tool, f"{dst}[{g}]", gr[src]
             elif suite == "live":
                 for name, t in e.get("targets", {}).items():
                     if "pages_per_sec" in t:
@@ -92,10 +188,19 @@ def _meta_for(key: str) -> tuple[str, bool, str]:
     return (label + (key[len(base):] if "[" in key else ""), hib, fmt)
 
 
+def _doc_counts(run: dict[str, Any]) -> dict[str, Any]:
+    return {s: d.get("params", {}).get("docs") for s, d in run["suites"].items()}
+
+
 def compare(base_dir: Path, new_dir: Path) -> list[str]:
-    a = {(s, t, k): v for s, t, k, v in flatten(load(base_dir))}
-    b = {(s, t, k): v for s, t, k, v in flatten(load(new_dir))}
-    lines = [f"{'suite':9s} {'tool':16s} {'metric':34s} {'base':>10s} {'new':>10s} {'change':>9s}"]
+    base_run, new_run = load(base_dir), load(new_dir)
+    a = {(s, t, k): v for s, t, k, v in flatten(base_run)}
+    b = {(s, t, k): v for s, t, k, v in flatten(new_run)}
+    na, nb = _doc_counts(base_run), _doc_counts(new_run)
+    warn = [f"warning: {s} was run on {na[s]} documents in the baseline and {nb[s]} in the new run "
+            f"(a --quick run?): the change column mixes a different document set with a different tool"
+            for s in sorted(set(na) & set(nb)) if na[s] != nb[s]]
+    lines = warn + [f"{'suite':9s} {'tool':16s} {'metric':34s} {'base':>10s} {'new':>10s} {'change':>9s}"]
     for key in sorted(set(a) & set(b)):
         s, t, k = key
         label, hib, fmt = _meta_for(k)
@@ -109,7 +214,7 @@ def compare(base_dir: Path, new_dir: Path) -> list[str]:
     for key in sorted(set(b) - set(a)):
         s, t, k = key
         lines.append(f"{s:9s} {t:16s} {_meta_for(k)[0]:34s} {'-':>10s} {_meta_for(k)[2].format(b[key]):>10s}  (new)")
-    return lines if len(lines) > 1 else ["no differences"]
+    return lines if len(lines) > len(warn) + 1 else warn + ["no differences"]
 
 
 # --------------------------------------------------------------------------- html

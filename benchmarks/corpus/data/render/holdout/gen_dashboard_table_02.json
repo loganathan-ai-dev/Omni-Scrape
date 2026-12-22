@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "dashboard_table",
+ "needs_js": false,
+ "split": "holdout",
+ "url": "https://dashboard-table.bench.local/gen_dashboard_table_02"
+}

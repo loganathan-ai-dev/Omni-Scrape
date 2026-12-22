@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://image-gallery-lightbox.bench.local/gen_realish_image_gallery_lightbox"
+}
