@@ -19,6 +19,11 @@ if str(SRC) not in _existing.split(os.pathsep):
     os.environ["PYTHONPATH"] = os.pathsep.join(p for p in (str(SRC), _existing) if p)
 
 
+# CLI messages wrap at the terminal width. With temporary paths in them the break would depend on the length of the path (it
+# split "does not exist" on Linux only), so the tests and their child processes get one wide terminal.
+os.environ["COLUMNS"] = "1000"
+
+
 def pytest_sessionstart(session: pytest.Session) -> None:
     import omniscrape
 
