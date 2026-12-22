@@ -757,7 +757,8 @@ async def test_the_longer_of_retry_after_and_the_block_pause_wins(retry_after, e
 async def test_the_pause_never_exceeds_60_seconds_whatever_retry_after_says():
     engine, spider, fetcher, events = crawl_engine([(503, "<html><body>x</body></html>", {**CF_CHALLENGE, "retry-after": "3600"})])
     await engine.run()
-    assert engine.throttle._paused_until["shop.test"] - time.monotonic() <= 60.0
+    left = engine.throttle._paused_until["shop.test"] - time.monotonic()
+    assert 0 < left <= 60.0 + 1e-6           # (now + 60) - now can round to just above 60 when the clock has not ticked (Windows)
 
 
 async def test_a_plain_429_or_503_pauses_by_retry_after_but_is_not_a_block():
