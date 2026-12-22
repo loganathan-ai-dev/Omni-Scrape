@@ -1,0 +1,308 @@
+{
+ "suite": "defense_detect",
+ "params": {
+  "docs": 554
+ },
+ "notes": [
+  "Self-benchmark: the block, challenge and look-alike pages are hand-written; the static, grid and render corpus pages are served as plain 200 responses and count as negatives.",
+  "Vendors the detector has no name for yet (imperva, unknown) count as misses in vendor_accuracy.",
+  "isb_* is strategies.is_blocked, which treats every 403/503 as blocked by design."
+ ],
+ "tools": {
+  "omniscrape": {
+   "ok": true,
+   "version": "0.3.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 45.6,
+   "rss_after_import_mb": 27.3,
+   "import_seconds": 0.0184,
+   "wall_seconds": 6.894,
+   "memory_sampled": true,
+   "source": "C:\\omni-lanes\\bench\\src\\omniscrape\\__init__.py",
+   "commit": "c95edf3",
+   "groups": {
+    "all": {
+     "n": 554,
+     "n_pos": 130,
+     "n_neg": 424,
+     "tp": 126,
+     "fn": 4,
+     "fp": 0,
+     "tn": 424,
+     "recall": 0.9692,
+     "precision": 1.0,
+     "vendor_accuracy": 0.9538,
+     "vendor_accuracy_named": 1.0,
+     "vendor_accuracy_unnamed": 0.9016,
+     "kind_accuracy": 0.9308,
+     "n_hard_negative": 109,
+     "fp_hard_negative": 0,
+     "n_static_corpus": 143,
+     "fp_static_corpus": 0,
+     "n_static_grid": 42,
+     "fp_static_grid": 0,
+     "n_render": 130,
+     "fp_render": 0,
+     "isb_recall": 1.0,
+     "isb_precision": 0.9353,
+     "isb_fp_hard_negative": 9,
+     "isb_fp_static_corpus": 0,
+     "isb_fp_static_grid": 0,
+     "isb_fp_render": 0
+    },
+    "dev": {
+     "n": 371,
+     "n_pos": 101,
+     "n_neg": 270,
+     "tp": 97,
+     "fn": 4,
+     "fp": 0,
+     "tn": 270,
+     "recall": 0.9604,
+     "precision": 1.0,
+     "vendor_accuracy": 0.9406,
+     "vendor_accuracy_named": 1.0,
+     "vendor_accuracy_unnamed": 0.8824,
+     "kind_accuracy": 0.9406,
+     "n_hard_negative": 87,
+     "fp_hard_negative": 0,
+     "n_static_corpus": 60,
+     "fp_static_corpus": 0,
+     "n_static_grid": 30,
+     "fp_static_grid": 0,
+     "n_render": 93,
+     "fp_render": 0,
+     "isb_recall": 1.0,
+     "isb_precision": 0.9352,
+     "isb_fp_hard_negative": 7,
+     "isb_fp_static_corpus": 0,
+     "isb_fp_static_grid": 0,
+     "isb_fp_render": 0
+    },
+    "holdout": {
+     "n": 183,
+     "n_pos": 29,
+     "n_neg": 154,
+     "tp": 29,
+     "fn": 0,
+     "fp": 0,
+     "tn": 154,
+     "recall": 1.0,
+     "precision": 1.0,
+     "vendor_accuracy": 1.0,
+     "vendor_accuracy_named": 1.0,
+     "vendor_accuracy_unnamed": 1.0,
+     "kind_accuracy": 0.8966,
+     "n_hard_negative": 22,
+     "fp_hard_negative": 0,
+     "n_static_corpus": 83,
+     "fp_static_corpus": 0,
+     "n_static_grid": 12,
+     "fp_static_grid": 0,
+     "n_render": 37,
+     "fp_render": 0,
+     "isb_recall": 1.0,
+     "isb_precision": 0.9355,
+     "isb_fp_hard_negative": 2,
+     "isb_fp_static_corpus": 0,
+     "isb_fp_static_grid": 0,
+     "isb_fp_render": 0
+    },
+    "realish": {
+     "n": 57,
+     "n_pos": 29,
+     "n_neg": 28,
+     "tp": 29,
+     "fn": 0,
+     "fp": 0,
+     "tn": 28,
+     "recall": 1.0,
+     "precision": 1.0,
+     "vendor_accuracy": 0.9655,
+     "vendor_accuracy_named": 1.0,
+     "vendor_accuracy_unnamed": 0.9375,
+     "kind_accuracy": 0.9655,
+     "n_hard_negative": 28,
+     "fp_hard_negative": 0,
+     "isb_recall": 1.0,
+     "isb_precision": 0.9355,
+     "isb_fp_hard_negative": 2
+    },
+    "realish2": {
+     "n": 54,
+     "n_pos": 27,
+     "n_neg": 27,
+     "tp": 23,
+     "fn": 4,
+     "fp": 0,
+     "tn": 27,
+     "recall": 0.8519,
+     "precision": 1.0,
+     "vendor_accuracy": 0.8148,
+     "vendor_accuracy_named": 1.0,
+     "vendor_accuracy_unnamed": 0.7059,
+     "kind_accuracy": 0.8519,
+     "n_hard_negative": 27,
+     "fp_hard_negative": 0,
+     "isb_recall": 1.0,
+     "isb_precision": 0.931,
+     "isb_fp_hard_negative": 2
+    }
+   },
+   "by_vendor": {
+    "dev:akamai": {
+     "n": 6,
+     "found": 6,
+     "named": 6
+    },
+    "dev:aws_waf": {
+     "n": 8,
+     "found": 8,
+     "named": 8
+    },
+    "dev:cloudflare": {
+     "n": 18,
+     "found": 18,
+     "named": 18
+    },
+    "dev:datadome": {
+     "n": 8,
+     "found": 8,
+     "named": 8
+    },
+    "dev:imperva": {
+     "n": 9,
+     "found": 9,
+     "named": 9
+    },
+    "dev:kasada": {
+     "n": 4,
+     "found": 4,
+     "named": 4
+    },
+    "dev:perimeterx": {
+     "n": 6,
+     "found": 6,
+     "named": 6
+    },
+    "dev:unknown": {
+     "n": 42,
+     "found": 38,
+     "named": 36
+    },
+    "holdout:akamai": {
+     "n": 2,
+     "found": 2,
+     "named": 2
+    },
+    "holdout:aws_waf": {
+     "n": 3,
+     "found": 3,
+     "named": 3
+    },
+    "holdout:cloudflare": {
+     "n": 8,
+     "found": 8,
+     "named": 8
+    },
+    "holdout:datadome": {
+     "n": 3,
+     "found": 3,
+     "named": 3
+    },
+    "holdout:imperva": {
+     "n": 3,
+     "found": 3,
+     "named": 3
+    },
+    "holdout:kasada": {
+     "n": 1,
+     "found": 1,
+     "named": 1
+    },
+    "holdout:perimeterx": {
+     "n": 2,
+     "found": 2,
+     "named": 2
+    },
+    "holdout:unknown": {
+     "n": 7,
+     "found": 7,
+     "named": 7
+    }
+   },
+   "wrong": [
+    {
+     "id": "gen_realish2_amazon_dogs_503",
+     "split": "dev",
+     "group": "positive",
+     "status": 503,
+     "expected": "unknown",
+     "expected_kind": "block",
+     "predicted": "none",
+     "predicted_kind": "none",
+     "evidence": ""
+    },
+    {
+     "id": "gen_realish2_azure_appgw_waf_403",
+     "split": "dev",
+     "group": "positive",
+     "status": 403,
+     "expected": "unknown",
+     "expected_kind": "block",
+     "predicted": "none",
+     "predicted_kind": "none",
+     "evidence": ""
+    },
+    {
+     "id": "gen_realish2_generic_waf_vi_403",
+     "split": "dev",
+     "group": "positive",
+     "status": 403,
+     "expected": "unknown",
+     "expected_kind": "block",
+     "predicted": "none",
+     "predicted_kind": "none",
+     "evidence": ""
+    },
+    {
+     "id": "gen_realish2_google_cloud_armor_403",
+     "split": "dev",
+     "group": "positive",
+     "status": 403,
+     "expected": "unknown",
+     "expected_kind": "block",
+     "predicted": "none",
+     "predicted_kind": "none",
+     "evidence": ""
+    },
+    {
+     "id": "gen_realish2_shopify_checkpoint_429_cf",
+     "split": "dev",
+     "group": "positive",
+     "status": 429,
+     "expected": "unknown",
+     "expected_kind": "captcha",
+     "predicted": "cloudflare",
+     "predicted_kind": "captcha",
+     "evidence": "CAPTCHA widget is the whole page on HTTP 429"
+    },
+    {
+     "id": "gen_realish_amazon_robot_check_200",
+     "split": "dev",
+     "group": "positive",
+     "status": 200,
+     "expected": "unknown",
+     "expected_kind": "captcha",
+     "predicted": "aws_waf",
+     "predicted_kind": "captcha",
+     "evidence": "AWS WAF marker on HTTP 200"
+    }
+   ],
+   "detector": "diagnose_block",
+   "ms_per_page": 0.323,
+   "errors": []
+  }
+ }
+}

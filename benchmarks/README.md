@@ -1,12 +1,12 @@
 # OmniScrape benchmarks
 
 A reproducible harness that compares OmniScrape with other scraping and extraction tools. The README's
-numbers come from here. The run it cites is committed in
-[`published/2026-12-11-rival-recheck/`](published/2026-12-11-rival-recheck/) (run `20261211-163036-rival-recheck`,
-measured at commit `215967f` plus uncommitted release fixes, `git_dirty: true`). The 0.1.0 release run is kept in
-[`published/2026-11-27-release/`](published/2026-11-27-release/) and the earlier run of that day in
-[`published/2026-11-27/`](published/2026-11-27/) for comparison. Numbers from different runs and machines are not
-directly comparable.
+numbers come from here. The runs it cites are committed in
+[`published/2026-12-22-release-0.3.0/`](published/2026-12-22-release-0.3.0/), measured at commit `c95edf3` with a clean tree:
+`scoreboard.json` / `scoreboard.txt` (run `20261222-171803-scoreboard-0.3.0`, head to head, 5 runs per tool taking turns) and one
+JSON file per suite (run `20261222-165833-0.3.0`, all tools). Older results stay for comparison:
+[`2026-12-11-rival-recheck`](published/2026-12-11-rival-recheck/), [`2026-11-27-release`](published/2026-11-27-release/) and
+[`2026-11-27`](published/2026-11-27/). Numbers from different runs and machines are not directly comparable.
 
 ## What is measured
 
@@ -17,22 +17,20 @@ directly comparable.
 | `extract` | Product and article field extraction F1 over 126 pages | OmniScrape, Trafilatura (article metadata only) |
 | `markdown` | Main-content Markdown F1 and boilerplate leakage over 66 pages | OmniScrape, Trafilatura, Crawl4AI (raw and fit Markdown), markdownify, html2text |
 | `render` | JavaScript-rendered pages per second, 60 pages | OmniScrape (shared and isolated contexts), Scrapling, Crawl4AI |
-| `crawl` | Full crawl of a local 300-page site; coverage, duplicates and robots violations counted server-side. Since the published run it also reports cold start (with import) and steady speed (3,000 pages, timed on the server) | OmniScrape, Scrapling, Scrapy, Crawlee, Crawl4AI (timed out) |
-| `crawl_multi` | Four local sites, one slow: total time, when the three fast ones were finished, and the order of requests | not in the published run |
-| `crawl_js` | Share of the content and links that exist only after a script ran | not in the published run |
-| `crawl_resume` | Crawl killed half-way and started again: pages lost and pages fetched twice | not in the published run |
-| `crawl_focus` | Pages fetched to find 20 pages about one topic, hidden among nine others | not in the published run |
-| `crawl_proxy` | A list of pages through 10 local forwarding proxies with made-up credentials, 3 dead and 2 slow: pages delivered | not in the published run |
+| `crawl` | Full crawl of a local 300-page site; coverage, duplicates and robots violations counted server-side. It reports cold start (with import) and steady speed (3,000 pages, timed on the server) | OmniScrape, Scrapling, Scrapy, Crawlee, Crawl4AI |
+| `crawl_multi` | Four local sites, one slow: total time, when the three fast ones were finished, and the order of requests | OmniScrape, Scrapling, Crawl4AI |
+| `crawl_js` | Share of the content and links that exist only after a script ran | OmniScrape, Scrapling, Crawl4AI |
+| `crawl_resume` | Crawl killed half-way and started again: pages lost and pages fetched twice | OmniScrape, Scrapling, Crawl4AI |
+| `crawl_focus` | Pages fetched to find 20 pages about one topic, hidden among nine others | OmniScrape, Scrapling, Crawl4AI |
+| `crawl_proxy` | A list of pages through 10 local forwarding proxies with made-up credentials, 3 dead and 2 slow: pages delivered | OmniScrape, Scrapling, Crawl4AI |
 | `live` | Short crawls of `quotes.toscrape.com` and `books.toscrape.com` (needs internet) | OmniScrape, Scrapling, Scrapy, Crawlee |
 | `listing` | Zero-config listing extraction on messy pages: heavy navigation, sponsored strips, table rows, ads mixed into the list. Exact item count, item F1, link and price accuracy, share of page chrome reported as items. Self-benchmark (generated pages plus toscrape snapshots); tune on `dev`, report `holdout` | OmniScrape |
 | `render_detect` | Does the tool know when a page needs JavaScript? Recall on client-rendered shells against the share of static pages wrongly sent to a browser. Self-benchmark for the generated kinds; the real `quotes.toscrape.com/js/` page is included | OmniScrape |
 | `defense_detect` | Does the tool recognise an anti-bot block, challenge or CAPTCHA, and only those? Blocked precision and recall, vendor accuracy, and false positives on look-alikes (CAPTCHA forms, articles about CAPTCHAs, pages carrying a vendor's tag or CDN headers) and on every static, grid and render corpus page. Self-benchmark on hand-written pages (tune on `dev`, report `holdout`) | OmniScrape |
 
-In the published run every competitor ran through its default adapter, untuned, and the Crawl4AI crawl worker hit the
-harness's 900 s timeout; that is a harness timeout with the default adapter, not a statement about Crawl4AI's
-real-world crawl speed, so the README marks it "timed out" and does not rank it. The adapters have since moved to the
-fast settings listed under [Rival settings](#rival-settings). markdownify, html2text
-and Crawl4AI's raw Markdown convert the whole page by design and serve as baselines.
+Rivals run with the fast settings listed under [Rival settings](#rival-settings). In the older published runs (before 0.3.0) they
+used their default adapters, and Crawl4AI's crawl worker hit the harness's 900 s timeout. markdownify, html2text and Crawl4AI's raw
+Markdown convert the whole page by design and serve as baselines.
 
 ## Scoreboard: win / tie / lose
 
@@ -82,7 +80,7 @@ tier is.
 | Focused crawl | `BestFirstCrawlingStrategy` + `KeywordRelevanceScorer`, `batch_size` = concurrency, streaming dispatcher without the limiter or memory gate | `Request.priority` = keywords in the address | breadth first (no best-first crawl yet) |
 | Proxies | `proxy_config` list (its fallback chain), HTTP strategy, one config copy per page | `FetcherSession(proxy_rotator=ProxyRotator(...), retries=10, retry_delay=0)` | `ProxyPoolManager`, `retries=9`, `retry_delay=0` |
 
-**Why Crawl4AI once rendered 0.35 pages/s (and 6.13 in the published run).** `arun_many` uses
+**Why Crawl4AI once rendered 0.35 pages/s (and 6.13 in the 2026-12-11 run).** `arun_many` uses
 `MemoryAdaptiveDispatcher` by default. It stops starting pages while the **whole machine** uses 90% of its memory or
 more, and resumes only below 85%, so on a 12.6 GB PC with about 2 GB free, its own browsers can push it over the line
 and it waits. Measured on 24 JavaScript pages: 8.7 to 9.1 pages/s with the default dispatcher at 88% memory in use,

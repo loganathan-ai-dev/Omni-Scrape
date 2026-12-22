@@ -1,0 +1,81 @@
+{
+ "suite": "crawl_proxy",
+ "params": {
+  "pages": 200,
+  "proxies": 10,
+  "dead": 3,
+  "slow": 2,
+  "slow_delay_s": 0.3,
+  "concurrency": 8,
+  "attempts_per_page": 10
+ },
+ "notes": [
+  "delivered = the site served the page to a live proxy and the tool handed it back with a 2xx status.",
+  "direct_requests counts requests that skipped the proxies (the real address would leak).",
+  "Every tool may try as many times per page as there are proxies, with no retry delay.",
+  "Plain HTTP for every tool: OmniScrape tier=1, Scrapling FetcherSession, Crawl4AI its HTTP strategy."
+ ],
+ "tools": {
+  "omniscrape": {
+   "ok": true,
+   "version": "0.3.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 45.2,
+   "rss_after_import_mb": 26.9,
+   "import_seconds": 0.0052,
+   "wall_seconds": 4.36,
+   "memory_sampled": true,
+   "source": "C:\\omni-lanes\\bench\\src\\omniscrape\\__init__.py",
+   "commit": "c95edf3",
+   "delivered_share": 1.0,
+   "delivered": 200,
+   "wanted": 200,
+   "direct_requests": 0,
+   "proxies_used": 7,
+   "seconds_server": 3.074,
+   "requests": 200,
+   "seconds": 3.637
+  },
+  "scrapling": {
+   "ok": true,
+   "version": "0.5.4",
+   "python": "3.12.13",
+   "where": "env:scrapling",
+   "peak_rss_mb": 60.1,
+   "rss_after_import_mb": 32.5,
+   "import_seconds": 0.2603,
+   "wall_seconds": 5.143,
+   "memory_sampled": true,
+   "commit": "c95edf3",
+   "delivered_share": 1.0,
+   "delivered": 200,
+   "wanted": 200,
+   "direct_requests": 0,
+   "proxies_used": 7,
+   "seconds_server": 3.086,
+   "requests": 200,
+   "seconds": 4.162
+  },
+  "crawl4ai": {
+   "ok": true,
+   "version": "0.9.6",
+   "python": "3.12.13",
+   "where": "env:crawl4ai",
+   "peak_rss_mb": 112.1,
+   "rss_after_import_mb": 102.3,
+   "import_seconds": 2.8838,
+   "wall_seconds": 12.647,
+   "memory_sampled": true,
+   "commit": "c95edf3",
+   "delivered_share": 1.0,
+   "delivered": 200,
+   "wanted": 200,
+   "direct_requests": 0,
+   "proxies_used": 1,
+   "seconds_server": 8.459,
+   "requests": 200,
+   "seconds": 8.906
+  }
+ }
+}

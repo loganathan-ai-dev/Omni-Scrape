@@ -5,12 +5,13 @@ These read files outside ``src/``, so they only run from a git checkout (the sdi
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLISHED = ROOT / "benchmarks" / "published" / "2026-12-11-rival-recheck"
+PUBLISHED = ROOT / "benchmarks" / "published" / "2026-12-22-release-0.3.0"
 README = ROOT / "README.md"
 
 pytestmark = pytest.mark.skipif(not (ROOT / "pyproject.toml").exists(), reason="needs a git checkout")
@@ -72,80 +73,110 @@ def test_distribution_name_and_single_version_source():
 
 
 # ------------------------------------------------------------------ README <-> published benchmark data
-def test_readme_benchmark_numbers_match_published_json():
-    readme = README.read_text(encoding="utf-8")
-    adaptive, parse, crawl = _load("adaptive"), _load("parse"), _load("crawl")
-    render, markdown, extract = _load("render"), _load("markdown"), _load("extract")
-    live = _load("live")
+# the rows of the main table: label -> the score in scoreboard.json
+MAIN_TABLE = {
+    "Parsing, pages per second": "parse: documents per second",
+    "Parsing, peak memory": "parse: peak memory",
+    "Self-healing selectors, recovered (1,377 broken)": "self-healing: broken selectors recovered",
+    "Self-healing, wrong element returned": "self-healing: wrong element returned",
+    "Self-healing, time per page": "self-healing: ms per changed page",
+    "Self-healing, peak memory": "self-healing: peak memory",
+    "Main-content Markdown, F1": "markdown: main-content F1",
+    "Main-content Markdown, boilerplate left in": "markdown: boilerplate leakage",
+    "Markdown, time per page": "markdown: ms per page",
+    "Markdown, peak memory": "markdown: peak memory",
+    "JavaScript rendering, pages per second": "JavaScript render: pages per second",
+    "JavaScript rendering, peak memory": "render: peak memory",
+    "Crawl with start-up, pages per second": "crawl, cold start: pages per second",
+    "Crawl at steady speed, pages per second": "crawl, steady: pages per second",
+    "Crawl, duplicate requests": "crawl: duplicate requests",
+    "Crawl of 3,000 pages, peak memory": "crawl, large: peak memory",
+    "Four sites, one slow: total time": "multi-site: total time",
+    "Four sites, one slow: fast sites done after": "multi-site: fast sites finished after",
+    "Crawl of a JavaScript site, time": "JavaScript crawl: time",
+    "Crawl of a JavaScript site, peak memory": "JavaScript crawl: peak memory",
+    "Killed and resumed, pages fetched twice": "resume after a kill: pages fetched twice",
+    "Crawl through 10 proxies (3 dead), time": "proxies: time",
+    "Pages needed to find 20 on one topic": "focused crawl: pages to find 20 relevant",
+}
+BENCHMARK_PAGES = [README, ROOT / "wiki" / "Benchmarks.md"]
 
-    omni, scrapling = adaptive["tools"]["omniscrape"], adaptive["tools"]["scrapling"]
-    assert omni["groups"]["all"]["recovered"] == omni["groups"]["all"]["n"] == 1377
-    assert f"{scrapling['groups']['all']['recovery_rate'] * 100:.1f}%" in readme  # 85.3%
-    assert str(scrapling["groups"]["all"]["wrong"]) in readme  # 202
-    assert f"{omni['ms_per_page_variant']:.1f}" in readme and f"{scrapling['ms_per_page_variant']:.1f}" in readme
 
-    for tool in ("omniscrape", "scrapling"):
-        assert f"{parse['tools'][tool]['docs_per_sec']:.1f}" in readme
-        assert f"{crawl['tools'][tool]['pages_per_sec']:.1f}" in readme
-        assert f"{adaptive['tools'][tool]['rss_after_import_mb']:.1f}" in readme
-    assert f"{render['tools']['omniscrape-isolated']['pages_per_sec']:.2f}" in readme
-    assert f"{render['tools']['omniscrape']['pages_per_sec']:.2f}" in readme
-    assert f"{render['tools']['scrapling']['pages_per_sec']:.2f}" in readme
+def _same(cell: str, value: float) -> bool:
+    """``cell`` shows ``value``, rounded to the digits it has (a percentage is a share)."""
+    number = re.search(r"[\d,]+(?:\.\d+)?", cell).group().replace(",", "")
+    digits = len(number.partition(".")[2])
+    return abs(float(number) - value * (100 if "%" in cell else 1)) <= 0.51 * 10**-digits
 
-    for target in ("books", "quotes"):
-        for tool in ("omniscrape", "scrapling"):
-            assert f"{live['tools'][tool]['targets'][target]['pages_per_sec']:.2f}" in readme
 
+@pytest.mark.parametrize("page", BENCHMARK_PAGES, ids=lambda p: p.name)
+def test_the_main_benchmark_table_matches_the_scoreboard(page):
+    text = page.read_text(encoding="utf-8")
+    board = _load("scoreboard")
+    rows = {(r["score"], r["rival"].split("-")[0]): r for r in board["rows"]}
+    seen = set()
+    for label, score in MAIN_TABLE.items():
+        found = re.findall(rf"^\| {re.escape(label)} \| (.+?) \| (.+?) \| (.+?) \|$", text, re.M)
+        assert len(found) == 1, label
+        ours, *theirs = found[0]
+        results = [rows[score, "scrapling"], rows[score, "crawl4ai"]]
+        assert _same(ours, results[0]["ours"]), label
+        for cell, row in zip(theirs, results, strict=True):
+            seen.add((score, row["rival"]))
+            if row["verdict"] == "not supported":
+                assert cell == "not offered", label
+                continue
+            assert _same(cell, row["theirs"]), (label, row["rival"])
+            assert cell.startswith("**") == (row["verdict"] == "lose") and cell.endswith("(tie)") == (row["verdict"] == "tie"), label
+        verdicts = {r["verdict"] for r in results} - {"not supported"}
+        assert ours.startswith("**") == (verdicts == {"win"}), label
+    total = board["summary"]
+    assert f"**{total['win']} wins, {total['tie']} ties, {total['lose']} losses**" in text
+    # a loss that the table leaves out has to be named in the text
+    hidden = {r["score"] for r in board["rows"] if r["verdict"] == "lose" and (r["score"], r["rival"]) not in seen}
+    assert hidden <= {"focused crawl: found in the first quarter"} and "a second measure of focused crawling, which is a loss to both" in text
+
+
+@pytest.mark.parametrize("page", BENCHMARK_PAGES, ids=lambda p: p.name)
+def test_the_benchmark_pages_cite_the_published_runs(page):
+    text = page.read_text(encoding="utf-8")
+    for name in ("meta", "scoreboard"):
+        run = _load(name)
+        assert f"`{run['run_id']}`" in text and f"`{run['machine']['git_commit']}`" in text
+        assert run["machine"]["git_dirty"] is False and run["quick"] is False
+    assert f"benchmarks/published/{PUBLISHED.name}/" in text
+
+
+@pytest.mark.parametrize("page", BENCHMARK_PAGES, ids=lambda p: p.name)
+def test_the_other_benchmark_tables_match_the_published_json(page):
+    text = page.read_text(encoding="utf-8")
+    parse, markdown, extract, crawl, live, adaptive = (
+        _load(n)["tools"] for n in ("parse", "markdown", "extract", "crawl", "live", "adaptive"))
+    ours = f"{parse['omniscrape']['docs_per_sec']:,.1f}"
+    for tool, name in (("selectolax", "selectolax {}"), ("lxml", "lxml {}"), ("parsel", "parsel {}"),
+                       ("bs4-lxml", "BeautifulSoup {} + lxml"), ("bs4-html.parser", "BeautifulSoup {} + html.parser")):
+        shown = name.format(parse[tool]["version"])
+        assert f"| Parsing, 143 pages | Pages per second | {shown} | {parse[tool]['docs_per_sec']:,.1f} | {ours} |" in text, tool
+    for tool, name in (("trafilatura", "Trafilatura {}"), ("crawl4ai", "Crawl4AI {}, raw Markdown"), ("markdownify", "markdownify {}"),
+                       ("html2text", "html2text {}")):
+        f1 = markdown[tool]["groups"]["all"]["f1"]
+        assert f"| {name.format(markdown[tool]['version'])} | {f1:.4f} | {markdown['omniscrape']['groups']['all']['f1']:.4f} |" in text, tool
+    for tool in ("scrapy", "crawlee"):
+        c = crawl[tool]
+        assert c["ok"] and f"{c['cold_pages_per_sec']:.1f} \u00b7 {c['steady_pages_per_sec']:.1f} \u00b7 {c['peak_rss_mb']} MB" in text, tool
+    for tool in ("omniscrape", "scrapling", "scrapy", "crawlee"):
+        quotes, books = (live[tool]["targets"][t]["pages_per_sec"] for t in ("quotes", "books"))
+        assert f"{quotes:.2f} / {books:.2f}" in text, tool
     for tool in ("omniscrape", "trafilatura"):
-        assert f"{markdown['tools'][tool]['groups']['all']['f1']:.4f}" in readme
-        assert f"{markdown['tools'][tool]['groups']['holdout']['f1']:.4f}" in readme
-        assert f"{extract['tools'][tool]['groups']['all:article']['f1']:.4f}" in readme
-    assert f"{extract['tools']['omniscrape']['groups']['all:product']['f1']:.3f}" in readme
-    assert f"{markdown['tools']['omniscrape']['groups']['all']['leakage'] * 100:.2f}%" in readme
-    assert f"{markdown['tools']['trafilatura']['groups']['all']['leakage'] * 100:.2f}%" in readme
-
-
-def test_readme_cites_the_published_run():
-    readme = README.read_text(encoding="utf-8")
-    machine = _load("meta")["machine"]
-    assert _load("meta")["run_id"] in readme
-    assert f"`{machine['git_commit']}`" in readme
-    assert machine["git_dirty"] is True and "git_dirty" in readme
-    assert f"benchmarks/published/{PUBLISHED.name}/" in readme
-
-
-def test_readme_other_tool_numbers_match_published_json():
-    readme = README.read_text(encoding="utf-8")
-    parse, markdown, render = _load("parse"), _load("markdown"), _load("render")
-    crawl, live = _load("crawl"), _load("live")
-
-    for tool in ("selectolax", "lxml", "parsel", "bs4-lxml", "bs4-html.parser"):
-        assert f"{parse['tools'][tool]['docs_per_sec']:.1f}" in readme, tool
-    assert f"selectolax {parse['tools']['selectolax']['version']}" in readme
-    assert f"lxml {parse['tools']['lxml']['version']}" in readme
-    assert f"parsel {parse['tools']['parsel']['version']}" in readme
-    assert f"BeautifulSoup {parse['tools']['bs4-lxml']['version']}" in readme
-
-    for tool in ("crawl4ai", "crawl4ai-fit", "markdownify", "html2text"):
-        assert f"{markdown['tools'][tool]['groups']['all']['f1']:.4f}" in readme, tool
-    assert f"markdownify {markdown['tools']['markdownify']['version']}" in readme
-    assert f"html2text {markdown['tools']['html2text']['version']}" in readme
-
-    assert f"{render['tools']['crawl4ai']['pages_per_sec']:.2f}" in readme
-    assert f"Crawl4AI {render['tools']['crawl4ai']['version']}" in readme
-
-    for tool, name in (("scrapy", "Scrapy"), ("crawlee", "Crawlee")):
-        c = crawl["tools"][tool]
-        assert c["ok"] and f"{name} {c['version']}" in readme
-        assert f"{c['pages_per_sec']:.1f} · {c['duplicate_requests']} · {c['peak_rss_mb']:.1f} MB" in readme
-        for target in ("quotes", "books"):
-            assert f"{live['tools'][tool]['targets'][target]['pages_per_sec']:.2f}" in readme
-
-    # Crawl4AI's crawl worker hit the harness timeout: it must be shown as timed out, never ranked by its partial speed.
-    c4 = crawl["tools"]["crawl4ai"]
-    assert not c4["ok"] and c4["error"].startswith("timeout after")
-    assert "| Crawl4AI " + c4.get("version", render["tools"]["crawl4ai"]["version"]) + " | timed out |" in readme
-    assert f"{c4['error'].split('after ')[1].rstrip('s')} s timeout" in readme
+        for group in ("all", "holdout", "handwritten"):
+            assert f"{markdown[tool]['groups'][group]['f1']:.4f}" in text, (tool, group)
+        assert f"{markdown[tool]['groups']['all']['leakage'] * 100:.2f}%" in text
+        articles = [extract[tool]["groups"][g]["f1"] for g in ("all:article", "holdout:article")]
+        assert f"{articles[0]:.4f} / {articles[1]:.4f}" in text, tool
+    for group, result in adaptive["scrapling"]["groups"].items():
+        if group.startswith("mutation:"):
+            assert adaptive["omniscrape"]["groups"][group]["recovery_rate"] == 1.0
+            assert f"| 100% | {result['recovery_rate'] * 100:.1f}%".removesuffix(".0%").removesuffix("%") in text, group
 
 
 def test_readme_has_no_stale_install_instructions():
