@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "next_data_shell",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://next-data-shell.bench.local/gen_next_data_shell_00"
+}

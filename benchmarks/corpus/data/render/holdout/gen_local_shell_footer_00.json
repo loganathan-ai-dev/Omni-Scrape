@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "local_shell_footer",
+ "needs_js": true,
+ "split": "holdout",
+ "url": "https://local-shell-footer.bench.local/gen_local_shell_footer_00"
+}

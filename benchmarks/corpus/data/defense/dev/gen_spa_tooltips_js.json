@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_spa_tooltips_js",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://spa-tooltips-js.bench.local/",
+ "note": "an app shell loading tooltips.js (ends in 'ips.js' but is not Kasada)"
+}

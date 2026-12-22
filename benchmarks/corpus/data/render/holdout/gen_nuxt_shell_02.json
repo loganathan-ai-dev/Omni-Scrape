@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "nuxt_shell",
+ "needs_js": true,
+ "split": "holdout",
+ "url": "https://nuxt-shell.bench.local/gen_nuxt_shell_02"
+}

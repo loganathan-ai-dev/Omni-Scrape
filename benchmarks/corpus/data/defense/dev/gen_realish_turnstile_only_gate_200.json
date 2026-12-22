@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish_turnstile_only_gate_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8",
+  "server": "nginx"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "captcha",
+ "url": "https://turnstile-only-gate-200.bench.local/",
+ "note": "site-own gate built on Turnstile, served 200",
+ "source": "realish"
+}

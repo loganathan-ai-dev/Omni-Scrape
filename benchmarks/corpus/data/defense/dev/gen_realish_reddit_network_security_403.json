@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_reddit_network_security_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html; charset=utf-8",
+  "server": "snooserv",
+  "x-reddit-loid": ""
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://reddit-network-security-403.bench.local/",
+ "note": "a sign-in link sits next to the denial",
+ "source": "realish"
+}

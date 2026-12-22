@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://upper-unquoted-mount.bench.local/gen_realish_upper_unquoted_mount"
+}

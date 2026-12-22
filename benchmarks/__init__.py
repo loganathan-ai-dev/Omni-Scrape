@@ -8,6 +8,9 @@ Compares OmniScrape against other scraping tools on reproducible suites:
 * adaptive  - selector recovery after DOM mutations
 * crawl     - local test site: throughput, coverage, robots compliance, retries
 * live      - polite crawl of public scraping sandboxes (toscrape.com)
+* crawl_*   - crawl lab: several sites, JavaScript, resume after a kill, focused crawl, proxies
+
+``python -m benchmarks scoreboard`` prints win / tie / lose against Scrapling and Crawl4AI.
 
 Run ``python -m benchmarks --help``. This package must not import omniscrape or any tool at
 module level: workers run inside each tool's isolated environment.

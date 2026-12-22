@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_datadome_429_rt_c_page",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "datadome",
+ "status": 429,
+ "headers": {
+  "content-type": "text/html;charset=utf-8",
+  "x-datadome": "protected",
+  "server": "nginx"
+ },
+ "blocked": true,
+ "system": "datadome",
+ "kind": "captcha",
+ "url": "https://datadome-429-rt-c-page.bench.local/",
+ "note": "DataDome captcha page on 429",
+ "source": "realish2"
+}

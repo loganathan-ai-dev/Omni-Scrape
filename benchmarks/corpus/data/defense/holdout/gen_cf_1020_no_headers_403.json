@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_cf_1020_no_headers_403",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "block",
+ "url": "https://cf-1020-no-headers-403.bench.local/",
+ "note": "error 1020 with no Cloudflare headers, only the content-type survived"
+}

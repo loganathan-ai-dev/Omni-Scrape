@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_imperva_error15_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "imperva",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html",
+  "x-cdn": "Imperva",
+  "x-iinfo": "8-7766554-0 0NNN RT(1766308442000 4) q(0 -1 -1 0) r(0 -1)"
+ },
+ "blocked": true,
+ "system": "imperva",
+ "kind": "block",
+ "url": "https://imperva-error15-403.bench.local/",
+ "note": "Imperva Error 15",
+ "source": "realish2"
+}

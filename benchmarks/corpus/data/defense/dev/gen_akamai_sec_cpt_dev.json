@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_akamai_sec_cpt_dev",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "akamai",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html"
+ },
+ "blocked": true,
+ "system": "akamai",
+ "kind": "challenge",
+ "url": "https://akamai-sec-cpt-dev.bench.local/",
+ "note": "Akamai sec-cpt, different markup, no Akamai header"
+}

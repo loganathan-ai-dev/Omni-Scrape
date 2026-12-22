@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_imperva_extra_check_200",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "imperva",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html"
+ },
+ "blocked": true,
+ "system": "imperva",
+ "kind": "challenge",
+ "url": "https://imperva-extra-check-200.bench.local/",
+ "note": "extra security check, no 'Pardon Our Interruption' wording"
+}

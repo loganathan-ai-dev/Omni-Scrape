@@ -127,16 +127,28 @@ def _price_text(el: Any) -> str:
         text = joined
 
 
-def _in_repeated_block(el: Any, levels: int = 5, min_repeats: int = 3) -> bool:
-    """True if el sits inside a run of look-alike siblings (product cards, carousels, grids)."""
+def _in_repeated_block(el: Any, levels: int = 5, min_repeats: int = 3,
+                       cache: Optional[dict[Any, dict[tuple[str, str], int]]] = None) -> bool:
+    """True if el sits inside a run of look-alike siblings (product cards, carousels, grids).
+
+    ``cache`` maps a parent element to the count of its children per (tag, class): on a page of hundreds of cards the
+    siblings of every price candidate would otherwise be counted again for each of them."""
     node = el
     for _ in range(levels):
         parent = node.getparent()
         if parent is None:
             return False
-        key = (node.tag, node.get("class", ""))
-        same = sum(1 for sib in parent if isinstance(sib.tag, str) and (sib.tag, sib.get("class", "")) == key)
-        if same >= min_repeats and node.tag not in ("tr", "td", "li", "p", "span", "option", "body", "html"):
+        counts = cache.get(parent) if cache is not None else None
+        if counts is None:
+            counts = {}
+            for sib in parent:
+                if isinstance(sib.tag, str):
+                    k = (sib.tag, sib.get("class", ""))
+                    counts[k] = counts.get(k, 0) + 1
+            if cache is not None:
+                cache[parent] = counts
+        if counts.get((node.tag, node.get("class", "")), 0) >= min_repeats and node.tag not in (
+                "tr", "td", "li", "p", "span", "option", "body", "html"):
             return True
         node = parent
     return False
@@ -167,10 +179,11 @@ def _float(value: Any) -> Optional[float]:
 
 
 class ProductExtractor:
-    def __init__(self, root: Any, url: str, structured: dict[str, Any]):
+    def __init__(self, root: Any, url: str, structured: dict[str, Any], dom_fallback: bool = True):
         self.root = root
         self.url = url
         self.s = structured
+        self.dom_fallback = dom_fallback
         self.data: dict[str, Any] = {"metadata": {"sources": {}}}
 
     def put(self, key: str, value: Any, source: str) -> None:
@@ -380,6 +393,7 @@ class ProductExtractor:
 
     def _best_price(self, order: dict[Any, int], title_pos: int, nodes: Optional[list[Any]] = None) -> Optional[tuple[float, Optional[str]]]:
         candidates = []
+        sibling_counts: dict[Any, dict[tuple[str, str], int]] = {}
         walk = nodes if nodes is not None else _pruned_nodes(self.root)
         for el in walk:
             if len(el) > 12:
@@ -417,7 +431,7 @@ class ProductExtractor:
                     score -= 45
                 if BAD_SECTION.search(anc):
                     score -= 50
-                if _in_repeated_block(el):
+                if _in_repeated_block(el, cache=sibling_counts):
                     score -= 40
                 if PRODUCT_AREA.search(anc):
                     score += 10
@@ -463,7 +477,8 @@ class ProductExtractor:
         self.from_structured()
         self.from_meta()
         self.from_embedded_json()
-        self.heuristics()
+        if self.dom_fallback:
+            self.heuristics()
         if not self.data.get("title"):
             return None
         if self.data.get("currency"):
@@ -486,6 +501,8 @@ class ProductExtractor:
         )
 
 
-def extract_product(html_or_root: Union[str, Any], url: str = "", structured: Optional[dict[str, Any]] = None) -> Optional[Product]:
+def extract_product(html_or_root: Union[str, Any], url: str = "", structured: Optional[dict[str, Any]] = None,
+                    dom_fallback: bool = True) -> Optional[Product]:
+    """``dom_fallback=False`` reads structured data, meta tags and embedded JSON only (no guessing from the DOM)."""
     root = as_root(html_or_root)
-    return ProductExtractor(root, url, structured or extract_structured(root, url)).build()
+    return ProductExtractor(root, url, structured or extract_structured(root, url), dom_fallback).build()

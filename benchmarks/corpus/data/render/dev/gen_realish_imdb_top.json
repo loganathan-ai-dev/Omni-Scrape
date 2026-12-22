@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://imdb-top.bench.local/gen_realish_imdb_top"
+}

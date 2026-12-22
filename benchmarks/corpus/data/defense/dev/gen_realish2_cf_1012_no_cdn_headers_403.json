@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_cf_1012_no_cdn_headers_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html",
+  "via": "1.1 corp-proxy"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "block",
+ "url": "https://cf-1012-no-cdn-headers-403.bench.local/",
+ "note": "1012 behind a corporate proxy that strips server/cf-ray",
+ "source": "realish2"
+}

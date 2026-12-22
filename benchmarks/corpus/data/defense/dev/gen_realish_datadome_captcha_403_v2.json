@@ -1,0 +1,21 @@
+{
+ "type": "defense",
+ "id": "gen_realish_datadome_captcha_403_v2",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "datadome",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html;charset=utf-8",
+  "x-datadome": "protected",
+  "x-dd-b": "1",
+  "set-cookie": "datadome=4Fq~abc; Max-Age=31536000; Domain=.example.fr; Path=/; Secure; SameSite=Lax",
+  "server": "nginx"
+ },
+ "blocked": true,
+ "system": "datadome",
+ "kind": "captcha",
+ "url": "https://datadome-captcha-403-v2.bench.local/",
+ "note": "",
+ "source": "realish"
+}

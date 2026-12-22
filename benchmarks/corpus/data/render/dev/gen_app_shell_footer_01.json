@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "app_shell_footer",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://app-shell-footer.bench.local/gen_app_shell_footer_01"
+}

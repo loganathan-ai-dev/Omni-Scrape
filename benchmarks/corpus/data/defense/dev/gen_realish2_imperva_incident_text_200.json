@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_imperva_incident_text_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "imperva",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html",
+  "x-cdn": "Imperva",
+  "x-iinfo": "14-9123456-0 0NNN RT(1766308442123 0) q(0 -1 -1 -1) r(0 -1)"
+ },
+ "blocked": true,
+ "system": "imperva",
+ "kind": "block",
+ "url": "https://imperva-incident-text-200.bench.local/",
+ "note": "classic text-only incident page on a 200",
+ "source": "realish2"
+}

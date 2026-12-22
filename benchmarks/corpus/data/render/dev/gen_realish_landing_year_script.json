@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://landing-year-script.bench.local/gen_realish_landing_year_script"
+}

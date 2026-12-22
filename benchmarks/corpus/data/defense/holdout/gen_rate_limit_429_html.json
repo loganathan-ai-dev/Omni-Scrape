@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_rate_limit_429_html",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 429,
+ "headers": {
+  "retry-after": "300",
+  "content-type": "text/html"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://rate-limit-429-html.bench.local/",
+ "note": "rate limit from the origin, not an anti-bot block"
+}

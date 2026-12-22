@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://angular-cli.bench.local/gen_realish_angular_cli"
+}

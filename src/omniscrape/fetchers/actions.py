@@ -15,7 +15,10 @@ Actions are dicts::
 
 import asyncio
 import json
-from typing import Any, Optional
+from typing import Any, Awaitable, Callable, Optional
+
+from omniscrape.exceptions import PageActionError
+from omniscrape.fetchers.cookies import jar_from_browser
 
 SETTLE_JS = """
 (args) => new Promise((resolve) => {
@@ -53,7 +56,8 @@ async def infinite_scroll(page: Any, max_scrolls: int = 10, pause_ms: int = 400)
     return max_scrolls
 
 
-async def run_actions(page: Any, actions: list[dict[str, Any]], timeout_ms: int = 15000) -> dict[str, Any]:
+async def run_actions(page: Any, actions: list[dict[str, Any]], timeout_ms: int = 15000,
+                      evaluate_kwargs: Optional[dict[str, Any]] = None) -> dict[str, Any]:
     """Run actions in order. Returns {"log": [...], "screenshots": [bytes], "snapshots": [html], "results": [...]}."""
     out: dict[str, Any] = {"log": [], "screenshots": [], "snapshots": [], "results": []}
     for i, action in enumerate(actions):
@@ -89,7 +93,7 @@ async def run_actions(page: Any, actions: list[dict[str, Any]], timeout_ms: int 
                 else:
                     await page.wait_for_timeout(int(action.get("milliseconds", 500)))
             elif kind in ("evaluate", "execute_javascript", "js"):
-                out["results"].append(await page.evaluate(action["script"]))
+                out["results"].append(await page.evaluate(action["script"], **(evaluate_kwargs or {})))
             elif kind == "screenshot":
                 out["screenshots"].append(await page.screenshot(full_page=bool(action.get("full_page", True))))
             elif kind == "scrape":
@@ -140,8 +144,15 @@ async def run_playwright_fetch(
     pdf: bool = False,
     headless: bool = True,
     capture_network: bool = False,
+    page_action: Optional[Callable[[Any], Awaitable[Any]]] = None,
+    evaluate_kwargs: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
-    """Shared page navigation, readiness settle, action execution and artifact capture."""
+    """Shared page navigation, readiness settle, action execution and artifact capture.
+
+    ``page_action``: an async callable that receives the Playwright page after load, for steps the declarative
+    ``actions`` cannot express (set a delivery location, accept a dialog). Its return value is appended to
+    ``action_results``; the page is settled again afterwards. ``evaluate_kwargs`` are passed to ``page.evaluate`` for the
+    caller's ``evaluate`` actions only (patchright runs scripts in an isolated world unless ``isolated_context=False``)."""
     on_response = None
     captured: list[dict[str, Any]] = []
     if capture_network:
@@ -156,7 +167,13 @@ async def run_playwright_fetch(
         if wait_for:
             await page.wait_for_selector(wait_for, timeout=ms)
         await settle(page, settle_ms, max_settle_ms)
-        action_out = await run_actions(page, actions, ms) if actions else {"log": [], "screenshots": [], "results": []}
+        action_out = await run_actions(page, actions, ms, evaluate_kwargs) if actions else {"log": [], "screenshots": [], "results": []}
+        if page_action is not None:
+            try:
+                action_out["results"].append(await page_action(page))
+            except Exception as exc:
+                raise PageActionError(f"page_action failed: {type(exc).__name__}: {exc}") from exc
+            await settle(page, settle_ms, max_settle_ms)
         if screenshot or (pdf and headless):
             content = await page.content()
             shot = await page.screenshot(full_page=full_page) if screenshot else None
@@ -181,6 +198,7 @@ async def run_playwright_fetch(
             "headers": resp_headers,
             "html": content,
             "cookies": {c["name"]: c["value"] for c in raw_cookies},
+            "cookie_jar": jar_from_browser(raw_cookies),
             "screenshot": shot,
             "pdf": pdf_bytes,
             "network": captured,

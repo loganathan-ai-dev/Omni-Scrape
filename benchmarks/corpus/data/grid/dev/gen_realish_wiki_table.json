@@ -1,0 +1,229 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "wiki_table",
+ "url": "https://wiki_table.bench.local/gen_realish_wiki_table",
+ "n_items": 40,
+ "items": [
+  {
+   "title": "Country 0"
+  },
+  {
+   "title": "Country 1"
+  },
+  {
+   "title": "Country 2"
+  },
+  {
+   "title": "Country 3"
+  },
+  {
+   "title": "Country 4"
+  },
+  {
+   "title": "Country 5"
+  },
+  {
+   "title": "Country 6"
+  },
+  {
+   "title": "Country 7"
+  },
+  {
+   "title": "Country 8"
+  },
+  {
+   "title": "Country 9"
+  },
+  {
+   "title": "Country 10"
+  },
+  {
+   "title": "Country 11"
+  },
+  {
+   "title": "Country 12"
+  },
+  {
+   "title": "Country 13"
+  },
+  {
+   "title": "Country 14"
+  },
+  {
+   "title": "Country 15"
+  },
+  {
+   "title": "Country 16"
+  },
+  {
+   "title": "Country 17"
+  },
+  {
+   "title": "Country 18"
+  },
+  {
+   "title": "Country 19"
+  },
+  {
+   "title": "Country 20"
+  },
+  {
+   "title": "Country 21"
+  },
+  {
+   "title": "Country 22"
+  },
+  {
+   "title": "Country 23"
+  },
+  {
+   "title": "Country 24"
+  },
+  {
+   "title": "Country 25"
+  },
+  {
+   "title": "Country 26"
+  },
+  {
+   "title": "Country 27"
+  },
+  {
+   "title": "Country 28"
+  },
+  {
+   "title": "Country 29"
+  },
+  {
+   "title": "Country 30"
+  },
+  {
+   "title": "Country 31"
+  },
+  {
+   "title": "Country 32"
+  },
+  {
+   "title": "Country 33"
+  },
+  {
+   "title": "Country 34"
+  },
+  {
+   "title": "Country 35"
+  },
+  {
+   "title": "Country 36"
+  },
+  {
+   "title": "Country 37"
+  },
+  {
+   "title": "Country 38"
+  },
+  {
+   "title": "Country 39"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/w0",
+  "/w1",
+  "/w10",
+  "/w11",
+  "/w12",
+  "/w13",
+  "/w14",
+  "/w2",
+  "/w3",
+  "/w4",
+  "/w5",
+  "/w6",
+  "/w7",
+  "/w8",
+  "/w9",
+  "/wiki/Country_0",
+  "/wiki/Country_1",
+  "/wiki/Country_10",
+  "/wiki/Country_11",
+  "/wiki/Country_12",
+  "/wiki/Country_13",
+  "/wiki/Country_14",
+  "/wiki/Country_15",
+  "/wiki/Country_16",
+  "/wiki/Country_17",
+  "/wiki/Country_18",
+  "/wiki/Country_19",
+  "/wiki/Country_2",
+  "/wiki/Country_20",
+  "/wiki/Country_21",
+  "/wiki/Country_22",
+  "/wiki/Country_23",
+  "/wiki/Country_24",
+  "/wiki/Country_25",
+  "/wiki/Country_26",
+  "/wiki/Country_27",
+  "/wiki/Country_28",
+  "/wiki/Country_29",
+  "/wiki/Country_3",
+  "/wiki/Country_30",
+  "/wiki/Country_31",
+  "/wiki/Country_32",
+  "/wiki/Country_33",
+  "/wiki/Country_34",
+  "/wiki/Country_35",
+  "/wiki/Country_36",
+  "/wiki/Country_37",
+  "/wiki/Country_38",
+  "/wiki/Country_39",
+  "/wiki/Country_4",
+  "/wiki/Country_5",
+  "/wiki/Country_6",
+  "/wiki/Country_7",
+  "/wiki/Country_8",
+  "/wiki/Country_9",
+  "/wiki/N0",
+  "/wiki/N1",
+  "/wiki/N10",
+  "/wiki/N11",
+  "/wiki/N12",
+  "/wiki/N13",
+  "/wiki/N14",
+  "/wiki/N15",
+  "/wiki/N16",
+  "/wiki/N17",
+  "/wiki/N18",
+  "/wiki/N19",
+  "/wiki/N2",
+  "/wiki/N20",
+  "/wiki/N21",
+  "/wiki/N22",
+  "/wiki/N23",
+  "/wiki/N24",
+  "/wiki/N25",
+  "/wiki/N26",
+  "/wiki/N27",
+  "/wiki/N28",
+  "/wiki/N29",
+  "/wiki/N3",
+  "/wiki/N30",
+  "/wiki/N31",
+  "/wiki/N32",
+  "/wiki/N33",
+  "/wiki/N34",
+  "/wiki/N35",
+  "/wiki/N36",
+  "/wiki/N37",
+  "/wiki/N38",
+  "/wiki/N39",
+  "/wiki/N4",
+  "/wiki/N5",
+  "/wiki/N6",
+  "/wiki/N7",
+  "/wiki/N8",
+  "/wiki/N9"
+ ]
+}

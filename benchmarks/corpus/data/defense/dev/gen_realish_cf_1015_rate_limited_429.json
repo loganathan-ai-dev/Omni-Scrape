@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish_cf_1015_rate_limited_429",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 429,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8f3c2a1b9d4e7f60-FRA",
+  "content-type": "text/html; charset=UTF-8",
+  "retry-after": "60"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "rate_limit",
+ "url": "https://cf-1015-rate-limited-429.bench.local/",
+ "note": "real 1015 layout",
+ "source": "realish"
+}

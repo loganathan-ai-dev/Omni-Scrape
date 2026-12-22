@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_normal_page_cloudflare_headers",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8a3f2c1d4e5b6a70-LHR",
+  "cf-cache-status": "DYNAMIC",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://normal-page-cloudflare-headers.bench.local/",
+ "note": "ordinary page behind Cloudflare"
+}

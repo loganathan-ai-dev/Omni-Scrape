@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_cf_header_only_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 403,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8a3f2c1d4e5b6a70-LHR",
+  "content-type": "text/html; charset=UTF-8",
+  "cf-mitigated": "challenge"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "challenge",
+ "url": "https://cf-header-only-403.bench.local/",
+ "note": "no markers in the body: only cf-mitigated says challenge"
+}

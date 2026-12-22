@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_not_found_404_cf",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 404,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9b1e0a7c2d3f4a62-AMS",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://not-found-404-cf.bench.local/",
+ "note": "404 with Cloudflare headers"
+}

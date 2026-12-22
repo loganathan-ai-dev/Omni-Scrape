@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_article_about_cloudflare",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8a3f2c1d4e5b6a70-LHR",
+  "content-type": "text/html; charset=UTF-8",
+  "cf-cache-status": "HIT"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://article-about-cloudflare.bench.local/",
+ "note": "text about the challenge, not the challenge"
+}

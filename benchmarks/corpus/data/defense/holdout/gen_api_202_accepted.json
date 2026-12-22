@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_api_202_accepted",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 202,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9b1e0a7c2d3f4a63-AMS",
+  "content-type": "application/json"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://api-202-accepted.bench.local/",
+ "note": "a normal 202 from an API"
+}

@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "ssr_product_short",
+ "needs_js": false,
+ "split": "holdout",
+ "url": "https://ssr-product-short.bench.local/gen_ssr_product_short_01"
+}

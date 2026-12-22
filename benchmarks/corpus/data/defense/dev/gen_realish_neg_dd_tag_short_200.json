@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_dd_tag_short_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html",
+  "x-datadome": "protected",
+  "x-dd-b": "1"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-dd-tag-short-200.bench.local/",
+ "note": "DataDome tag on an allowed 200 (x-datadome header also on allowed responses in some integrations)",
+ "source": "realish"
+}

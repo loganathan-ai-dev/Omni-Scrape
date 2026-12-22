@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish_cf_managed_challenge_ja_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8",
+  "server": "cloudflare",
+  "cf-ray": "8f3c2a1b9d4e7f63-NRT",
+  "cross-origin-embedder-policy": "require-corp"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "challenge",
+ "url": "https://cf-managed-challenge-ja-403.bench.local/",
+ "note": "localised title; cf-mitigated header absent (older edge)",
+ "source": "realish"
+}

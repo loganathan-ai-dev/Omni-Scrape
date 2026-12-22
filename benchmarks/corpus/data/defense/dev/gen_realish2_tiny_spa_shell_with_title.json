@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_tiny_spa_shell_with_title",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://tiny-spa-shell-with-title.bench.local/",
+ "note": "tiny SPA shell (render-detector item a)",
+ "source": "realish2"
+}

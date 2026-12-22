@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_awswaf_405_challenge",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "aws_waf",
+ "status": 405,
+ "headers": {
+  "x-amzn-waf-action": "challenge",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "aws_waf",
+ "kind": "challenge",
+ "url": "https://awswaf-405-challenge.bench.local/",
+ "note": "405 challenge page"
+}

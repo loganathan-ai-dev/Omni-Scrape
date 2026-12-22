@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_cf_error_1020_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 403,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8a3f2c1d4e5b6a70-LHR",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "block",
+ "url": "https://cf-error-1020-403.bench.local/",
+ "note": "error 1020"
+}

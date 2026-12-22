@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_google_sorry_429",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 429,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8",
+  "server": "HTTP server (unknown)",
+  "x-xss-protection": "0"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "captcha",
+ "url": "https://google-sorry-429.bench.local/",
+ "note": "",
+ "source": "realish"
+}

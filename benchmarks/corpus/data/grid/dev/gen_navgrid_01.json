@@ -1,0 +1,485 @@
+{
+ "type": "grid",
+ "family": "shop",
+ "template": "navgrid",
+ "url": "https://navgrid.bench.local/gen_navgrid_01",
+ "n_items": 60,
+ "items": [
+  {
+   "title": "Altara Smart Rice Cooker R188",
+   "url": "/dp/0mvv6x8p",
+   "price": 166.85
+  },
+  {
+   "title": "Quorra Compact Kettle T678",
+   "url": "/dp/5vn6e9ej",
+   "price": 1311.66
+  },
+  {
+   "title": "Altara Ultralight Blender K165",
+   "url": "/dp/at9woxqu",
+   "price": 1847.39
+  },
+  {
+   "title": "Quorra Compact Rice Cooker T859",
+   "url": "/dp/25amnd3q",
+   "price": 180764.0
+  },
+  {
+   "title": "Altara Ultralight Rice Cooker K325",
+   "url": "/dp/yv2l232v",
+   "price": 1827.13
+  },
+  {
+   "title": "Nordvik Classic Water Bottle T735",
+   "url": "/dp/e0s613qp",
+   "price": 1360.78
+  },
+  {
+   "title": "Quorra Classic Headphones K379",
+   "url": "/dp/2lxl3ndv",
+   "price": 626.98
+  },
+  {
+   "title": "Tessaro Ergonomic Backpack M245",
+   "url": "/dp/vbkpil63",
+   "price": 43295.0
+  },
+  {
+   "title": "Altara Insulated Running Shoes R318",
+   "url": "/dp/pyqg0f0j",
+   "price": 1658.16
+  },
+  {
+   "title": "Tessaro Ultralight Rice Cooker R323",
+   "url": "/dp/9wc1qjp7",
+   "price": 429.16
+  },
+  {
+   "title": "Kestrel Premium Kettle K486",
+   "url": "/dp/6yxwrk2c",
+   "price": 1643.13
+  },
+  {
+   "title": "Altara Premium Headphones M231",
+   "url": "/dp/o1hlz2kk",
+   "price": 14019.0
+  },
+  {
+   "title": "Tessaro Premium Office Chair R179",
+   "url": "/dp/uxakk8f6",
+   "price": 2052.77
+  },
+  {
+   "title": "Oakhaven Classic Blender R760",
+   "url": "/dp/w0mobzqj",
+   "price": 706.65
+  },
+  {
+   "title": "Kestrel Ultralight Keyboard M794",
+   "url": "/dp/z5ksx5jy",
+   "price": 1398.75
+  },
+  {
+   "title": "Kestrel Ergonomic Monitor Arm K825",
+   "url": "/dp/sql8s7qa",
+   "price": 41773.0
+  },
+  {
+   "title": "Quorra Insulated Kettle M971",
+   "url": "/dp/cxj1mecg",
+   "price": 1874.62
+  },
+  {
+   "title": "Quorra Insulated Cookware Set T988",
+   "url": "/dp/wt6ly8d5",
+   "price": 951.2
+  },
+  {
+   "title": "Kestrel Insulated Headphones R897",
+   "url": "/dp/psi5ws81",
+   "price": 215.36
+  },
+  {
+   "title": "Tessaro Compact Running Shoes X304",
+   "url": "/dp/w9gvgo5t",
+   "price": 48960.0
+  },
+  {
+   "title": "Veloria Wireless Water Bottle R737",
+   "url": "/dp/n392w9mk",
+   "price": 1844.58
+  },
+  {
+   "title": "Nordvik Wireless Tent R293",
+   "url": "/dp/z64x4kyv",
+   "price": 1123.99
+  },
+  {
+   "title": "Altara Smart Air Purifier X126",
+   "url": "/dp/7tlljj3g",
+   "price": 612.03
+  },
+  {
+   "title": "Nordvik Premium Monitor Arm T710",
+   "url": "/dp/wdpxjwcg",
+   "price": 40010.0
+  },
+  {
+   "title": "Nordvik Smart Tent X449",
+   "url": "/dp/z4ed20qd",
+   "price": 1923.13
+  },
+  {
+   "title": "Kestrel Smart Office Chair T997",
+   "url": "/dp/s3vqfw9g",
+   "price": 536.12
+  },
+  {
+   "title": "Quorra Smart Air Purifier X416",
+   "url": "/dp/6fv7285z",
+   "price": 1313.98
+  },
+  {
+   "title": "Quorra Ergonomic Running Shoes M382",
+   "url": "/dp/cs5yehg1",
+   "price": 59430.0
+  },
+  {
+   "title": "Kestrel Smart Office Chair R899",
+   "url": "/dp/aqesdfth",
+   "price": 2158.12
+  },
+  {
+   "title": "Tessaro Classic Blender X329",
+   "url": "/dp/raog9qg6",
+   "price": 291.48
+  },
+  {
+   "title": "Nordvik Insulated Headphones X831",
+   "url": "/dp/42gyoejf",
+   "price": 1395.75
+  },
+  {
+   "title": "Kestrel Compact Air Purifier T482",
+   "url": "/dp/jhgq2kyd",
+   "price": 122010.0
+  },
+  {
+   "title": "Veloria Premium Cookware Set T857",
+   "url": "/dp/lsfl1b8u",
+   "price": 1352.32
+  },
+  {
+   "title": "Veloria Premium Tent T186",
+   "url": "/dp/pwwclbj5",
+   "price": 716.33
+  },
+  {
+   "title": "Oakhaven Compact Kettle R736",
+   "url": "/dp/8to39gpx",
+   "price": 147.87
+  },
+  {
+   "title": "Kestrel Classic Office Chair M342",
+   "url": "/dp/a20kpzsw",
+   "price": 15819.0
+  },
+  {
+   "title": "Brightline Classic Kettle T140",
+   "url": "/dp/601k2i1i",
+   "price": 1984.46
+  },
+  {
+   "title": "Veloria Ergonomic Tent X549",
+   "url": "/dp/8zqbvj31",
+   "price": 690.88
+  },
+  {
+   "title": "Veloria Smart Blender T581",
+   "url": "/dp/8m6z00gh",
+   "price": 2480.05
+  },
+  {
+   "title": "Kestrel Smart Cookware Set K459",
+   "url": "/dp/5r4a8ti7",
+   "price": 101947.0
+  },
+  {
+   "title": "Kestrel Insulated Keyboard K902",
+   "url": "/dp/vjhhu4y2",
+   "price": 78.7
+  },
+  {
+   "title": "Veloria Ultralight Tent K921",
+   "url": "/dp/be57jhg8",
+   "price": 2128.11
+  },
+  {
+   "title": "Kestrel Insulated Cookware Set X136",
+   "url": "/dp/mxfcj9oy",
+   "price": 1082.7
+  },
+  {
+   "title": "Quorra Insulated Rice Cooker K233",
+   "url": "/dp/ejctssuu",
+   "price": 158303.0
+  },
+  {
+   "title": "Oakhaven Premium Headphones X726",
+   "url": "/dp/jpquj10y",
+   "price": 1089.32
+  },
+  {
+   "title": "Nordvik Ultralight Cookware Set T189",
+   "url": "/dp/rgk2spsj",
+   "price": 1973.13
+  },
+  {
+   "title": "Veloria Ergonomic Cookware Set X770",
+   "url": "/dp/6s4fgq7r",
+   "price": 635.82
+  },
+  {
+   "title": "Altara Classic Office Chair T561",
+   "url": "/dp/wq020hsk",
+   "price": 193269.0
+  },
+  {
+   "title": "Oakhaven Premium Blender M539",
+   "url": "/dp/am010l0k",
+   "price": 561.76
+  },
+  {
+   "title": "Kestrel Ergonomic Office Chair R777",
+   "url": "/dp/zgednrwb",
+   "price": 1591.5
+  },
+  {
+   "title": "Kestrel Insulated Office Chair R789",
+   "url": "/dp/6x8plwhe",
+   "price": 221.44
+  },
+  {
+   "title": "Brightline Wireless Running Shoes X248",
+   "url": "/dp/nllso8zj",
+   "price": 117102.0
+  },
+  {
+   "title": "Oakhaven Classic Water Bottle K873",
+   "url": "/dp/dxynqaru",
+   "price": 103.68
+  },
+  {
+   "title": "Quorra Premium Backpack M230",
+   "url": "/dp/xxsz03qg",
+   "price": 613.73
+  },
+  {
+   "title": "Kestrel Smart Running Shoes R258",
+   "url": "/dp/umbzxfel",
+   "price": 886.06
+  },
+  {
+   "title": "Veloria Classic Desk Lamp X630",
+   "url": "/dp/usjt0b8q",
+   "price": 45917.0
+  },
+  {
+   "title": "Veloria Premium Backpack T159",
+   "url": "/dp/em2vorhc",
+   "price": 2440.66
+  },
+  {
+   "title": "Altara Compact Water Bottle R129",
+   "url": "/dp/a3uhfk9o",
+   "price": 1006.13
+  },
+  {
+   "title": "Brightline Ultralight Office Chair T217",
+   "url": "/dp/18hi3pgo",
+   "price": 1103.59
+  },
+  {
+   "title": "Brightline Ergonomic Office Chair T161",
+   "url": "/dp/5qcz2qx0",
+   "price": 171234.0
+  }
+ ],
+ "has_price": true,
+ "noise_titles": [
+  "Accessibility",
+  "Account Loyalty Dispatch",
+  "Account Share",
+  "Affiliate",
+  "Agent Chat",
+  "Alerts",
+  "Archives Investors",
+  "Authors",
+  "Basket Membership",
+  "Billing Related",
+  "Breaking",
+  "Careers",
+  "Careers Instagram",
+  "Categories",
+  "Checkout Invoice Forum",
+  "Community",
+  "Conditions",
+  "Cookies",
+  "Coupon",
+  "Courier",
+  "Daily",
+  "Daily Settings",
+  "Dashboard",
+  "Delivery",
+  "Delivery Inbox",
+  "Download",
+  "Download Tags",
+  "Downvote Instagram",
+  "Editorial Discount",
+  "Facebook",
+  "Facebook Facebook",
+  "Facebook Upvote Refund",
+  "Follow",
+  "Help",
+  "Help Categories",
+  "Hotline",
+  "Inbox",
+  "Inbox Accessibility",
+  "Instagram",
+  "Licensing",
+  "Linkedin",
+  "Livechat",
+  "Livechat Accessibility Deals",
+  "Loyalty",
+  "Masthead Terms Advertisement",
+  "Membership",
+  "Moderator",
+  "Newsletter",
+  "Newsletter Trending Weekly",
+  "Ombudsman",
+  "Outlet",
+  "Outlet Account",
+  "Partners Mastercard Payment",
+  "Payment",
+  "Payment Register",
+  "Paypal Accessibility",
+  "Paypal Share",
+  "Popular",
+  "Popular Inbox",
+  "Preferences",
+  "Preferences Alerts",
+  "Preferences Popular",
+  "Refund",
+  "Report",
+  "Reserved Store",
+  "Returns Sitemap",
+  "Rewards",
+  "Shipping",
+  "Shipping Cookies",
+  "Sponsored",
+  "Store Outlet",
+  "Subscribe",
+  "Subscribe Conditions Paypal",
+  "Support",
+  "Survey",
+  "Syndication",
+  "Syndication Digest",
+  "Syndication Headlines",
+  "Tags Faq",
+  "Tags Invoice Upvote",
+  "Terms Advertisement",
+  "Thread",
+  "Ticket Deals Daily",
+  "Topics",
+  "Topics Advertisement",
+  "Topics Facebook Youtube",
+  "Tracking Account",
+  "Trending",
+  "Tweet",
+  "Tweet Refund Conditions",
+  "Tweet Register Discount",
+  "Unsubscribe",
+  "Upvote",
+  "Visa",
+  "Visa Thread Masthead",
+  "Voucher",
+  "Voucher Guidelines Signup",
+  "Voucher Topics Delivery",
+  "Warranty",
+  "Weekly Account Delivery",
+  "Youtube",
+  "Youtube Forum Visa"
+ ],
+ "split": "dev",
+ "noise_urls": [
+  "/",
+  "/c/1kxf0",
+  "/c/2z7u3",
+  "/c/374yn",
+  "/c/3bx5q",
+  "/c/4npub",
+  "/c/4vs9e",
+  "/c/54lpm",
+  "/c/5pyjk",
+  "/c/8fd18",
+  "/c/9fa4b",
+  "/c/brkdf",
+  "/c/dlhqy",
+  "/c/ea6pl",
+  "/c/ejs0j",
+  "/c/epha3",
+  "/c/fa9xc",
+  "/c/feur3",
+  "/c/g0dh8",
+  "/c/h3er4",
+  "/c/impvd",
+  "/c/jfcw4",
+  "/c/kicj9",
+  "/c/ma0sv",
+  "/c/q0zc3",
+  "/c/q4fg7",
+  "/c/rco8u",
+  "/c/rgs5b",
+  "/c/t9umo",
+  "/c/tie1a",
+  "/c/uel6t",
+  "/c/ufxzm",
+  "/c/wwy9l",
+  "/c/x2gpx",
+  "/c/xa4e9",
+  "/c/y96vw",
+  "/c/ytnee",
+  "/c/zqy72",
+  "/i/06jgg",
+  "/i/3ke23",
+  "/i/4egkw",
+  "/i/4nn63",
+  "/i/bawf2",
+  "/i/c0g27",
+  "/i/d9jp1",
+  "/i/dkhdy",
+  "/i/ehb1s",
+  "/i/il72x",
+  "/i/j1cce",
+  "/i/jcdr0",
+  "/i/ke2gu",
+  "/i/kq04x",
+  "/i/kvlfk",
+  "/i/o4w1i",
+  "/i/r30xy",
+  "/i/rri5i",
+  "/i/swpk3",
+  "/i/tk4zi",
+  "/i/tngm7",
+  "/i/uyq8z",
+  "/i/vl8vi",
+  "/i/xqup5",
+  "/i/xun7g",
+  "/i/xzxt7",
+  "/sp/hrphq",
+  "/sp/ict1e",
+  "/sp/p9qp0",
+  "/sp/rlrug"
+ ]
+}

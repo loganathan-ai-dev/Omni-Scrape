@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_azure_appgw_waf_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html",
+  "server": "Microsoft-Azure-Application-Gateway/v2"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://azure-appgw-waf-403.bench.local/",
+ "note": "Azure Application Gateway WAF",
+ "source": "realish2"
+}

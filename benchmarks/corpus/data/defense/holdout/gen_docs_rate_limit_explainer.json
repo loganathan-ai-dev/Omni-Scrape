@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_docs_rate_limit_explainer",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://docs-rate-limit-explainer.bench.local/",
+ "note": "documentation about 429"
+}

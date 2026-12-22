@@ -172,3 +172,42 @@ def test_version_is_the_same_everywhere_and_documented():
     assert re.search(rf"^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}$", changelog, re.M)
     assert f"[{version}]: https://github.com/loganathan-ai-dev/Omni-Scrape/releases/tag/v{version}" in changelog
     assert (ROOT / "docs" / f"RELEASE_NOTES_{version}.md").exists()   # the Release workflow uses it as the notes
+
+
+# ------------------------------------------------------------------ policy: a block is never answered with stealth
+# Documentation must not advertise automatic stealth escalation or tell readers to "retry with allow_stealth": a block is the
+# site's access decision and the stealth tier is an explicit caller choice. The only places allowed to name the removed behaviour
+# are the entries that announce its removal; each exception is a (file, text of the line) pair.
+_POLICY_PHRASES = ("stealth escalation", "retry with allow_stealth")
+_POLICY_EXCEPTIONS = [
+    ("CHANGELOG.md", "**MCP error messages name a legitimate action instead of"),          # the breaking-change entry quoting the old hint
+    ("docs/RELEASE_NOTES_0.3.0.md", "(breaking change: no stealth escalation)"),           # the heading of the removal notes
+    ("docs/RELEASE_NOTES_0.3.0.md", 'instead of "retry with allow_stealth"'),               # the line saying the old hint is gone
+]
+
+
+def _policy_files():
+    files = [ROOT / "README.md", ROOT / "CHANGELOG.md"]
+    for folder in ("docs", "wiki", ".agents"):
+        files += sorted((ROOT / folder).rglob("*.md"))
+    return [f for f in files if f.exists()]
+
+
+def test_no_document_advertises_stealth_escalation_or_retrying_with_allow_stealth():
+    offenders = []
+    for path in _policy_files():
+        rel = path.relative_to(ROOT).as_posix()
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            low = " ".join(line.lower().split())
+            if any(p in low for p in _POLICY_PHRASES) and not any(rel == f and text.lower() in low for f, text in _POLICY_EXCEPTIONS):
+                offenders.append(f"{rel}:{number}: {line.strip()[:100]}")
+    assert offenders == []
+
+
+def test_the_skill_description_does_not_promise_stealth_escalation_and_the_policy_exceptions_still_exist():
+    description = next(line for line in (ROOT / ".agents/skills/omniscrape/SKILL.md").read_text(encoding="utf-8").splitlines()
+                       if line.startswith("description:"))
+    assert "stealth" not in description.lower()
+    for rel, text in _POLICY_EXCEPTIONS:       # a stale exception would silently widen the allowance
+        content = " ".join((ROOT / rel).read_text(encoding="utf-8").lower().split())
+        assert text.lower() in content, (rel, text)

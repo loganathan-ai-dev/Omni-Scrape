@@ -1,0 +1,74 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "two_lists_equal",
+ "url": "https://two_lists_equal.bench.local/gen_realish_two_lists_equal",
+ "n_items": 12,
+ "items": [
+  {
+   "title": "Main grid product 0"
+  },
+  {
+   "title": "Main grid product 1"
+  },
+  {
+   "title": "Main grid product 2"
+  },
+  {
+   "title": "Main grid product 3"
+  },
+  {
+   "title": "Main grid product 4"
+  },
+  {
+   "title": "Main grid product 5"
+  },
+  {
+   "title": "Main grid product 6"
+  },
+  {
+   "title": "Main grid product 7"
+  },
+  {
+   "title": "Main grid product 8"
+  },
+  {
+   "title": "Main grid product 9"
+  },
+  {
+   "title": "Main grid product 10"
+  },
+  {
+   "title": "Main grid product 11"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/p/0",
+  "/p/1",
+  "/p/10",
+  "/p/11",
+  "/p/2",
+  "/p/3",
+  "/p/4",
+  "/p/5",
+  "/p/6",
+  "/p/7",
+  "/p/8",
+  "/p/9",
+  "/r/0",
+  "/r/1",
+  "/r/10",
+  "/r/11",
+  "/r/2",
+  "/r/3",
+  "/r/4",
+  "/r/5",
+  "/r/6",
+  "/r/7",
+  "/r/8",
+  "/r/9"
+ ]
+}

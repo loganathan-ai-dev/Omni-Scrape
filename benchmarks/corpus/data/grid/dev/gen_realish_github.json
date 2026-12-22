@@ -1,0 +1,118 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "github",
+ "url": "https://github.bench.local/gen_realish_github",
+ "n_items": 20,
+ "items": [
+  {
+   "title": "org0/project-0"
+  },
+  {
+   "title": "org1/project-1"
+  },
+  {
+   "title": "org2/project-2"
+  },
+  {
+   "title": "org3/project-3"
+  },
+  {
+   "title": "org4/project-4"
+  },
+  {
+   "title": "org5/project-5"
+  },
+  {
+   "title": "org6/project-6"
+  },
+  {
+   "title": "org7/project-7"
+  },
+  {
+   "title": "org8/project-8"
+  },
+  {
+   "title": "org9/project-9"
+  },
+  {
+   "title": "org10/project-10"
+  },
+  {
+   "title": "org11/project-11"
+  },
+  {
+   "title": "org12/project-12"
+  },
+  {
+   "title": "org13/project-13"
+  },
+  {
+   "title": "org14/project-14"
+  },
+  {
+   "title": "org15/project-15"
+  },
+  {
+   "title": "org16/project-16"
+  },
+  {
+   "title": "org17/project-17"
+  },
+  {
+   "title": "org18/project-18"
+  },
+  {
+   "title": "org19/project-19"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/",
+  "/acct",
+  "/cart",
+  "/deals",
+  "/org0/project-0",
+  "/org0/project-0/stargazers",
+  "/org1/project-1",
+  "/org1/project-1/stargazers",
+  "/org10/project-10",
+  "/org10/project-10/stargazers",
+  "/org11/project-11",
+  "/org11/project-11/stargazers",
+  "/org12/project-12",
+  "/org12/project-12/stargazers",
+  "/org13/project-13",
+  "/org13/project-13/stargazers",
+  "/org14/project-14",
+  "/org14/project-14/stargazers",
+  "/org15/project-15",
+  "/org15/project-15/stargazers",
+  "/org16/project-16",
+  "/org16/project-16/stargazers",
+  "/org17/project-17",
+  "/org17/project-17/stargazers",
+  "/org18/project-18",
+  "/org18/project-18/stargazers",
+  "/org19/project-19",
+  "/org19/project-19/stargazers",
+  "/org2/project-2",
+  "/org2/project-2/stargazers",
+  "/org3/project-3",
+  "/org3/project-3/stargazers",
+  "/org4/project-4",
+  "/org4/project-4/stargazers",
+  "/org5/project-5",
+  "/org5/project-5/stargazers",
+  "/org6/project-6",
+  "/org6/project-6/stargazers",
+  "/org7/project-7",
+  "/org7/project-7/stargazers",
+  "/org8/project-8",
+  "/org8/project-8/stargazers",
+  "/org9/project-9",
+  "/org9/project-9/stargazers"
+ ]
+}

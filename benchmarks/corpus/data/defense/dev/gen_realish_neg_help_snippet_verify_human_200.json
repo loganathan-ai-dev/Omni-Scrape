@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_help_snippet_verify_human_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-help-snippet-verify-human-200.bench.local/",
+ "note": "short docs page whose title is a challenge phrase",
+ "source": "realish"
+}

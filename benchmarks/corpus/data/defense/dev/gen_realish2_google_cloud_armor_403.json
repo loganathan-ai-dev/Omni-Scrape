@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_google_cloud_armor_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8",
+  "server": "Google Frontend",
+  "via": "1.1 google"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://google-cloud-armor-403.bench.local/",
+ "note": "Cloud Armor deny(403) default body; status-only block",
+ "source": "realish2"
+}

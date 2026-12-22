@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_cf_jsd_spa_shell_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8f3c2a1b9d4e7f60-FRA",
+  "content-type": "text/html; charset=UTF-8",
+  "cf-cache-status": "DYNAMIC"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-cf-jsd-spa-shell-200.bench.local/",
+ "note": "Cloudflare Bot Management JS-detections snippet, injected into normal pages",
+ "source": "realish"
+}

@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish_distil_pardon_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "imperva",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html"
+ },
+ "blocked": true,
+ "system": "imperva",
+ "kind": "challenge",
+ "url": "https://distil-pardon-200.bench.local/",
+ "note": "Distil (now Imperva) page",
+ "source": "realish"
+}

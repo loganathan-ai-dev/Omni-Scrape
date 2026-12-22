@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_awswaf_captcha_405_noheader",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "aws_waf",
+ "status": 405,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8",
+  "server": "CloudFront",
+  "x-cache": "Error from cloudfront"
+ },
+ "blocked": true,
+ "system": "aws_waf",
+ "kind": "captcha",
+ "url": "https://awswaf-captcha-405-noheader.bench.local/",
+ "note": "",
+ "source": "realish"
+}

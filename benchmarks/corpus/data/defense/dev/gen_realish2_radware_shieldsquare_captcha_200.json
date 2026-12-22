@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_radware_shieldsquare_captcha_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "captcha",
+ "url": "https://radware-shieldsquare-captcha-200.bench.local/",
+ "note": "Radware/ShieldSquare captcha page",
+ "source": "realish2"
+}

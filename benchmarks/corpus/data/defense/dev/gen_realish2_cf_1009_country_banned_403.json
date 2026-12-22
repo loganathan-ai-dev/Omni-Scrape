@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_cf_1009_country_banned_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 403,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9a1b2c3d4e5f6071-BOM",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "block",
+ "url": "https://cf-1009-country-banned-403.bench.local/",
+ "note": "geo ban 1009",
+ "source": "realish2"
+}

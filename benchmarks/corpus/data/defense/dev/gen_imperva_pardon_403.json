@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_imperva_pardon_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "imperva",
+ "status": 403,
+ "headers": {
+  "x-cdn": "Imperva",
+  "x-iinfo": "9-1190023-0 0NNN RT(1735689700 3) q(0 -1 -1 -1) r(0 -1)",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "imperva",
+ "kind": "challenge",
+ "url": "https://imperva-pardon-403.bench.local/",
+ "note": "Pardon Our Interruption"
+}

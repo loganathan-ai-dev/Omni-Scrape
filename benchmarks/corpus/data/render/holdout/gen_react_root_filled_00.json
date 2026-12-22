@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "react_root_filled",
+ "needs_js": false,
+ "split": "holdout",
+ "url": "https://react-root-filled.bench.local/gen_react_root_filled_00"
+}

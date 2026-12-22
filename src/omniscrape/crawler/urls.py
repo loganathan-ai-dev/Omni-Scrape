@@ -53,7 +53,7 @@ def fingerprint(url: str, method: str = "GET", body: Optional[bytes] = None) -> 
     h.update(method.upper().encode())
     h.update(canonicalize(url).encode())
     if body:
-        h.update(body if isinstance(body, bytes) else str(body).encode())
+        h.update(b"\0" + (body if isinstance(body, bytes) else str(body).encode()))
     return h.hexdigest()
 
 

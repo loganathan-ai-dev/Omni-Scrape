@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_bare_captcha_widget_comment_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-bare-captcha-widget-comment-200.bench.local/",
+ "note": "",
+ "source": "realish"
+}

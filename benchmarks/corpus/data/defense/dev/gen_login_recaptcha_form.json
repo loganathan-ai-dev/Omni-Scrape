@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_login_recaptcha_form",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "server": "nginx",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://login-recaptcha-form.bench.local/",
+ "note": "kept as a negative: the widget sits on a normal page"
+}

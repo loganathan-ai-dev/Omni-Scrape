@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_vercel_checkpoint_429",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 429,
+ "headers": {
+  "x-vercel-mitigated": "challenge",
+  "x-vercel-challenge-token": "2.1735689600.60.NzA",
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "challenge",
+ "url": "https://vercel-checkpoint-429.bench.local/",
+ "note": "a hosting platform's checkpoint with its own header"
+}

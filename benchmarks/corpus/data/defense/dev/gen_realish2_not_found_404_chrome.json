@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_not_found_404_chrome",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 404,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9a1b2c3d4e5f6071-BOM",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://not-found-404-chrome.bench.local/",
+ "note": "404 with site chrome behind Cloudflare",
+ "source": "realish2"
+}

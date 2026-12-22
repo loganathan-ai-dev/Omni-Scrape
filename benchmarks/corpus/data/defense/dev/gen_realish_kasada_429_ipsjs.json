@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish_kasada_429_ipsjs",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "kasada",
+ "status": 429,
+ "headers": {
+  "content-type": "text/html",
+  "cache-control": "no-store"
+ },
+ "blocked": true,
+ "system": "kasada",
+ "kind": "challenge",
+ "url": "https://kasada-429-ipsjs.bench.local/",
+ "note": "",
+ "source": "realish"
+}

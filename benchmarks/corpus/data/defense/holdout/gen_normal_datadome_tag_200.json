@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_normal_datadome_tag_200",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://normal-datadome-tag-200.bench.local/",
+ "note": "the DataDome tag on a normal short page"
+}

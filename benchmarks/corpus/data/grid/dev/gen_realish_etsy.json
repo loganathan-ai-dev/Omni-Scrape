@@ -1,0 +1,70 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "etsy",
+ "url": "https://etsy.bench.local/gen_realish_etsy",
+ "n_items": 12,
+ "items": [
+  {
+   "title": "Handmade ceramic mug speckled glaze 0"
+  },
+  {
+   "title": "Handmade ceramic mug speckled glaze 1"
+  },
+  {
+   "title": "Handmade ceramic mug speckled glaze 2"
+  },
+  {
+   "title": "Handmade ceramic mug speckled glaze 3"
+  },
+  {
+   "title": "Handmade ceramic mug speckled glaze 4"
+  },
+  {
+   "title": "Handmade ceramic mug speckled glaze 5"
+  },
+  {
+   "title": "Handmade ceramic mug speckled glaze 6"
+  },
+  {
+   "title": "Handmade ceramic mug speckled glaze 7"
+  },
+  {
+   "title": "Handmade ceramic mug speckled glaze 8"
+  },
+  {
+   "title": "Handmade ceramic mug speckled glaze 9"
+  },
+  {
+   "title": "Handmade ceramic mug speckled glaze 10"
+  },
+  {
+   "title": "Handmade ceramic mug speckled glaze 11"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/listing/0",
+  "/listing/1",
+  "/listing/10",
+  "/listing/11",
+  "/listing/2",
+  "/listing/3",
+  "/listing/4",
+  "/listing/5",
+  "/listing/6",
+  "/listing/7",
+  "/listing/8",
+  "/listing/9",
+  "/listing/r0",
+  "/listing/r1",
+  "/listing/r2",
+  "/listing/r3",
+  "/listing/r4",
+  "/listing/r5",
+  "/listing/r6",
+  "/listing/r7"
+ ]
+}

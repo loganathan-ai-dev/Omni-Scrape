@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish_sucuri_block_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 403,
+ "headers": {
+  "server": "Sucuri/Cloudproxy",
+  "x-sucuri-id": "18015",
+  "x-sucuri-block": "BNP003",
+  "content-type": "text/html"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://sucuri-block-403.bench.local/",
+ "note": "",
+ "source": "realish"
+}

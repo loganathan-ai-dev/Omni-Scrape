@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_kasada_429_ipsjs",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "kasada",
+ "status": 429,
+ "headers": {
+  "x-kpsdk-ct": "0Er5Dq8",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "kasada",
+ "kind": "challenge",
+ "url": "https://kasada-429-ipsjs.bench.local/",
+ "note": "ips.js bootstrap on 429"
+}

@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_normal_short_page_incapsula_inject",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "x-iinfo": "4-9921033-9921041 NNNN CT(0 0 0) RT(1735690000 1) q(0 0 0 0) r(1 1) U6",
+  "x-cdn": "Imperva",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://normal-short-page-incapsula-inject.bench.local/",
+ "note": "a short (about 500 characters) page with the injected Imperva script"
+}

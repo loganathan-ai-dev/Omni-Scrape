@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://blog-1100-comment-widget.bench.local/gen_realish_blog_1100_comment_widget"
+}

@@ -22,7 +22,8 @@ import omniscrape
 
 page = omniscrape.scrape_sync("https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html")
 page.product.title, page.product.price, page.product.currency   # ('A Light in the Attic', 51.77, 'GBP')
-print(page.markdown)                                             # main content only, as clean Markdown
+print(page.fit_markdown)                                         # main content only, as clean Markdown
+print(len(page.markdown))                                        # the whole page (minus navigation chrome) as Markdown
 ```
 
 > [!NOTE]
@@ -39,7 +40,8 @@ pip install omni-scraper
 | Extra | Adds | Install |
 |---|---|---|
 | `browser` | Playwright Chromium rendering, actions, screenshots, PDF | `pip install "omni-scraper[browser]"` then `playwright install chromium` |
-| `stealth` | Camoufox for opt-in stealth (`tier=3`) | `pip install "omni-scraper[stealth]"` |
+| `stealth` | patchright (undetected Chromium) for opt-in stealth (`tier=3`); then `patchright install chromium` (the `browser` extra needs `playwright install chromium`, a different revision) | `pip install "omni-scraper[stealth]"` |
+| `stealth-firefox` | Camoufox/Camoucat (patched Firefox) as the stealth engine; pins an older Playwright, so not in `all` | `pip install "omni-scraper[stealth-firefox]"` |
 | `fast` | Opt-in `selectolax` Lexbor CSS backend | `pip install "omni-scraper[fast]"` |
 | `httpx` | Alternative HTTP/2 client (`tier="httpx"`) | `pip install "omni-scraper[httpx]"` |
 | `storage` | DuckDB output | `pip install "omni-scraper[storage]"` |
@@ -54,15 +56,15 @@ pip install omni-scraper
 
 | | |
 |---|---|
-| **3-tier fetching** | `curl_cffi` HTTP with a real browser's TLS fingerprint *and* matching headers (`tier=1`; Chrome, Edge, Safari, Firefox, Android, iOS profiles, rotation, HTTP/3), automatic escalation of empty JS shells to Playwright (`tier=2`), opt-in stealth browser (`tier=3`). |
+| **3-tier fetching** | `curl_cffi` HTTP with a real browser's TLS fingerprint *and* matching headers (`tier=1`; Chrome, Edge, Safari, Firefox, Android, iOS profiles, rotation, HTTP/3), automatic escalation of client-rendered pages to Playwright (`tier=2`; detected from the HTML, with a re-render safety net in `scrape()`), opt-in stealth browser (`tier=3`: patchright Chromium or Camoufox). |
 | **Self-healing selectors** | Remembers 12 structural, context and content signals per element and relocates it after class renames, tag swaps, wrappers and attribute churn, rejecting ambiguous matches. |
 | **Zero-config extraction for every page type** | Products, articles, listing cards, recipes, events, job postings, reviews and ratings, FAQs, organisation contacts, breadcrumbs, next-page links and data tables, from JSON-LD, Microdata, RDFa, OpenGraph and DOM fallbacks. No selectors needed. |
 | **Page-type detection** | Every `scrape()` result says what the page is: product, article, recipe, event, job, listing, faq, organization or other. |
 | **Declarative schemas** | `Selector.extract({...})` with price, date, unit, number, text and url normalizers. |
 | **Optional LLM extraction** | `extract_llm` fills your pydantic or JSON schema from a page (rules first, the model only for missing fields), with token/cost budgets and a cache; `generate_schema` has a model write selectors once so later pages need no model. Claude or any LiteLLM provider, opt-in extras, page content is sent to the provider you choose. See [docs/llm-extraction.md](docs/llm-extraction.md). |
 | **LLM-ready Markdown** | Main-content `fit_markdown`, BM25 query filtering, numbered citations, token-bounded `chunk_markdown`. |
-| **Polite resumable crawler** | `robots.txt` on by default, `Crawl-delay`, AutoThrottle, `Retry-After` pauses, sitemap seeding, SQLite pause/resume, streaming, multi-session spiders (HTTP and browser pages in one crawl). |
-| **CLI** | `get`, `crawl`, `map`, `extract`, `schema generate`, `curl` (replay "Copy as cURL"), `shell`, `mcp`; output format from the file extension. |
+| **Polite resumable crawler** | `robots.txt` on by default, `Crawl-delay`, AutoThrottle, `Retry-After` pauses, a per-domain `requests_per_minute` cap, a pause after blocked pages (never crawled through), sitemap seeding, SQLite pause/resume, streaming, multi-session spiders (HTTP and browser pages in one crawl). |
+| **CLI** | `get`, `crawl`, `map`, `extract`, `schema generate`, `curl` (replay "Copy as cURL"), `session` (log in once in a real browser, reuse it with `--state`), `shell`, `mcp`; output format from the file extension. |
 | **MCP server** | FastMCP over stdio or streamable HTTP, eleven tools including page entities, schema extraction, listings, links, bounded crawls and screenshots, plus two opt-in LLM tools (`OMNISCRAPE_MCP_LLM=1`). |
 | **Agent skill and plugin** | Ready-made skill for Claude Code and other agents, plus a Claude Code plugin. |
 
@@ -70,7 +72,7 @@ pip install omni-scraper
 flowchart LR
     U[URL] --> F1[Tier 1<br/>HTTP + TLS fingerprint]
     F1 -->|empty JS shell| F2[Tier 2<br/>Playwright browser]
-    F1 -->|blocked and allow_stealth| F3[Tier 3<br/>Stealth browser]
+    F1 -.->|explicit tier=3 only| F3[Tier 3<br/>Stealth browser]
     F2 --> R[FetchResult]
     F1 --> R
     F3 --> R
@@ -93,7 +95,7 @@ import omniscrape
 async def main():
     page = await omniscrape.scrape("https://quotes.toscrape.com/")
     print(page.title)           # page title
-    print(page.markdown[:300])  # main-content Markdown, boilerplate removed
+    print(page.fit_markdown[:300])  # main-content Markdown, boilerplate removed (page.markdown = the whole page)
     print(page.links[:5])       # absolute links
     print(page.metadata)        # title, author, dates, site name, description, language
 
@@ -150,7 +152,8 @@ async with OmniClient(
     pages = await client.scrape_many(["https://example.com/b", "https://example.com/c"], concurrency=4)
 ```
 
-Proxy strategies: `round_robin`, `random`, `sticky` (one proxy per domain). Register your own fetcher with `register_fetcher("my-api", MyApiFetcher)`.
+Proxy strategies: `round_robin`, `random`, `sticky` (one proxy per domain), `latency`. `ProxyPoolManager.from_file()`
+reads a plain list (`host:port:user:pass` and friends); `omniscrape proxies check FILE` tests it. Register your own fetcher with `register_fetcher("my-api", MyApiFetcher)`.
 
 Browser identity for the HTTP tier: every profile sends its own TLS fingerprint *and* headers, so they never contradict each other.
 
@@ -419,7 +422,7 @@ Trafilatura is scored on article metadata only (title, author, date). The extrac
 git clone https://github.com/loganathan-ai-dev/Omni-Scrape.git && cd Omni-Scrape
 pip install -e ".[dev,bench]"
 python -m benchmarks envs                  # isolated environments per tool (needs uv)
-python -m benchmarks run                   # all 7 suites, writes benchmarks/results/<run>/report.html
+python -m benchmarks run                   # all 9 suites, writes benchmarks/results/<run>/report.html
 python -m benchmarks compare OLD_DIR NEW_DIR
 ```
 
@@ -453,18 +456,18 @@ Cells come from each project's own README or documentation, read on 2026-11-27. 
 | Agent skill | ✅ | ✅ | — | — | — | — |
 | License | MIT | BSD-3 | Apache-2.0 | BSD-3 | Apache-2.0 | Apache-2.0 |
 
-**Where OmniScrape is behind today:** light browser stealth patches (no browser fingerprint randomisation) and no Cloudflare challenge solving, which this project deliberately does not build. LLM extraction is new and opt-in: no per-page cost figures are published yet. Scrapling ships a more mature anti-bot story; if Turnstile bypass is your main need, use it.
+**Where OmniScrape is behind today:** no browser fingerprint randomisation beyond what patchright and Camoufox do themselves, and no Cloudflare challenge solving, which this project deliberately does not build. LLM extraction is new and opt-in: no per-page cost figures are published yet. Scrapling ships a more mature anti-bot story; if Turnstile bypass is your main need, use it.
 
 ## Documentation
 
 - **Wiki:** [github.com/loganathan-ai-dev/Omni-Scrape/wiki](https://github.com/loganathan-ai-dev/Omni-Scrape/wiki)
-- **Guides in the repo:** [docs/README.md](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/README.md): [fetching and stealth](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/fetching-and-stealth.md), [selectors and extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/selectors-and-extraction.md), [crawling and storage](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/crawling-and-storage.md), [Markdown, CLI and agents](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/markdown-and-agents.md), [LLM extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/llm-extraction.md)
+- **Guides in the repo:** [docs/README.md](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/README.md): [fetching and stealth](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/fetching-and-stealth.md), [selectors and extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/selectors-and-extraction.md), [crawling and storage](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/crawling-and-storage.md), [Markdown, CLI and agents](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/markdown-and-agents.md), [LLM extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/llm-extraction.md), [releasing](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/RELEASING.md) (maintainers)
 - **Agents:** the `omniscrape` skill ships in [`.claude/skills`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/.claude/skills/omniscrape) and [`.agents/skills`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/.agents/skills/omniscrape). As a Claude Code plugin: `/plugin marketplace add loganathan-ai-dev/Omni-Scrape` then `/plugin install omniscrape@omni-scraper`.
 
 ## Responsible use
 
 > [!WARNING]
-> OmniScrape detects anti-bot systems (Cloudflare, DataDome, PerimeterX, Akamai, Kasada, AWS WAF) and reports them in `defense_detected`. It does **not** solve CAPTCHAs or interactive challenges. The stealth tier runs only when you pass `allow_stealth=True` or `tier=3`. Only scrape what you are allowed to scrape.
+> OmniScrape detects anti-bot systems (Cloudflare, DataDome, PerimeterX, Akamai, Kasada, AWS WAF, Imperva, and unnamed CAPTCHA or access-denied walls as `unknown`) and reports them in `defense_detected`, with the reason in `block_reason`; `OmniClient(on_challenge=callback)` notifies you when a fetch ends blocked. It does **not** solve CAPTCHAs or interactive challenges. A blocked page is never retried or re-fetched with a heavier tier; the stealth tier runs only when you choose it with `tier=3` (`allow_stealth` is deprecated and does nothing). Only scrape what you are allowed to scrape.
 
 - `CrawlEngine` and `map_site` obey `robots.txt`, including `Crawl-delay` and `*` / `$` wildcards, by default.
 - `DomainThrottle` shares `Retry-After` cool-downs across workers. Respect site terms and prefer official APIs.

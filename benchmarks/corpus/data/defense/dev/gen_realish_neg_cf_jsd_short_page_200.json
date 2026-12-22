@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_cf_jsd_short_page_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8f3c2a1b9d4e7f60-FRA",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-cf-jsd-short-page-200.bench.local/",
+ "note": "same snippet on a short normal page",
+ "source": "realish"
+}

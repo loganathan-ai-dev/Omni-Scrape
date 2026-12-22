@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "seo_text_shell",
+ "needs_js": true,
+ "split": "holdout",
+ "url": "https://seo-text-shell.bench.local/gen_seo_text_shell_02"
+}

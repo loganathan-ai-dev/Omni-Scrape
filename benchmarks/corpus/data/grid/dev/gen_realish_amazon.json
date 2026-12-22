@@ -1,0 +1,95 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "amazon",
+ "url": "https://amazon.bench.local/gen_realish_amazon",
+ "n_items": 13,
+ "items": [
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 2 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 3 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 4 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 5 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 6 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 7 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 9 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 10 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 11 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 12 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 13 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 14 with 30h battery"
+  },
+  {
+   "title": "Wireless Noise Cancelling Headphones Model 15 with 30h battery"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/",
+  "/acct",
+  "/cart",
+  "/deals",
+  "/dp/B00000",
+  "/dp/B00001",
+  "/dp/B00002",
+  "/dp/B00003",
+  "/dp/B00004",
+  "/dp/B00005",
+  "/dp/B00006",
+  "/dp/B00007",
+  "/dp/B00008",
+  "/dp/B00009",
+  "/dp/B00010",
+  "/dp/B00011",
+  "/dp/B00012",
+  "/dp/B00013",
+  "/dp/B00014",
+  "/dp/B00015",
+  "/f0",
+  "/f1",
+  "/f2",
+  "/f3",
+  "/f4",
+  "/f5",
+  "/f6",
+  "/f7",
+  "/f8",
+  "/f9",
+  "/s?rh=b0",
+  "/s?rh=b1",
+  "/s?rh=b10",
+  "/s?rh=b11",
+  "/s?rh=b2",
+  "/s?rh=b3",
+  "/s?rh=b4",
+  "/s?rh=b5",
+  "/s?rh=b6",
+  "/s?rh=b7",
+  "/s?rh=b8",
+  "/s?rh=b9"
+ ]
+}

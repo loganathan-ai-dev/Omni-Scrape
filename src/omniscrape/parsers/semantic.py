@@ -53,7 +53,7 @@ class SemanticExtractor:
             self._metadata = extract_metadata(self.root, self.url, self.structured)
         return self._metadata
 
-    def extract_all(self) -> dict[str, Any]:
+    def extract_all(self, *, dom_fallback: bool = True, article: bool = True) -> dict[str, Any]:
         s = self.structured
         return {
             "json_ld": s["json-ld"],
@@ -62,8 +62,8 @@ class SemanticExtractor:
             "opengraph": s["opengraph"],
             "meta_tags": s["meta"],
             "dublincore": s["dublincore"],
-            "product": self.extract_product(),
-            "article": self.extract_article(),
+            "product": self.extract_product(dom_fallback),
+            "article": self.extract_article() if article else None,
         }
 
     def extract_json_ld(self) -> list[dict[str, Any]]:
@@ -78,7 +78,11 @@ class SemanticExtractor:
     def extract_meta_tags(self) -> dict[str, str]:
         return dict(self.structured["meta"])
 
-    def extract_product(self) -> Optional[Product]:
+    def extract_product(self, dom_fallback: bool = True) -> Optional[Product]:
+        if not dom_fallback:         # a partial result: not cached, so a later extract_product() still runs the DOM guess
+            from omniscrape.extract.product import extract_product as _extract
+
+            return _extract(self.root, self.url, self.structured, dom_fallback=False)
         if self._product is _UNSET:
             from omniscrape.extract.product import extract_product
 

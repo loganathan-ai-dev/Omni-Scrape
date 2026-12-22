@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_cf_managed_es_no_mitigated_header_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 403,
+ "headers": {
+  "server": "cloudflare",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "challenge",
+ "url": "https://cf-managed-es-no-mitigated-header-403.bench.local/",
+ "note": "localised managed challenge, cf-mitigated stripped",
+ "source": "realish2"
+}

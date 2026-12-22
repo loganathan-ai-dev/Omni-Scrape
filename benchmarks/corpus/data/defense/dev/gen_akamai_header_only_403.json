@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_akamai_header_only_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "akamai",
+ "status": 403,
+ "headers": {
+  "server": "AkamaiGHost",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "akamai",
+ "kind": "block",
+ "url": "https://akamai-header-only-403.bench.local/",
+ "note": "AkamaiGHost on a 403 with a generic body"
+}

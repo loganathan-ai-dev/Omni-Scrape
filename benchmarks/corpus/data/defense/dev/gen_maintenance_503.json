@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_maintenance_503",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 503,
+ "headers": {
+  "retry-after": "3600",
+  "server": "nginx",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://maintenance-503.bench.local/",
+ "note": "a genuine 503: not a bot block"
+}

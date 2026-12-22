@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_dd_header_429",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "datadome",
+ "status": 429,
+ "headers": {
+  "x-datadome": "protected",
+  "x-datadome-cid": "AHrlqAAAAAMA",
+  "retry-after": "60",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "datadome",
+ "kind": "rate_limit",
+ "url": "https://dd-header-429.bench.local/",
+ "note": "no marker in the body: x-datadome header"
+}

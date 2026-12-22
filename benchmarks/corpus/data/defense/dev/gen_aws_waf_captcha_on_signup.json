@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_aws_waf_captcha_on_signup",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "x-amzn-requestid": "e3a1c9",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://aws-waf-captcha-on-signup.bench.local/",
+ "note": "a form that integrates the WAF CAPTCHA API on a normal page"
+}

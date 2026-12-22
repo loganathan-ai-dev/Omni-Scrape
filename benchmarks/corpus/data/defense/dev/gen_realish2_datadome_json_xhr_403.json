@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_datadome_json_xhr_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "datadome",
+ "status": 403,
+ "headers": {
+  "content-type": "application/json;charset=utf-8",
+  "x-datadome": "protected",
+  "x-dd-b": "1",
+  "set-cookie": "datadome=AbCdEf; Max-Age=31536000; Domain=.shoes.example; Path=/; Secure; SameSite=Lax"
+ },
+ "blocked": true,
+ "system": "datadome",
+ "kind": "captcha",
+ "url": "https://datadome-json-xhr-403.bench.local/",
+ "note": "DataDome JSON for XHR",
+ "source": "realish2"
+}

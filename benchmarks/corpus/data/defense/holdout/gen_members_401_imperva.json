@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_members_401_imperva",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 401,
+ "headers": {
+  "x-cdn": "Imperva",
+  "x-iinfo": "10-5512345-0 0NNN RT(1735690300 2) q(0 -1 -1 -1) r(0 -1)",
+  "content-type": "text/html"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://members-401-imperva.bench.local/",
+ "note": "a login wall behind Imperva (401): asks for credentials, is not a block"
+}

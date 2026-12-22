@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_akamai_bm_spa_shell_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html",
+  "server": "AkamaiGHost",
+  "set-cookie": "_abck=0~-1~YAAQ; Domain=.fares.example; Path=/; Secure"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://akamai-bm-spa-shell-200.bench.local/",
+ "note": "Akamai Bot Manager sensor on an SPA shell",
+ "source": "realish2"
+}

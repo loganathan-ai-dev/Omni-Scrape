@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_hcaptcha_demo_form_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://hcaptcha-demo-form-200.bench.local/",
+ "note": "contact form with hCaptcha",
+ "source": "realish2"
+}

@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_wordfence_503",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 503,
+ "headers": {
+  "content-type": "text/html"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://wordfence-503.bench.local/",
+ "note": "plugin firewall on a 503"
+}

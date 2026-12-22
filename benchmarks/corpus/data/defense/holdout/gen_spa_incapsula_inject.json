@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_spa_incapsula_inject",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "x-iinfo": "4-9921033-9921041 NNNN CT(0 0 0) RT(1735690000 1) q(0 0 0 0) r(1 1) U6",
+  "x-cdn": "Imperva",
+  "set-cookie": "visid_incap_2381234=Qm3a9o1dTkq8vN5Hc7Zr2Y0hA2cAAAAAQUIPAAAAAAC1; expires=Sun, 12 Jan 2027 10:00:00 GMT; HttpOnly; path=/; Domain=.shop.example, incap_ses_1127_2381234=9q1xR0wZ7Ua3pD0yb2m3D2xBA2cAAAAAhK0hL3Qm1F0JpTq1w==; path=/; Domain=.shop.example",
+  "content-type": "text/html"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://spa-incapsula-inject.bench.local/",
+ "note": "an app shell on an Imperva site: injected script, x-iinfo header and incap cookies, status 200"
+}

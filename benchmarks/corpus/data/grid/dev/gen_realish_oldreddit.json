@@ -1,0 +1,174 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "oldreddit",
+ "url": "https://oldreddit.bench.local/gen_realish_oldreddit",
+ "n_items": 25,
+ "items": [
+  {
+   "title": "Discussion thread number 0: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 1: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 2: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 3: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 4: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 5: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 6: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 7: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 8: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 9: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 10: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 11: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 12: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 13: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 14: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 15: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 16: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 17: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 18: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 19: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 20: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 21: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 22: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 23: what is your favourite tool?"
+  },
+  {
+   "title": "Discussion thread number 24: what is your favourite tool?"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/",
+  "/acct",
+  "/cart",
+  "/deals",
+  "/r/s0",
+  "/r/s1",
+  "/r/s10",
+  "/r/s11",
+  "/r/s12",
+  "/r/s13",
+  "/r/s14",
+  "/r/s15",
+  "/r/s16",
+  "/r/s17",
+  "/r/s18",
+  "/r/s19",
+  "/r/s2",
+  "/r/s20",
+  "/r/s21",
+  "/r/s22",
+  "/r/s23",
+  "/r/s24",
+  "/r/s25",
+  "/r/s26",
+  "/r/s27",
+  "/r/s28",
+  "/r/s29",
+  "/r/s3",
+  "/r/s4",
+  "/r/s5",
+  "/r/s6",
+  "/r/s7",
+  "/r/s8",
+  "/r/s9",
+  "/r/x/",
+  "/r/x/comments/0/",
+  "/r/x/comments/1/",
+  "/r/x/comments/10/",
+  "/r/x/comments/11/",
+  "/r/x/comments/12/",
+  "/r/x/comments/13/",
+  "/r/x/comments/14/",
+  "/r/x/comments/15/",
+  "/r/x/comments/16/",
+  "/r/x/comments/17/",
+  "/r/x/comments/18/",
+  "/r/x/comments/19/",
+  "/r/x/comments/2/",
+  "/r/x/comments/20/",
+  "/r/x/comments/21/",
+  "/r/x/comments/22/",
+  "/r/x/comments/23/",
+  "/r/x/comments/24/",
+  "/r/x/comments/3/",
+  "/r/x/comments/4/",
+  "/r/x/comments/5/",
+  "/r/x/comments/6/",
+  "/r/x/comments/7/",
+  "/r/x/comments/8/",
+  "/r/x/comments/9/",
+  "/user/u0",
+  "/user/u1",
+  "/user/u10",
+  "/user/u11",
+  "/user/u12",
+  "/user/u13",
+  "/user/u14",
+  "/user/u15",
+  "/user/u16",
+  "/user/u17",
+  "/user/u18",
+  "/user/u19",
+  "/user/u2",
+  "/user/u20",
+  "/user/u21",
+  "/user/u22",
+  "/user/u23",
+  "/user/u24",
+  "/user/u3",
+  "/user/u4",
+  "/user/u5",
+  "/user/u6",
+  "/user/u7",
+  "/user/u8",
+  "/user/u9"
+ ]
+}

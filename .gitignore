@@ -48,3 +48,19 @@ Thumbs.db
 benchmarks/.envs/
 benchmarks/results/
 benchmarks/corpus/data/adaptive/
+
+# Saved browser sessions hold login cookies (omniscrape session --save ...): never commit them
+state.json
+*.state.json
+*.session.json
+
+# Private manual-test notes: never commit
+enhancement checks/
+
+# Proxy lists hold passwords: never commit them
+*proxies*.txt
+*proxy*.txt
+*proxies*.csv
+*.proxies
+proxylist*
+good.txt

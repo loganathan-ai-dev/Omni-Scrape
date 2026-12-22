@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_login_hcaptcha",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8",
+  "server": "gunicorn"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://login-hcaptcha.bench.local/",
+ "note": "login form with an hCaptcha, wording unlike the dev pages"
+}

@@ -36,7 +36,8 @@ class MarkdownRenderer:
     # ------------------------------------------------------------------ public
     def render(self, node: Any) -> str:
         md = self.container(node)
-        md = re.sub(r"[ \t]+\n", "\n", md)
+        if " \n" in md or "\t\n" in md:
+            md = re.sub(r"[ \t]+\n", "\n", md)
         md = re.sub(r"\n{3,}", "\n\n", md).strip()
         if self.citations and self.refs:
             md += "\n\n## References\n\n" + "\n".join(f"[{i}]: {u}" for i, u in enumerate(self.refs, 1))
@@ -205,9 +206,16 @@ class MarkdownRenderer:
 
     @staticmethod
     def _clean_inline(text: str) -> str:
-        lines = [_SPACES.sub(" ", line).strip() for line in text.split("\n")]
+        if "\n" not in text:                                      # the common case: one line
+            if "  " in text or not text.isprintable():
+                text = _SPACES.sub(" ", text)
+            return text.strip()
         out, blank = [], False
-        for line in lines:
+        for line in text.split("\n"):
+            # every character _SPACES matches but the space is unprintable: a printable line without a double space is clean
+            if "  " in line or not line.isprintable():
+                line = _SPACES.sub(" ", line)
+            line = line.strip()
             if line:
                 out.append(line)
                 blank = False
@@ -223,14 +231,14 @@ def to_markdown(node: Any, base_url: str = "", links: bool = True, images: bool 
 
 
 def html_to_markdown(html: Union[str, Any], url: str = "", links: bool = True, images: bool = True,
-                     citations: bool = False, max_tokens: Optional[int] = None) -> str:
-    """Whole-page Markdown (scripts, styles and hidden elements removed)."""
-    root = copy.deepcopy(as_root(html)) if not isinstance(html, (str, bytes)) else as_root(html)
+                     citations: bool = False, max_tokens: Optional[int] = None, inplace: bool = False) -> str:
+    """Whole-page Markdown (scripts, styles and hidden elements removed). A parsed tree is copied unless ``inplace``."""
+    root = copy.deepcopy(as_root(html)) if not (inplace or isinstance(html, (str, bytes))) else as_root(html)
     for el in list(root.iter()):
-        if el.getparent() is None:
-            continue
-        if not isinstance(el.tag, str) or el.tag.lower() in SKIP or el.get("hidden") is not None \
-                or el.get("aria-hidden") == "true":
+        tag = el.tag
+        # the parent is asked for last: a Python object is built for each one, and few elements are dropped
+        if (not isinstance(tag, str) or tag.lower() in SKIP or el.get("hidden") is not None
+                or el.get("aria-hidden") == "true") and el.getparent() is not None:
             el.drop_tree()
     body = root.find(".//body")
     md = to_markdown(body if body is not None else root, url, links=links, images=images, citations=citations)

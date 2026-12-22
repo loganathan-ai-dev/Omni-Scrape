@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_status_503_planned",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 503,
+ "headers": {
+  "retry-after": "7200",
+  "content-type": "text/html"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://status-503-planned.bench.local/",
+ "note": "a plain 503 for planned work"
+}

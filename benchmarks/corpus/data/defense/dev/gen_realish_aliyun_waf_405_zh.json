@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_aliyun_waf_405_zh",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 405,
+ "headers": {
+  "content-type": "text/html",
+  "server": "Tengine",
+  "eagleid": "0bc1d2e317347753311234567e"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://aliyun-waf-405-zh.bench.local/",
+ "note": "Alibaba Cloud WAF, Chinese 'your access has been blocked'",
+ "source": "realish"
+}

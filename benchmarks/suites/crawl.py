@@ -57,10 +57,47 @@ class SiteServer:
 
 
 def run(ctx) -> dict[str, Any]:
+    """Two measurements per tool. Cold: a 300-page crawl in a fresh process, imports included. Steady: a ten times larger
+    crawl timed on the server's clock, so start-up is outside the window."""
+    n_pages = 120 if ctx.quick else 300
+    steady_pages = 1000 if ctx.quick else 3000
+    repeats = 1 if ctx.quick or getattr(ctx, "single", False) else min(3, ctx.repeats)
+    small = _crawl_site(ctx, n_pages, repeats, "run")
+    large = _crawl_site(ctx, steady_pages, repeats, "steady")
+    tools: dict[str, Any] = {}
+    for tool in ctx.tools_for("crawl"):
+        entry, runs = small["tools"][tool]
+        big, big_runs = large["tools"][tool]
+        if runs:
+            med = sorted(runs, key=lambda r: r["seconds"])[len(runs) // 2]
+            entry.update({k: med[k] for k in med})
+            entry["peak_rss_mb"] = max(r["peak_rss_mb"] or 0 for r in runs)
+            entry["seconds_all_runs"] = [r["seconds"] for r in runs]
+            entry["pages_per_sec_stdev"] = round(statistics.pstdev([r["pages_per_sec"] for r in runs]), 2)
+        rated = [r for r in big_runs if r["steady_pages_per_sec"]]
+        if rated:
+            med = sorted(rated, key=lambda r: r["steady_pages_per_sec"])[len(rated) // 2]
+            entry["steady_pages_per_sec"] = med["steady_pages_per_sec"]
+            entry["steady_coverage"] = min(r["coverage"] for r in big_runs)
+            entry["steady_peak_rss_mb"] = max(r["peak_rss_mb"] or 0 for r in big_runs)
+        else:
+            entry["steady_error"] = big.get("error") or "no steady-state measurement"
+        tools[tool] = entry
+    return {"suite": "crawl",
+            "params": {"site_pages": n_pages, "expected_allowed": small["expected"], "steady_site_pages": steady_pages,
+                       "concurrency": 8, "latency_ms": "5-25 per request", "repeats": repeats, "obey_robots": True},
+            "notes": ["Coverage, duplicates and robots violations are counted by the server, not by the tool.",
+                      "Flaky pages return HTTP 500 once; recovered = fetched again successfully.",
+                      "pages_per_sec times the crawl call; cold_pages_per_sec adds the import of the tool; "
+                      "steady_pages_per_sec is measured on the server between 10% and 95% of the large crawl's requests.",
+                      "Plain HTTP for every tool: OmniScrape tier=1, Scrapling FetcherSession, Crawl4AI its HTTP strategy "
+                      "with prefetch mode and no per-domain delay."],
+            "tools": tools}
+
+
+def _crawl_site(ctx, n_pages: int, repeats: int, label: str) -> dict[str, Any]:
     from benchmarks.runner import tool_summary
 
-    n_pages = 120 if ctx.quick else 300
-    repeats = 1 if ctx.quick else min(3, ctx.repeats)
     server = SiteServer(pages=n_pages)
     try:
         meta = server.get("/__meta")
@@ -68,33 +105,27 @@ def run(ctx) -> dict[str, Any]:
                   "concurrency": 8, "obey_robots": True}
         tools: dict[str, Any] = {}
         for tool in ctx.tools_for("crawl"):
-            runs = []
+            runs: list[dict[str, Any]] = []
             entry: dict[str, Any] = {}
             for i in range(repeats):
-                ctx.say(f"  crawl: {tool} run {i + 1}/{repeats}")
+                ctx.say(f"  crawl: {tool} {label} {i + 1}/{repeats}")
                 server.get("/__reset")
-                res = ctx.run_worker(tool, "crawl", params, timeout=900, tag=f"run{i + 1}")
+                res = ctx.run_worker(tool, "crawl", params, timeout=900, tag=f"{label}{i + 1}")
                 entry = tool_summary(res)
                 if not res.get("ok"):
                     break
                 stats = server.get("/__stats")
+                if not stats["total_requests"]:
+                    entry.update({"ok": False, "error": "no request reached the site"})
+                    break
                 secs = res["data"]["seconds"]
+                cold = secs + (res.get("import_seconds") or 0.0)
                 runs.append({**stats, "seconds": round(secs, 3), "peak_rss_mb": res.get("peak_rss_mb"),
                              "pages_per_sec": round(stats["unique_allowed_fetched"] / secs, 2) if secs else 0.0,
+                             "cold_seconds": round(cold, 3),
+                             "cold_pages_per_sec": round(stats["unique_allowed_fetched"] / cold, 2) if cold else 0.0,
                              "pages_returned": len(res["data"]["pages"])})
-            if runs:
-                med = sorted(runs, key=lambda r: r["seconds"])[len(runs) // 2]
-                entry.update({k: med[k] for k in med})
-                entry["peak_rss_mb"] = max(r["peak_rss_mb"] or 0 for r in runs)
-                entry["seconds_all_runs"] = [r["seconds"] for r in runs]
-                entry["pages_per_sec_stdev"] = round(statistics.pstdev([r["pages_per_sec"] for r in runs]), 2)
-            tools[tool] = entry
+            tools[tool] = (entry, runs)
     finally:
         server.stop()
-    return {"suite": "crawl",
-            "params": {"site_pages": n_pages, "expected_allowed": meta["expected_allowed"], "concurrency": 8,
-                       "latency_ms": "5-25 per request", "repeats": repeats, "obey_robots": True},
-            "notes": ["Coverage, duplicates and robots violations are counted by the server, not by the tool.",
-                      "Flaky pages return HTTP 500 once; recovered = fetched again successfully.",
-                      "Crawl4AI drives a real browser (its default), so it is expected to be slower."],
-            "tools": tools}
+    return {"tools": tools, "expected": meta["expected_allowed"]}

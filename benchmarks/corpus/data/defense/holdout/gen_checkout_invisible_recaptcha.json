@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_checkout_invisible_recaptcha",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://checkout-invisible-recaptcha.bench.local/",
+ "note": "invisible reCAPTCHA button on a checkout page"
+}

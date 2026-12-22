@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "media_gallery",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://media-gallery.bench.local/gen_media_gallery_02"
+}

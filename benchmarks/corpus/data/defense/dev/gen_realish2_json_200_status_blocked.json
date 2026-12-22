@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_json_200_status_blocked",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "application/json"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://json-200-status-blocked.bench.local/",
+ "note": "JSON 200 with blocked/access denied",
+ "source": "realish2"
+}

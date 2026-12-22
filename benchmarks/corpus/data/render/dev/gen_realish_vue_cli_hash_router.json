@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://vue-cli-hash-router.bench.local/gen_realish_vue_cli_hash_router"
+}

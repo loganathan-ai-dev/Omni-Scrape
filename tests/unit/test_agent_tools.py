@@ -2,6 +2,7 @@
 
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -43,6 +44,21 @@ class _Site(BaseHTTPRequestHandler):
         elif path == "/challenge":  # a Cloudflare interstitial served with HTTP 200
             body = ("<html><head><title>Just a moment...</title></head><body>"
                     "<script src='/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1'></script></body></html>")
+            ctype, status = "text/html", 200
+        elif path == "/fan":     # a start page that links to six challenge pages
+            body = ("<html><head><title>Fan</title></head><body><main><h1>Fan</h1>"
+                    + "".join(f"<a href='/c/{i}'>c{i}</a>" for i in range(6)) + "</main></body></html>")
+            ctype, status = "text/html", 200
+        elif path.startswith("/c/"):
+            body = ("<html><head><title>Just a moment...</title></head><body>"
+                    "<script src='/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1'></script></body></html>")
+            ctype, status = "text/html", 200
+        elif path == "/mix":     # one challenge page and one slow ordinary page that links on to /recipe
+            body = "<html><head><title>Mix</title></head><body><main><h1>Mix</h1><a href='/c/9'>c</a><a href='/slowpage'>s</a></main></body></html>"
+            ctype, status = "text/html", 200
+        elif path == "/slowpage":
+            time.sleep(0.6)
+            body = "<html><head><title>Slow</title></head><body><main><h1>Slow</h1><a href='/recipe'>recipe</a></main></body></html>"
             ctype, status = "text/html", 200
         elif path == "/flaky":
             CALLS[self.command] = CALLS.get(self.command, 0) + 1
@@ -265,5 +281,59 @@ async def test_mcp_tools_refuse_challenge_pages_served_with_200(site):
                 await client.call_tool(tool, {"url": f"{site}/challenge"})
         text = (await client.call_tool("get_markdown", {"url": f"{site}/challenge"})).content[0].text
         assert text.startswith("Error:") and "cloudflare" in text
+        assert "Recommended: use_recorded_session" in text and "allow_stealth" not in text    # the assessment's advice, no stealth retry hint
+        with pytest.raises(Exception, match="Recommended: use_recorded_session"):
+            await client.call_tool("scrape_url", {"url": f"{site}/challenge", "allow_stealth": True})     # the parameter is a no-op now
         pages = json.loads((await client.call_tool("crawl_site", {"url": f"{site}/challenge"})).content[0].text)
-        assert pages == [{"url": f"{site}/challenge", "error": "blocked (anti-bot: cloudflare)"}]
+        assert len(pages) == 1 and pages[0]["url"] == f"{site}/challenge"
+        assert pages[0]["error"] == "blocked (anti-bot: cloudflare)"
+        assert pages[0]["block_reason"].startswith("cloudflare challenge")   # Phase B: the crawl item says why
+
+
+async def test_mcp_crawl_site_returns_promptly_when_every_linked_page_is_a_challenge(site):
+    """A tool call must not stall 30 s per blocked page (the engine's default block pause): it passes block_pause_s=0."""
+    pytest.importorskip("fastmcp")
+    from fastmcp.client import Client
+
+    from omniscrape.mcp.server import build_server
+
+    async with Client(build_server()) as client:
+        started = time.monotonic()
+        pages = json.loads((await client.call_tool("crawl_site", {"url": f"{site}/fan", "max_pages": 10})).content[0].text)
+        elapsed = time.monotonic() - started
+    assert elapsed < 5.0
+    blocked = [p for p in pages if p.get("error")]
+    assert len(blocked) == 6 and all(p["error"] == "blocked (anti-bot: cloudflare)" for p in blocked)
+    assert [p["title"] for p in pages if "title" in p] == ["Fan"]
+
+
+async def test_mcp_crawl_site_stops_following_links_after_the_first_blocked_page(site):
+    pytest.importorskip("fastmcp")
+    from fastmcp.client import Client
+
+    from omniscrape.mcp.server import build_server
+
+    async with Client(build_server()) as client:
+        pages = json.loads((await client.call_tool("crawl_site", {"url": f"{site}/mix", "max_pages": 10})).content[0].text)
+    urls = [p["url"] for p in pages]
+    assert f"{site}/c/9" in urls and any(p.get("error") for p in pages)        # the block is reported
+    assert f"{site}/slowpage" in urls                                         # the page already being fetched is kept
+    assert f"{site}/recipe" not in urls                                       # but its link is not followed once a block was seen
+
+
+def test_mcp_tool_docstrings_say_allow_stealth_is_ignored_and_crawl_site_says_it_stops_at_a_block():
+    pytest.importorskip("fastmcp")
+    import asyncio
+
+    from omniscrape.mcp.server import build_server
+
+    async def tools():
+        server = build_server()
+        return {t.name: (t.description or "") for t in await server.list_tools()}
+
+    described = asyncio.run(tools())
+    for name, text in described.items():
+        if name in {"scrape_url", "scrape_product", "scrape_article", "get_markdown", "extract_entities", "extract_schema",
+                    "extract_listings", "get_links"}:
+            assert "allow_stealth" in text and "ignored" in text, name
+    assert "first blocked page ends the crawl" in " ".join(described["crawl_site"].split())

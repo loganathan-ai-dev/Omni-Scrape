@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "react_loader_footer",
+ "needs_js": true,
+ "split": "holdout",
+ "url": "https://react-loader-footer.bench.local/gen_react_loader_footer_02"
+}

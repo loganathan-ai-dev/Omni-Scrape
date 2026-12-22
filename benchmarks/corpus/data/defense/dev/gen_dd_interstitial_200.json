@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_dd_interstitial_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "datadome",
+ "status": 200,
+ "headers": {
+  "set-cookie": "datadome=7Jt2o9qLw1GxkPz3RmNvB8aYhCdEf0; Max-Age=31536000; Domain=.shop.example; Path=/; Secure; SameSite=Lax",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "datadome",
+ "kind": "challenge",
+ "url": "https://dd-interstitial-200.bench.local/",
+ "note": "device-check interstitial on 200"
+}

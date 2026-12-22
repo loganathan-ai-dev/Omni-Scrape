@@ -51,6 +51,11 @@ browser = [
     "playwright>=1.48.0",
 ]
 stealth = [
+    # Chromium driven by patchright (an undetected Playwright build); then run `patchright install chromium`.
+    "patchright>=1.64.4",
+]
+stealth-firefox = [
+    # Camoufox / Camoucat (patched Firefox). Pins an older Playwright, so it is not part of "all".
     "camoufox>=0.4.0",
 ]
 httpx = [
@@ -127,7 +132,7 @@ include = [
 ]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = ["src", "."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]

@@ -1,0 +1,59 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "blog_headings",
+ "url": "https://blog_headings.bench.local/gen_realish_blog_headings",
+ "n_items": 10,
+ "items": [
+  {
+   "title": "How we migrated service 0 to Postgres"
+  },
+  {
+   "title": "How we migrated service 1 to Postgres"
+  },
+  {
+   "title": "How we migrated service 2 to Postgres"
+  },
+  {
+   "title": "How we migrated service 3 to Postgres"
+  },
+  {
+   "title": "How we migrated service 4 to Postgres"
+  },
+  {
+   "title": "How we migrated service 5 to Postgres"
+  },
+  {
+   "title": "How we migrated service 6 to Postgres"
+  },
+  {
+   "title": "How we migrated service 7 to Postgres"
+  },
+  {
+   "title": "How we migrated service 8 to Postgres"
+  },
+  {
+   "title": "How we migrated service 9 to Postgres"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/blog/0",
+  "/blog/1",
+  "/blog/2",
+  "/blog/3",
+  "/blog/4",
+  "/blog/5",
+  "/blog/6",
+  "/blog/7",
+  "/blog/8",
+  "/blog/9",
+  "/blog/r0",
+  "/blog/r1",
+  "/blog/r2",
+  "/blog/r3",
+  "/blog/r4"
+ ]
+}

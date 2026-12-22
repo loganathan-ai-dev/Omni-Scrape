@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://main-mount-no-id.bench.local/gen_realish_main_mount_no_id"
+}

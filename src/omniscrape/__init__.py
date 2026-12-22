@@ -5,18 +5,35 @@ Main package public entry points (lazily imported so ``import omniscrape`` stays
 
 from __future__ import annotations
 
-import asyncio
-from collections.abc import Sequence
+import os
+from collections.abc import Callable, Sequence
 from importlib import import_module
 from typing import TYPE_CHECKING, Any, Optional, Union
 
 from omniscrape._version import __version__
 
 if TYPE_CHECKING:
-    from omniscrape.classifier.detector import PageClassifier
+    from omniscrape.classifier.detector import (
+        BlockInfo,
+        ChallengeEvent,
+        PageClassifier,
+        assess_response,
+        assess_result,
+        detect_auth_expiry,
+        diagnose_block,
+    )
+    from omniscrape.classifier.models import (
+        AuthExpiryInfo,
+        ChallengeType,
+        DefenseAssessment,
+        DefenseProvider,
+        EvidenceItem,
+        LegacyVerdict,
+        RecommendedAction,
+    )
     from omniscrape.classifier.strategies import EscalationStrategy
     from omniscrape.client import OmniClient, build_scrape_result
-    from omniscrape.content import chunk_markdown, extract_main, extract_metadata, fit_markdown
+    from omniscrape.content import chunk_markdown, extract_main, extract_metadata, fit_markdown, page_markdown
     from omniscrape.crawler.engine import CrawlEngine, CrawlStats
     from omniscrape.crawler.links import LinkExtractor
     from omniscrape.crawler.sitemap import map_site
@@ -41,6 +58,7 @@ if TYPE_CHECKING:
     from omniscrape.fetchers.browser import DynamicFetcher
     from omniscrape.fetchers.http import FastFetcher
     from omniscrape.fetchers.pool import ProxyPoolManager
+    from omniscrape.fetchers.proxy import parse_proxy, proxy_id
     from omniscrape.fetchers.registry import available_fetchers, create_fetcher, register_fetcher
     from omniscrape.fetchers.stealth import StealthFetcher
     from omniscrape.llm.budget import LLMBudget
@@ -80,11 +98,25 @@ if TYPE_CHECKING:
     from omniscrape.parsers.selector import Element, Selector
     from omniscrape.parsers.semantic import SemanticExtractor
     from omniscrape.parsers.tables import TableParser
+    from omniscrape.session import record_session
     from omniscrape.storage.duckdb_backend import DuckDBStorage
     from omniscrape.storage.jsonl_backend import JSONLStorage
 
 _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "PageClassifier": ("omniscrape.classifier.detector", "PageClassifier"),
+    "BlockInfo": ("omniscrape.classifier.detector", "BlockInfo"),
+    "ChallengeEvent": ("omniscrape.classifier.detector", "ChallengeEvent"),
+    "diagnose_block": ("omniscrape.classifier.detector", "diagnose_block"),
+    "assess_response": ("omniscrape.classifier.detector", "assess_response"),
+    "assess_result": ("omniscrape.classifier.detector", "assess_result"),
+    "detect_auth_expiry": ("omniscrape.classifier.detector", "detect_auth_expiry"),
+    "DefenseAssessment": ("omniscrape.classifier.models", "DefenseAssessment"),
+    "DefenseProvider": ("omniscrape.classifier.models", "DefenseProvider"),
+    "ChallengeType": ("omniscrape.classifier.models", "ChallengeType"),
+    "RecommendedAction": ("omniscrape.classifier.models", "RecommendedAction"),
+    "EvidenceItem": ("omniscrape.classifier.models", "EvidenceItem"),
+    "LegacyVerdict": ("omniscrape.classifier.models", "LegacyVerdict"),
+    "AuthExpiryInfo": ("omniscrape.classifier.models", "AuthExpiryInfo"),
     "EscalationStrategy": ("omniscrape.classifier.strategies", "EscalationStrategy"),
     "OmniClient": ("omniscrape.client", "OmniClient"),
     "build_scrape_result": ("omniscrape.client", "build_scrape_result"),
@@ -92,6 +124,7 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "extract_main": ("omniscrape.content", "extract_main"),
     "extract_metadata": ("omniscrape.content", "extract_metadata"),
     "fit_markdown": ("omniscrape.content", "fit_markdown"),
+    "page_markdown": ("omniscrape.content", "page_markdown"),
     "CrawlEngine": ("omniscrape.crawler.engine", "CrawlEngine"),
     "parse_curl": ("omniscrape.curl", "parse_curl"),
     "fetch_curl": ("omniscrape.curl", "fetch_curl"),
@@ -117,6 +150,8 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "DynamicFetcher": ("omniscrape.fetchers.browser", "DynamicFetcher"),
     "FastFetcher": ("omniscrape.fetchers.http", "FastFetcher"),
     "ProxyPoolManager": ("omniscrape.fetchers.pool", "ProxyPoolManager"),
+    "parse_proxy": ("omniscrape.fetchers.proxy", "parse_proxy"),
+    "proxy_id": ("omniscrape.fetchers.proxy", "proxy_id"),
     "available_fetchers": ("omniscrape.fetchers.registry", "available_fetchers"),
     "create_fetcher": ("omniscrape.fetchers.registry", "create_fetcher"),
     "register_fetcher": ("omniscrape.fetchers.registry", "register_fetcher"),
@@ -160,9 +195,14 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "Selector": ("omniscrape.parsers.selector", "Selector"),
     "SemanticExtractor": ("omniscrape.parsers.semantic", "SemanticExtractor"),
     "TableParser": ("omniscrape.parsers.tables", "TableParser"),
+    "record_session": ("omniscrape.session", "record_session"),
     "DuckDBStorage": ("omniscrape.storage.duckdb_backend", "DuckDBStorage"),
     "JSONLStorage": ("omniscrape.storage.jsonl_backend", "JSONLStorage"),
 }
+
+# ``omniscrape.models`` and the like worked after importing any subpackage, because those imported each other eagerly.
+_SUBMODULES = ("classifier", "client", "content", "crawler", "curl", "exceptions", "extract", "fetchers", "llm", "models",
+               "normalizers", "observability", "parsers", "resilience", "session", "storage")
 
 __all__ = [
     "__version__",
@@ -174,6 +214,7 @@ __all__ = [
     "map_site",
     "parse_curl",
     "fetch_curl",
+    "record_session",
     "extract_listings",
     "extract_product",
     "extract_entities",
@@ -190,6 +231,7 @@ __all__ = [
     "extract_main",
     "extract_metadata",
     "fit_markdown",
+    "page_markdown",
     "chunk_markdown",
     "LinkExtractor",
     "CrawlStats",
@@ -215,7 +257,22 @@ __all__ = [
     "DynamicFetcher",
     "StealthFetcher",
     "ProxyPoolManager",
+    "parse_proxy",
+    "proxy_id",
     "PageClassifier",
+    "BlockInfo",
+    "ChallengeEvent",
+    "diagnose_block",
+    "assess_response",
+    "assess_result",
+    "detect_auth_expiry",
+    "DefenseAssessment",
+    "DefenseProvider",
+    "ChallengeType",
+    "RecommendedAction",
+    "EvidenceItem",
+    "LegacyVerdict",
+    "AuthExpiryInfo",
     "EscalationStrategy",
     "DuckDBStorage",
     "JSONLStorage",
@@ -257,6 +314,8 @@ __all__ = [
 def __getattr__(name: str) -> Any:
     target = _LAZY_IMPORTS.get(name)
     if target is None:
+        if name in _SUBMODULES:
+            return import_module(f"{__name__}.{name}")
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
     mod_name, attr = target
     val = getattr(import_module(mod_name), attr)
@@ -277,17 +336,24 @@ async def fetch(
     *,
     allow_stealth: bool = False,
     retries: int = 2,
+    state: Optional[Union[str, os.PathLike[str], dict]] = None,
+    fetcher_options: Optional[dict[Union[int, str], dict[str, Any]]] = None,
+    on_challenge: Optional[Callable[[ChallengeEvent], Any]] = None,
     **kwargs,
 ) -> FetchResult:
     """Fetch a URL with automatic (``tier=None``) or forced tier/engine selection.
 
     Auto mode starts with the fast HTTP tier and escalates to browser rendering when the page is
-    an empty JavaScript shell. Escalation to the stealth tier on a block happens only with
-    ``allow_stealth=True``. For many requests, reuse an ``OmniClient`` instead.
+    an empty JavaScript shell. A blocked page is never escalated to the stealth tier (``allow_stealth`` is
+    deprecated and has no effect; use ``tier=3`` to choose that tier yourself). For many requests, reuse an ``OmniClient`` instead. ``state`` (a session file from
+    ``omniscrape session``) and ``fetcher_options`` (per-tier constructor options, e.g. ``{3: {"engine": "patchright"}}``) and
+    ``on_challenge`` (a callable told about a blocked response; it cannot retry or change the request) are passed to the
+    ``OmniClient``.
     """
     from omniscrape.client import OmniClient
 
-    async with OmniClient(allow_stealth=allow_stealth, retries=retries, timeout=timeout) as client:
+    async with OmniClient(allow_stealth=allow_stealth, retries=retries, timeout=timeout, state=state,
+                          fetcher_options=fetcher_options, on_challenge=on_challenge) as client:
         return await client.fetch(url, tier=tier, headers=headers, proxy=proxy, **kwargs)
 
 
@@ -300,17 +366,23 @@ async def scrape(
     allow_stealth: bool = False,
     retries: int = 2,
     timeout: float = 30.0,
+    state: Optional[Union[str, os.PathLike[str], dict]] = None,
+    fetcher_options: Optional[dict[Union[int, str], dict[str, Any]]] = None,
+    on_challenge: Optional[Callable[[ChallengeEvent], Any]] = None,
     **kwargs,
 ) -> ScrapeResult:
     """One-liner universal scraper: fetch, then extract title, markdown, structured data and links."""
     from omniscrape.client import OmniClient
 
-    async with OmniClient(allow_stealth=allow_stealth, retries=retries, timeout=timeout) as client:
+    async with OmniClient(allow_stealth=allow_stealth, retries=retries, timeout=timeout, state=state,
+                          fetcher_options=fetcher_options, on_challenge=on_challenge) as client:
         return await client.scrape(url, tier=tier, headers=headers, proxy=proxy, **kwargs)
 
 
 def scrape_sync(url: str, **kwargs) -> ScrapeResult:
     """Synchronous wrapper for scrape()."""
+    import asyncio
+
     return asyncio.run(scrape(url, **kwargs))
 
 
@@ -341,12 +413,16 @@ async def fetch_many(
     retries: int = 2,
     timeout: float = 30.0,
     return_exceptions: bool = False,
+    state: Optional[Union[str, os.PathLike[str], dict]] = None,
+    fetcher_options: Optional[dict[Union[int, str], dict[str, Any]]] = None,
+    on_challenge: Optional[Callable[[ChallengeEvent], Any]] = None,
     **kwargs,
 ) -> list[Union[FetchResult, Exception]]:
     """Concurrently fetch multiple URLs using a shared ``OmniClient``."""
     from omniscrape.client import OmniClient
 
-    async with OmniClient(allow_stealth=allow_stealth, retries=retries, timeout=timeout) as client:
+    async with OmniClient(allow_stealth=allow_stealth, retries=retries, timeout=timeout, state=state,
+                          fetcher_options=fetcher_options, on_challenge=on_challenge) as client:
         return await client.fetch_many(
             urls,
             concurrency=concurrency,
@@ -369,12 +445,16 @@ async def scrape_many(
     retries: int = 2,
     timeout: float = 30.0,
     return_exceptions: bool = False,
+    state: Optional[Union[str, os.PathLike[str], dict]] = None,
+    fetcher_options: Optional[dict[Union[int, str], dict[str, Any]]] = None,
+    on_challenge: Optional[Callable[[ChallengeEvent], Any]] = None,
     **kwargs,
 ) -> list[Union[ScrapeResult, Exception]]:
     """Concurrently fetch and extract multiple URLs using a shared ``OmniClient``."""
     from omniscrape.client import OmniClient
 
-    async with OmniClient(allow_stealth=allow_stealth, retries=retries, timeout=timeout) as client:
+    async with OmniClient(allow_stealth=allow_stealth, retries=retries, timeout=timeout, state=state,
+                          fetcher_options=fetcher_options, on_challenge=on_challenge) as client:
         return await client.scrape_many(
             urls,
             concurrency=concurrency,

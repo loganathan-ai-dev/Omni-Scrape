@@ -1,56 +1,167 @@
-"""Sitemap parsing (urlset + sitemap index) and fast site mapping (like Firecrawl's /map)."""
+"""Sitemap parsing (urlset, sitemap index, plain text, gzip) and fast site mapping (like Firecrawl's /map)."""
 
+import asyncio
 import re
-from typing import Any, Optional
+import zlib
+from dataclasses import dataclass
+from typing import Any, Callable, Optional
 from urllib.parse import urljoin, urlsplit
 
 import lxml.etree
 
 from omniscrape.crawler.links import LinkExtractor
 from omniscrape.crawler.robots import RobotsCache
+from omniscrape.crawler.throttle import DomainThrottle
 from omniscrape.crawler.urls import canonicalize, origin
 from omniscrape.observability.logging import get_logger
 
 logger = get_logger("omniscrape.crawler.sitemap")
 
+GZIP_MAGIC = b"\x1f\x8b"
+MAX_SITEMAP_BYTES = 50 * 1024 * 1024    # the sitemap protocol's own limit for an uncompressed file
+MAX_SITEMAP_FILES = 1000                # sitemap files read by one call
+MAX_SITEMAP_DEPTH = 3
 
-def parse_sitemap_xml(text: str) -> tuple[list[str], list[str]]:
-    """Return (page_urls, child_sitemap_urls). Tolerates missing namespaces and minor XML errors."""
-    if not text or "<" not in text[:500]:
+
+@dataclass(frozen=True)
+class SitemapEntry:
+    url: str
+    lastmod: Optional[str] = None       # as written in the sitemap (W3C date or date-time)
+
+
+def _local(tag: Any) -> str:
+    return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
+
+
+def parse_sitemap(text: str) -> tuple[list[SitemapEntry], list[str]]:
+    """Return (page entries, child sitemap URLs) of an XML or plain-text sitemap. Tolerates missing namespaces and minor
+    XML errors."""
+    text = (text or "").lstrip("\ufeff \t\r\n")
+    if text.startswith(("http://", "https://")):        # a text sitemap: one URL per line
+        lines = (line.strip() for line in text.splitlines())
+        return [SitemapEntry(line) for line in lines
+                if line.startswith(("http://", "https://")) and not any(c in line for c in "<> \t")], []
+    if "<" not in text[:500]:
         return [], []
     try:
-        root = lxml.etree.fromstring(text.encode("utf-8"), parser=lxml.etree.XMLParser(recover=True, huge_tree=True))
+        parser = lxml.etree.XMLParser(recover=True, huge_tree=True, resolve_entities=False, no_network=True)
+        root = lxml.etree.fromstring(text.encode("utf-8"), parser=parser)
     except (lxml.etree.XMLSyntaxError, ValueError):
         return [], []
     if root is None:
         return [], []
     pages, children = [], []
     for el in root.iter():
-        tag = el.tag.rsplit("}", 1)[-1] if isinstance(el.tag, str) else ""
-        if tag != "loc" or not (el.text or "").strip():
+        if _local(el.tag) != "loc" or not (el.text or "").strip():
             continue
         parent = el.getparent()
-        parent_tag = parent.tag.rsplit("}", 1)[-1] if parent is not None and isinstance(parent.tag, str) else ""
-        (children if parent_tag == "sitemap" else pages).append(el.text.strip())
+        # only the page's own address: an extension has its own <loc> (image:image > image:loc)
+        kind = None if parent is None else _local(parent.tag)
+        if kind == "sitemap" or (parent is root and kind == "sitemapindex"):
+            children.append(el.text.strip())
+        elif kind == "url" or parent is root:                       # directly under the root: a malformed file
+            lastmod = next(((c.text or "").strip() or None for c in parent if _local(c.tag) == "lastmod"), None)
+            pages.append(SitemapEntry(el.text.strip(), lastmod))
     return pages, children
 
 
-async def sitemap_urls(client: Any, sitemap_url: str, limit: int = 50_000, _depth: int = 0) -> list[str]:
-    if _depth > 3:
-        return []
-    try:
-        res = await client.fetch(sitemap_url, tier=1)
-    except Exception as exc:
-        logger.debug(f"sitemap fetch failed {sitemap_url}: {exc}")
-        return []
-    if not 200 <= res.status_code < 300:
-        return []
-    pages, children = parse_sitemap_xml(res.html)
-    for child in children:
-        if len(pages) >= limit:
-            break
-        pages.extend(await sitemap_urls(client, urljoin(sitemap_url, child), limit - len(pages), _depth + 1))
-    return pages[:limit]
+def parse_sitemap_xml(text: str) -> tuple[list[str], list[str]]:
+    """Return (page_urls, child_sitemap_urls)."""
+    pages, children = parse_sitemap(text)
+    return [entry.url for entry in pages], children
+
+
+def gunzip_bounded(data: bytes, limit: int = MAX_SITEMAP_BYTES) -> bytes:
+    """Decompress gzip ``data``; ``ValueError`` if it is broken or would grow beyond ``limit`` bytes (a zip bomb)."""
+    out = bytearray()
+    while data.startswith(GZIP_MAGIC):                  # a gzip file may hold several members
+        decoder = zlib.decompressobj(wbits=31)
+        try:
+            out += decoder.decompress(data, limit - len(out) + 1)
+        except zlib.error as exc:
+            raise ValueError(f"broken gzip data: {exc}") from exc
+        if len(out) > limit:
+            raise ValueError(f"decompresses to more than {limit} bytes")
+        if not decoder.eof:
+            raise ValueError("truncated gzip data")
+        data = decoder.unused_data
+    return bytes(out)
+
+
+def _sitemap_text(result: Any, max_bytes: int) -> str:
+    """The text of a fetched sitemap. A gzip file is decompressed from the raw body and read as UTF-8; anything else is the
+    text the fetcher decoded, so the HTTP charset is respected."""
+    body = getattr(result, "_body", None)
+    if body is not None and body.startswith(GZIP_MAGIC):
+        return gunzip_bounded(body, max_bytes).decode("utf-8-sig", errors="replace")
+    html: str = result.html or ""
+    if body is None and html.startswith("\x1f"):
+        raise ValueError("gzip file from a fetcher that does not keep the raw body")
+    return html
+
+
+async def sitemap_entries(client: Any, sitemap_url: str, limit: int = 50_000, *, concurrency: int = 4,
+                          throttle: Optional[DomainThrottle] = None, max_bytes: int = MAX_SITEMAP_BYTES,
+                          accept: Optional[Callable[[str], bool]] = None) -> list[SitemapEntry]:
+    """The pages of a sitemap (following sitemap indexes), with their ``lastmod``.
+
+    Child sitemaps are fetched ``concurrency`` at a time; with a ``throttle`` each fetch also obeys that domain's
+    concurrency, delay and pause. Results keep the order of the index. Only URLs that ``accept`` allows are returned and
+    counted against ``limit``."""
+    slots = asyncio.Semaphore(max(1, concurrency))
+    visited: set[str] = set()
+    capped = False
+
+    async def load(url: str) -> tuple[list[SitemapEntry], list[str]]:
+        domain = urlsplit(url).netloc.lower()
+        async with slots:
+            if throttle is not None:
+                await throttle.acquire(domain)
+            try:
+                result = await client.fetch(url, tier=1, keep_body=True)
+                if not 200 <= result.status_code < 300:
+                    return [], []
+                return parse_sitemap(_sitemap_text(result, max_bytes))
+            except ValueError as exc:
+                logger.warning(f"sitemap {url} skipped: {exc}")
+            except TypeError as exc:        # a client that does not take the arguments: not just a missing sitemap
+                logger.error(f"sitemap fetch failed {url}: {exc}")
+            except Exception as exc:
+                logger.debug(f"sitemap fetch failed {url}: {exc}")
+            finally:
+                if throttle is not None:
+                    throttle.release(domain)
+        return [], []
+
+    async def walk(url: str, wanted: int, depth: int) -> list[SitemapEntry]:
+        nonlocal capped
+        if depth > MAX_SITEMAP_DEPTH or url in visited:
+            return []
+        if depth and len(visited) > MAX_SITEMAP_FILES:          # ``visited`` holds the root as well
+            if not capped:
+                capped = True
+                logger.warning(f"{sitemap_url} lists more than {MAX_SITEMAP_FILES} child sitemaps; the rest are skipped")
+            return []
+        visited.add(url)
+        pages, children = await load(url)
+        if accept is not None:
+            pages = [entry for entry in pages if accept(entry.url)]
+        urls = [urljoin(url, child) for child in children]
+        step = max(1, concurrency)
+        for start in range(0, len(urls), step):
+            if len(pages) >= wanted:
+                break
+            batch = await asyncio.gather(*(walk(u, wanted - len(pages), depth + 1) for u in urls[start:start + step]))
+            for found in batch:
+                pages.extend(found)
+        return pages[:wanted]
+
+    return await walk(sitemap_url, limit, 0)
+
+
+async def sitemap_urls(client: Any, sitemap_url: str, limit: int = 50_000, *, concurrency: int = 4,
+                       throttle: Optional[DomainThrottle] = None) -> list[str]:
+    return [e.url for e in await sitemap_entries(client, sitemap_url, limit, concurrency=concurrency, throttle=throttle)]
 
 
 def _relevance(url: str, terms: list[str]) -> float:
@@ -76,9 +187,13 @@ async def map_site(url: str, client: Optional[Any] = None, limit: int = 5000, se
         robots = RobotsCache(client)
         rules = await robots.rules_for(url) if obey_robots else None
         if use_sitemaps:
+            delay = rules.crawl_delay(robots.user_agent) if rules else None
+            throttle = None
+            if delay:                                   # child sitemaps one at a time, spaced as robots.txt asks
+                throttle = DomainThrottle(1, delay)
             candidates = (rules.sitemaps() if rules else []) or [f"{base}/sitemap.xml", f"{base}/sitemap_index.xml"]
             for sm in candidates:
-                for u in await sitemap_urls(client, urljoin(base + "/", sm), limit):
+                for u in await sitemap_urls(client, urljoin(base + "/", sm), limit, throttle=throttle):
                     found.setdefault(canonicalize(u))
                 if found:
                     break

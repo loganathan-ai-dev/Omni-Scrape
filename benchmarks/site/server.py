@@ -10,10 +10,22 @@ configurable per-request latency, and server-side ground truth via /__stats and 
 import argparse
 import asyncio
 import random
+import time
 from collections import Counter, deque
 from typing import Optional
 
 from aiohttp import web
+
+from benchmarks.site.pages import (
+    SPA_HTML,
+    globals_html,
+    js_page_html,
+    quotes_js_html,
+    shell_footer_html,
+    tracker_ref_html,
+    whoami_html,
+)
+from benchmarks.site.truth import steady_rate
 
 PRIVATE_COUNT = 20
 FLAKY_COUNT = 10
@@ -26,8 +38,8 @@ class Site:
     def __init__(self, n_pages: int = 300, seed: int = 7, latency_ms: tuple[float, float] = (5.0, 25.0)):
         self.n = n_pages
         self.latency_ms = latency_ms
+        self.seed = seed
         rng = random.Random(seed)
-        self.rng = random.Random(seed + 1)
         self.links: dict[str, list[str]] = {}
         self.text: dict[str, str] = {}
         for i in range(n_pages):
@@ -67,6 +79,8 @@ class Site:
     def reset(self) -> None:
         self.hits: Counter[str] = Counter()
         self.flaky_served: set[str] = set()
+        self.arrivals: list[float] = []                  # server clock, for the steady-speed window
+        self.rng = random.Random(self.seed + 1)          # every run meets the same sequence of latencies
 
     def page_html(self, path: str, title: str) -> str:
         links = "".join(f'<li><a href="{href}">{href}</a></li>' for href in self.links.get(path, []))
@@ -94,6 +108,7 @@ class Site:
             "robots_txt_requested": self.hits.get("/robots.txt", 0) > 0,
             "flaky_seen": len(flaky_seen),
             "flaky_recovered": len(flaky_recovered),
+            "steady_pages_per_sec": steady_rate(self.arrivals),
         }
 
 
@@ -107,6 +122,7 @@ def build_app(site: Site) -> web.Application:
     async def track(request: web.Request, handler):
         if not request.path.startswith("/__"):
             site.hits[request.path] += 1
+            site.arrivals.append(time.monotonic())
             await delay()
         return await handler(request)
 
@@ -127,12 +143,7 @@ def build_app(site: Site) -> web.Application:
         return await page(request)
 
     async def js_page(request: web.Request) -> web.Response:
-        i = request.match_info["i"]
-        html = (f"<!DOCTYPE html><html><head><title>JS {i}</title></head><body><div id=\"root\"></div>"
-                f"<script>document.getElementById('root').innerHTML='<h1>Rendered {i}</h1><p class=\"msg\">"
-                f"Hydrated content for page {i}</p><ul>' + [1,2,3].map(n => '<li class=\"item\">Item '+n+'</li>').join('') + '</ul>';"
-                f"</script></body></html>")
-        return web.Response(text=html, content_type="text/html")
+        return web.Response(text=js_page_html(request.match_info["i"]), content_type="text/html")
 
     async def interactive(_: web.Request) -> web.Response:
         html = ("<!DOCTYPE html><html><head><title>Interactive</title></head><body><h1>Offers</h1>"
@@ -152,11 +163,24 @@ def build_app(site: Site) -> web.Application:
         return web.Response(text=html, content_type="text/html")
 
     async def spa(_: web.Request) -> web.Response:
-        html = ("<!DOCTYPE html><html><head><title>Catalog</title></head><body><div id='app'>Loading</div><script>"
-                "fetch('/api/items').then(r=>r.json()).then(d=>{document.getElementById('app').innerHTML="
-                "d.items.map(i=>'<div class=\"product\"><h2>'+i.name+'</h2><span class=\"price\">$'+i.price+'</span></div>').join('');});"
-                "</script></body></html>")
-        return web.Response(text=html, content_type="text/html")
+        return web.Response(text=SPA_HTML, content_type="text/html")
+
+    async def page_globals(_: web.Request) -> web.Response:
+        return web.Response(text=globals_html(), content_type="text/html")
+
+    async def quotes_js(_: web.Request) -> web.Response:
+        return web.Response(text=quotes_js_html(), content_type="text/html")
+
+    async def shell_footer(_: web.Request) -> web.Response:
+        return web.Response(text=shell_footer_html(), content_type="text/html")
+
+    async def whoami(request: web.Request) -> web.Response:
+        wanted = ("User-Agent", "sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform", "Accept-Language")
+        return web.Response(text=whoami_html({k: request.headers[k] for k in wanted if k in request.headers}),
+                            content_type="text/html")
+
+    async def tracker_ref(_: web.Request) -> web.Response:
+        return web.Response(text=tracker_ref_html(), content_type="text/html")
 
     async def api_items(_: web.Request) -> web.Response:
         await asyncio.sleep(0.05)
@@ -191,6 +215,11 @@ def build_app(site: Site) -> web.Application:
     app.router.add_get("/interactive", interactive)
     app.router.add_get("/infinite", infinite)
     app.router.add_get("/spa", spa)
+    app.router.add_get("/quotes-js", quotes_js)
+    app.router.add_get("/globals", page_globals)
+    app.router.add_get("/shell-footer", shell_footer)
+    app.router.add_get("/whoami", whoami)
+    app.router.add_get("/tracker-ref", tracker_ref)
     app.router.add_get("/api/items", api_items)
     app.router.add_get("/robots.txt", robots)
     app.router.add_get("/sitemap.xml", sitemap)

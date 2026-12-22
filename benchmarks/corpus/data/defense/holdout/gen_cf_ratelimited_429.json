@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_cf_ratelimited_429",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "cloudflare",
+ "status": 429,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9b1e0a7c2d3f4a55-AMS",
+  "content-type": "text/html; charset=UTF-8",
+  "retry-after": "20"
+ },
+ "blocked": true,
+ "system": "cloudflare",
+ "kind": "rate_limit",
+ "url": "https://cf-ratelimited-429.bench.local/",
+ "note": "error 1015 page in another layout; headers already say Cloudflare"
+}

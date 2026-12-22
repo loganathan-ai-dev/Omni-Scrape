@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_imperva_header_cookie_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "imperva",
+ "status": 403,
+ "headers": {
+  "x-iinfo": "7-3374411-0 0NNN RT(1735689800 0) q(0 -1 -1 -1) r(0 -1)",
+  "set-cookie": "visid_incap_2381234=Qm3a9o1dTkq8vN5Hc7Zr2Y0hA2cAAAAAQUIPAAAAAAC1; expires=Sun, 12 Jan 2027 10:00:00 GMT; HttpOnly; path=/; Domain=.shop.example, incap_ses_1127_2381234=9q1xR0wZ7Ua3pD0yb2m3D2xBA2cAAAAAhK0hL3Qm1F0JpTq1w==; path=/; Domain=.shop.example",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "imperva",
+ "kind": "block",
+ "url": "https://imperva-header-cookie-403.bench.local/",
+ "note": "only x-iinfo and incap cookies identify the vendor"
+}

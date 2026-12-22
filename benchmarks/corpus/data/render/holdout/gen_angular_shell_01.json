@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "angular_shell",
+ "needs_js": true,
+ "split": "holdout",
+ "url": "https://angular-shell.bench.local/gen_angular_shell_01"
+}

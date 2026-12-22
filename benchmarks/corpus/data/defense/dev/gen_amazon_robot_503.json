@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_amazon_robot_503",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "aws_waf",
+ "status": 503,
+ "headers": {
+  "server": "Server",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "aws_waf",
+ "kind": "captcha",
+ "url": "https://amazon-robot-503.bench.local/",
+ "note": "Amazon's own robot check, labelled aws_waf only because tests/unit/test_bugfixes.py pins that contract"
+}

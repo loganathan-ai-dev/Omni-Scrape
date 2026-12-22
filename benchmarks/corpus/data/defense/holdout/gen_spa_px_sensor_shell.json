@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_spa_px_sensor_shell",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://spa-px-sensor-shell.bench.local/",
+ "note": "a Vue shell carrying the HUMAN sensor"
+}

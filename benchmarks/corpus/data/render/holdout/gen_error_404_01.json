@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "error_404",
+ "needs_js": false,
+ "split": "holdout",
+ "url": "https://error-404.bench.local/gen_error_404_01"
+}

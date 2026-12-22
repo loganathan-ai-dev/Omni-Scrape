@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_status_embed_tiny_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://status-embed-tiny-200.bench.local/",
+ "note": "tiny status-page embed mentioning unusual traffic",
+ "source": "realish2"
+}

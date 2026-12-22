@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_normal_px_cloud_tag_200",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://normal-px-cloud-tag-200.bench.local/",
+ "note": "the HUMAN sensor on a normal short page"
+}

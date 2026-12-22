@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_dd_json_403",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "datadome",
+ "status": 403,
+ "headers": {
+  "content-type": "application/json",
+  "x-datadome": "protected",
+  "set-cookie": "datadome=7Jt2o9qLw1GxkPz3RmNvB8aYhCdEf0; Max-Age=31536000; Domain=.shop.example; Path=/; Secure; SameSite=Lax"
+ },
+ "blocked": true,
+ "system": "datadome",
+ "kind": "captcha",
+ "url": "https://dd-json-403.bench.local/",
+ "note": "DataDome's answer to an API call"
+}

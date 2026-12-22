@@ -1,0 +1,15 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_text_200_tiny_blocked",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {},
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://text-200-tiny-blocked.bench.local/",
+ "note": "a 7-byte body with no content type",
+ "source": "realish2"
+}

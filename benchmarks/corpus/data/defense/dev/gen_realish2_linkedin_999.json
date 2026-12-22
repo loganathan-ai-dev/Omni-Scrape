@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_linkedin_999",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 999,
+ "headers": {
+  "content-type": "text/html",
+  "x-li-fabric": "prod-ltx1"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://linkedin-999.bench.local/",
+ "note": "LinkedIn 999 bot response (non-standard status)",
+ "source": "realish2"
+}

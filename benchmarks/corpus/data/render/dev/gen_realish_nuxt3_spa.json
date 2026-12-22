@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://nuxt3-spa.bench.local/gen_realish_nuxt3_spa"
+}

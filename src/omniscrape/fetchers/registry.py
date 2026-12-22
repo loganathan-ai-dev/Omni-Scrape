@@ -104,7 +104,7 @@ def _register_builtins() -> None:
     register_fetcher(
         "stealth", "omniscrape.fetchers.stealth:StealthFetcher", tier=3,
         aliases=["stealthfetcher", "camoufox"],
-        description="Camoufox / hardened Playwright (opt-in escalation only)",
+        description="patchright / Camoufox / hardened Playwright (opt-in escalation only)",
     )
     register_fetcher(
         "httpx", "omniscrape.fetchers.httpx_fetcher:HttpxFetcher",

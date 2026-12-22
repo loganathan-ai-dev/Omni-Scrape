@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_f5_request_rejected_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://f5-request-rejected-200.bench.local/",
+ "note": "an F5 style rejection page, served with 200, no heading"
+}

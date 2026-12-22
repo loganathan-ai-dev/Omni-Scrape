@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_ddos_guard_ru_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html; charset=utf-8",
+  "server": "ddos-guard",
+  "set-cookie": "__ddg1_=AbCdEfG; Domain=.example.ru; HttpOnly; Path=/; Expires=Sun, 21-Dec-2027 05:02:11 GMT"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "challenge",
+ "url": "https://ddos-guard-ru-403.bench.local/",
+ "note": "Russian 'checking your browser' (DDoS-Guard)",
+ "source": "realish"
+}

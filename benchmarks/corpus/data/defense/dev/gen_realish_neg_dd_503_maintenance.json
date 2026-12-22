@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_dd_503_maintenance",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 503,
+ "headers": {
+  "content-type": "text/html",
+  "x-datadome": "protected",
+  "retry-after": "600"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-dd-503-maintenance.bench.local/",
+ "note": "maintenance on a DataDome site",
+ "source": "realish"
+}

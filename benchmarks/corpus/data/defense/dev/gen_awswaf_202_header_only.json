@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_awswaf_202_header_only",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "aws_waf",
+ "status": 202,
+ "headers": {
+  "x-amzn-waf-action": "challenge",
+  "x-amzn-requestid": "e3a1c9",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "aws_waf",
+ "kind": "challenge",
+ "url": "https://awswaf-202-header-only.bench.local/",
+ "note": "202 whose only signal is x-amzn-waf-action"
+}

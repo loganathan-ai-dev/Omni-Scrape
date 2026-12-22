@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_awswaf_captcha_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "aws_waf",
+ "status": 200,
+ "headers": {
+  "x-amzn-waf-action": "captcha",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "aws_waf",
+ "kind": "captcha",
+ "url": "https://awswaf-captcha-200.bench.local/",
+ "note": "WAF CAPTCHA on 200"
+}

@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "ssr_next",
+ "needs_js": false,
+ "split": "dev",
+ "url": "https://ssr-next.bench.local/gen_ssr_next_01"
+}

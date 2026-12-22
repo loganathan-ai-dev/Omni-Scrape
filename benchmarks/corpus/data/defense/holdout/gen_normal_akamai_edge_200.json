@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_normal_akamai_edge_200",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "server": "AkamaiGHost",
+  "x-akamai-request-id": "1a2b3c4d",
+  "edge-control": "max-age=60",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://normal-akamai-edge-200.bench.local/",
+ "note": "short news page from an Akamai edge"
+}

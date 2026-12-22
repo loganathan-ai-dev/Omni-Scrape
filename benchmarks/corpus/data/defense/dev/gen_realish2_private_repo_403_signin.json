@@ -1,0 +1,18 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_private_repo_403_signin",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html; charset=utf-8",
+  "server": "GitHub.com"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://private-repo-403-signin.bench.local/",
+ "note": "members-only 403 (is_blocked True by its 403 rule) [is_blocked is True by design: it also flags every 403 / 503]",
+ "source": "realish2"
+}

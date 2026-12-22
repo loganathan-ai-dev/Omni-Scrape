@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_normal_cf_cache_200",
+ "split": "holdout",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "9b1e0a7c2d3f4a61-AMS",
+  "cf-cache-status": "HIT",
+  "age": "812",
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://normal-cf-cache-200.bench.local/",
+ "note": "tiny normal page, Cloudflare headers"
+}

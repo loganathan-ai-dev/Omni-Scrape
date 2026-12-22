@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "local_js",
+ "needs_js": true,
+ "split": "holdout",
+ "url": "https://local-js.bench.local/gen_local_js_02"
+}

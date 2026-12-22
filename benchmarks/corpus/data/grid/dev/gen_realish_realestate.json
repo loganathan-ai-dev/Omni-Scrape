@@ -1,0 +1,86 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "realestate",
+ "url": "https://realestate.bench.local/gen_realish_realestate",
+ "n_items": 18,
+ "items": [
+  {
+   "title": "100 Main St, Springfield, IL 62700"
+  },
+  {
+   "title": "101 Main St, Springfield, IL 62701"
+  },
+  {
+   "title": "102 Main St, Springfield, IL 62702"
+  },
+  {
+   "title": "103 Main St, Springfield, IL 62703"
+  },
+  {
+   "title": "104 Main St, Springfield, IL 62704"
+  },
+  {
+   "title": "105 Main St, Springfield, IL 62705"
+  },
+  {
+   "title": "106 Main St, Springfield, IL 62706"
+  },
+  {
+   "title": "107 Main St, Springfield, IL 62707"
+  },
+  {
+   "title": "108 Main St, Springfield, IL 62708"
+  },
+  {
+   "title": "109 Main St, Springfield, IL 62709"
+  },
+  {
+   "title": "110 Main St, Springfield, IL 62700"
+  },
+  {
+   "title": "111 Main St, Springfield, IL 62701"
+  },
+  {
+   "title": "112 Main St, Springfield, IL 62702"
+  },
+  {
+   "title": "113 Main St, Springfield, IL 62703"
+  },
+  {
+   "title": "114 Main St, Springfield, IL 62704"
+  },
+  {
+   "title": "115 Main St, Springfield, IL 62705"
+  },
+  {
+   "title": "116 Main St, Springfield, IL 62706"
+  },
+  {
+   "title": "117 Main St, Springfield, IL 62707"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/homedetails/0",
+  "/homedetails/1",
+  "/homedetails/10",
+  "/homedetails/11",
+  "/homedetails/12",
+  "/homedetails/13",
+  "/homedetails/14",
+  "/homedetails/15",
+  "/homedetails/16",
+  "/homedetails/17",
+  "/homedetails/2",
+  "/homedetails/3",
+  "/homedetails/4",
+  "/homedetails/5",
+  "/homedetails/6",
+  "/homedetails/7",
+  "/homedetails/8",
+  "/homedetails/9"
+ ]
+}

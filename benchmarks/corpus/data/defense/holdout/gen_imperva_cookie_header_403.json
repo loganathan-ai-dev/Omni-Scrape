@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_imperva_cookie_header_403",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "imperva",
+ "status": 403,
+ "headers": {
+  "set-cookie": "incap_ses_988_1887452=Lz0bY5wuT0u3rX6gH1m3DbR5A2cAAAAAXq7t1xk2OpV8a7mQ==; path=/; Domain=.portal.example",
+  "content-type": "text/html"
+ },
+ "blocked": true,
+ "system": "imperva",
+ "kind": "block",
+ "url": "https://imperva-cookie-header-403.bench.local/",
+ "note": "403 whose only vendor signal is an incap_ses_ cookie"
+}

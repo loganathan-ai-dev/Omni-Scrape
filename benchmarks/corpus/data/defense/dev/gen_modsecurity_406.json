@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_modsecurity_406",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 406,
+ "headers": {
+  "server": "Apache",
+  "content-type": "text/html; charset=iso-8859-1"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://modsecurity-406.bench.local/",
+ "note": "a ModSecurity rule rejection"
+}

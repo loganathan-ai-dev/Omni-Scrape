@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_acces_refuse_403",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 403,
+ "headers": {
+  "server": "nginx",
+  "content-type": "text/html; charset=utf-8"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "block",
+ "url": "https://acces-refuse-403.bench.local/",
+ "note": "French 'Access denied' page"
+}

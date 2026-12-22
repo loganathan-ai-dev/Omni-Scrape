@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_kasada_pjs_429",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "kasada",
+ "status": 429,
+ "headers": {
+  "content-type": "text/html",
+  "x-kpsdk-ct": "0F7bnQ2"
+ },
+ "blocked": true,
+ "system": "kasada",
+ "kind": "challenge",
+ "url": "https://kasada-pjs-429.bench.local/",
+ "note": "newer p.js bootstrap (no ips.js)"
+}

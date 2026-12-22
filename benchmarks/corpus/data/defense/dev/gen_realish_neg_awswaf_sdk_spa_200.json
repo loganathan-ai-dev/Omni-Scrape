@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_awswaf_sdk_spa_200",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html",
+  "server": "CloudFront",
+  "x-cache": "Hit from cloudfront"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-awswaf-sdk-spa-200.bench.local/",
+ "note": "AWS WAF application-integration SDK on a normal SPA shell",
+ "source": "realish"
+}

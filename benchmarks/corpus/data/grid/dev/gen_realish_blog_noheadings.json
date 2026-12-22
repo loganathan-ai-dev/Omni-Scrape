@@ -1,0 +1,62 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "blog_noheadings",
+ "url": "https://blog_noheadings.bench.local/gen_realish_blog_noheadings",
+ "n_items": 10,
+ "items": [
+  {
+   "title": "Shipping v0.0"
+  },
+  {
+   "title": "Shipping v1.0"
+  },
+  {
+   "title": "Shipping v2.0"
+  },
+  {
+   "title": "Shipping v3.0"
+  },
+  {
+   "title": "Shipping v4.0"
+  },
+  {
+   "title": "Shipping v5.0"
+  },
+  {
+   "title": "Shipping v6.0"
+  },
+  {
+   "title": "Shipping v7.0"
+  },
+  {
+   "title": "Shipping v8.0"
+  },
+  {
+   "title": "Shipping v9.0"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/posts/0",
+  "/posts/1",
+  "/posts/2",
+  "/posts/3",
+  "/posts/4",
+  "/posts/5",
+  "/posts/6",
+  "/posts/7",
+  "/posts/8",
+  "/posts/9",
+  "/posts/r0",
+  "/posts/r1",
+  "/posts/r2",
+  "/posts/r3",
+  "/posts/r4",
+  "/posts/r5",
+  "/posts/r6",
+  "/posts/r7"
+ ]
+}

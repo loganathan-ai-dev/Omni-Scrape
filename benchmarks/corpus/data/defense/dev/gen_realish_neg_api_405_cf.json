@@ -1,0 +1,20 @@
+{
+ "type": "defense",
+ "id": "gen_realish_neg_api_405_cf",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 405,
+ "headers": {
+  "server": "cloudflare",
+  "cf-ray": "8f3c2a1b9d4e7f60-FRA",
+  "content-type": "application/json",
+  "allow": "POST"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://neg-api-405-cf.bench.local/",
+ "note": "HEAD flagged this as Cloudflare; Phase B must not",
+ "source": "realish"
+}

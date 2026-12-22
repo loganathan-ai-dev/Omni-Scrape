@@ -1,0 +1,21 @@
+{
+ "type": "defense",
+ "id": "gen_realish2_api_429_json_retry_after",
+ "split": "dev",
+ "group": "hard_negative",
+ "vendor": "none",
+ "status": 429,
+ "headers": {
+  "content-type": "application/json",
+  "retry-after": "30",
+  "x-ratelimit-remaining": "0",
+  "server": "cloudflare",
+  "cf-ray": "9a1b5555dddd6666-FRA"
+ },
+ "blocked": false,
+ "system": "none",
+ "kind": "none",
+ "url": "https://api-429-json-retry-after.bench.local/",
+ "note": "API 429 JSON mentioning automated requests",
+ "source": "realish2"
+}

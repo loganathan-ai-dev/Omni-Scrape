@@ -1,0 +1,19 @@
+{
+ "type": "defense",
+ "id": "gen_realish_amazon_robot_check_200",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 200,
+ "headers": {
+  "content-type": "text/html;charset=UTF-8",
+  "server": "Server",
+  "x-amz-rid": "ABCDEFG1234567890"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "captcha",
+ "url": "https://amazon-robot-check-200.bench.local/",
+ "note": "Amazon's own robot check",
+ "source": "realish"
+}

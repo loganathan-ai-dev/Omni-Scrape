@@ -1,0 +1,21 @@
+{
+ "type": "defense",
+ "id": "gen_realish_cloudfront_waf_block_403",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "aws_waf",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html",
+  "server": "CloudFront",
+  "x-cache": "Error from cloudfront",
+  "x-amz-cf-id": "Zq9...==",
+  "x-amz-cf-pop": "FRA56-P5"
+ },
+ "blocked": true,
+ "system": "aws_waf",
+ "kind": "block",
+ "url": "https://cloudfront-waf-block-403.bench.local/",
+ "note": "AWS WAF block action through CloudFront (also used for geo blocks)",
+ "source": "realish"
+}

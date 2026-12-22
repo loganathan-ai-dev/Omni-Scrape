@@ -25,6 +25,7 @@ from omniscrape.llm.input import (
 )
 from omniscrape.llm.prompts import SCHEMA_PROMPT_VERSION, SCHEMA_SYSTEM
 from omniscrape.models import ScrapeResult
+from omniscrape.parsers.classnames import is_fragile_class
 
 DEFAULT_DOM_INPUT_TOKENS = 24_000
 _MIN_SECOND_PAGE_TOKENS = 800
@@ -34,20 +35,8 @@ _DROP_TAGS = {"script", "style", "noscript", "template", "svg", "iframe", "objec
               "head", "meta", "base", "source", "track", "param"}
 _ALWAYS = {"id", "itemprop", "itemtype", "itemscope", "role", "aria-label", "type", "for", "datetime", "rel", "name"}
 _SECRET_NAME = re.compile(r"(?i)csrf|token|session|auth|nonce|integrity|password|secret")
-_FRAGILE_PREFIX = re.compile(r"^(css|sc|jsx|emotion|svelte|astro)-")
-_FRAGILE_MODULE = re.compile(r"__[A-Za-z0-9_-]{5,}$")
 _ID_DIGITS = re.compile(r"\d{4,}")
 _ATTR_OK = re.compile(r"^[A-Za-z_:][-A-Za-z0-9_:.]{0,40}$")
-
-
-def is_fragile_class(tok: str) -> bool:
-    """True for build-generated class names (hashes, CSS-in-JS, CSS modules) that change between deploys."""
-    if _FRAGILE_PREFIX.match(tok) or _FRAGILE_MODULE.search(tok):
-        return True
-    for chunk in re.split(r"[-_]", tok):
-        if len(chunk) >= 5 and sum(c.isdigit() for c in chunk) >= 2 and sum(c.isalpha() for c in chunk) >= 2:
-            return True
-    return False
 
 
 def is_fragile_id(tok: str) -> bool:

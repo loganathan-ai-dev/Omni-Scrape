@@ -1,0 +1,17 @@
+{
+ "type": "defense",
+ "id": "gen_akamai_entity_ref_403",
+ "split": "holdout",
+ "group": "positive",
+ "vendor": "akamai",
+ "status": 403,
+ "headers": {
+  "content-type": "text/html",
+  "cache-control": "max-age=10"
+ },
+ "blocked": true,
+ "system": "akamai",
+ "kind": "block",
+ "url": "https://akamai-entity-ref-403.bench.local/",
+ "note": "entity-encoded 'Reference #', no Akamai server header"
+}

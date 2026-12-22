@@ -16,6 +16,8 @@ class ToolAdapter:
     name: str = "tool"
     package: str = ""  # distribution name used for the version string
     suites: frozenset[str] = frozenset()
+    scrape_path: bool = False  # True when the tool can run its full scrape pipeline (see scrape_markdown)
+    unsupported: dict[str, str] = {}   # suite -> why the tool cannot take part (shown instead of a score)
 
     def version(self) -> str:
         try:
@@ -34,8 +36,25 @@ class ToolAdapter:
     def extract(self, html: str, url: str, kind: str) -> dict[str, Any]:
         raise NotImplementedError
 
+    # listing suite: zero-config repeated-item extraction; [{"title", "url", "price"?}, ...]
+    def listings(self, html: str, url: str) -> list[dict[str, Any]]:
+        raise NotImplementedError
+
+    # render_detect suite: True when the page needs JavaScript to show its content
+    def needs_js(self, html: str, url: str) -> bool:
+        raise NotImplementedError
+
+    # defense_detect suite: {"system": DefenseSystem value, "kind": str | None, "evidence": str | None,
+    # "is_blocked": bool | None} for one response
+    def diagnose(self, status: int, headers: dict[str, str], body: str) -> dict[str, Any]:
+        raise NotImplementedError
+
     # markdown suite
     def markdown(self, html: str, url: str) -> str:
+        raise NotImplementedError
+
+    # markdown suite, full pipeline: {"markdown": ..., "fit_markdown": ...} as the tool's own scrape() returns them
+    def scrape_markdown(self, html: str, url: str) -> dict[str, str]:
         raise NotImplementedError
 
     # adaptive suite
@@ -51,4 +70,27 @@ class ToolAdapter:
 
     # crawl + live suites: return [{"url", "status", "title"}]
     def crawl(self, start_url: str, max_pages: int, concurrency: int, obey_robots: bool, workdir: str) -> list[dict[str, Any]]:
+        raise NotImplementedError
+
+    # crawl_multi: several sites in one crawl, at most ``per_domain`` requests in flight per site
+    def crawl_sites(self, start_urls: list[str], max_pages: int, concurrency: int, per_domain: int,
+                    workdir: str) -> list[dict[str, Any]]:
+        raise NotImplementedError
+
+    # crawl_js: a whole-site crawl; [{"url", "html"}] with the HTML as the tool saw it (rendered if it rendered)
+    def crawl_js(self, start_url: str, max_pages: int, concurrency: int, workdir: str) -> list[dict[str, Any]]:
+        raise NotImplementedError
+
+    # crawl_resume: a whole-site crawl that saves its state under ``workdir`` and continues from it when there is one
+    def crawl_resumable(self, start_url: str, max_pages: int, concurrency: int, workdir: str) -> list[dict[str, Any]]:
+        raise NotImplementedError
+
+    # crawl_focus: a crawl that fetches pages about ``keywords`` first
+    def crawl_focus(self, start_url: str, keywords: list[str], max_pages: int, concurrency: int,
+                    workdir: str) -> list[dict[str, Any]]:
+        raise NotImplementedError
+
+    # crawl_proxy: fetch every URL through the proxies ("http://user:pass@host:port"); [{"url", "status"}]
+    def crawl_proxy(self, urls: list[str], proxies: list[str], concurrency: int, attempts: int,
+                    workdir: str) -> list[dict[str, Any]]:
         raise NotImplementedError

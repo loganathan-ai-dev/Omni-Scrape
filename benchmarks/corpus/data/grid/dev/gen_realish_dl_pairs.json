@@ -1,0 +1,62 @@
+{
+ "type": "grid",
+ "family": "realish",
+ "template": "dl_pairs",
+ "url": "https://dl_pairs.bench.local/gen_realish_dl_pairs",
+ "n_items": 12,
+ "items": [
+  {
+   "title": "Glossary term 0"
+  },
+  {
+   "title": "Glossary term 1"
+  },
+  {
+   "title": "Glossary term 2"
+  },
+  {
+   "title": "Glossary term 3"
+  },
+  {
+   "title": "Glossary term 4"
+  },
+  {
+   "title": "Glossary term 5"
+  },
+  {
+   "title": "Glossary term 6"
+  },
+  {
+   "title": "Glossary term 7"
+  },
+  {
+   "title": "Glossary term 8"
+  },
+  {
+   "title": "Glossary term 9"
+  },
+  {
+   "title": "Glossary term 10"
+  },
+  {
+   "title": "Glossary term 11"
+  }
+ ],
+ "has_price": false,
+ "noise_titles": [],
+ "split": "dev",
+ "noise_urls": [
+  "/g/0",
+  "/g/1",
+  "/g/10",
+  "/g/11",
+  "/g/2",
+  "/g/3",
+  "/g/4",
+  "/g/5",
+  "/g/6",
+  "/g/7",
+  "/g/8",
+  "/g/9"
+ ]
+}

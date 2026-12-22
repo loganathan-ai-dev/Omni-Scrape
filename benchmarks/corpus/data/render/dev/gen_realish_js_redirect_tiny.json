@@ -1,0 +1,7 @@
+{
+ "type": "render",
+ "kind": "realish",
+ "needs_js": true,
+ "split": "dev",
+ "url": "https://js-redirect-tiny.bench.local/gen_realish_js_redirect_tiny"
+}

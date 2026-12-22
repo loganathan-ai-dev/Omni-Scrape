@@ -1,0 +1,16 @@
+{
+ "type": "defense",
+ "id": "gen_unusual_traffic_429",
+ "split": "dev",
+ "group": "positive",
+ "vendor": "unknown",
+ "status": 429,
+ "headers": {
+  "content-type": "text/html; charset=UTF-8"
+ },
+ "blocked": true,
+ "system": "unknown",
+ "kind": "captcha",
+ "url": "https://unusual-traffic-429.bench.local/",
+ "note": "'unusual traffic' CAPTCHA page"
+}
