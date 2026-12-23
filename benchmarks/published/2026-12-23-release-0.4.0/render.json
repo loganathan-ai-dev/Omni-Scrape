@@ -1,0 +1,89 @@
+{
+ "suite": "render",
+ "params": {
+  "pages": 60,
+  "concurrency": 4,
+  "page": "inline-script hydration"
+ },
+ "notes": [
+  "Cold batch: includes browser launch, so it measures what a one-off job costs.",
+  "Each tool uses its own browser path (OmniScrape tier 2, Crawl4AI AsyncWebCrawler, Scrapling AsyncStealthySession).",
+  "omniscrape shares one browser context and reuses tabs, like the other tools' sessions; omniscrape-isolated is OmniScrape's default (a fresh context per page, no shared cookies)."
+ ],
+ "tools": {
+  "omniscrape": {
+   "ok": true,
+   "version": "0.3.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 636.7,
+   "rss_after_import_mb": 26.4,
+   "import_seconds": 0.0029,
+   "wall_seconds": 3.103,
+   "memory_sampled": true,
+   "source": "C:\\omni-lanes\\final\\src\\omniscrape\\__init__.py",
+   "commit": "94b520c",
+   "rendered_ok": 60,
+   "total": 60,
+   "success_rate": 1.0,
+   "seconds": 2.64,
+   "pages_per_sec": 22.73,
+   "failures": []
+  },
+  "omniscrape-isolated": {
+   "ok": true,
+   "version": "0.3.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 597.0,
+   "rss_after_import_mb": 26.9,
+   "import_seconds": 0.0046,
+   "wall_seconds": 4.855,
+   "memory_sampled": true,
+   "source": "C:\\omni-lanes\\final\\src\\omniscrape\\__init__.py",
+   "commit": "94b520c",
+   "rendered_ok": 60,
+   "total": 60,
+   "success_rate": 1.0,
+   "seconds": 4.41,
+   "pages_per_sec": 13.6,
+   "failures": []
+  },
+  "crawl4ai": {
+   "ok": true,
+   "version": "0.9.6",
+   "python": "3.12.13",
+   "where": "env:crawl4ai",
+   "peak_rss_mb": 932.6,
+   "rss_after_import_mb": 101.8,
+   "import_seconds": 1.6423,
+   "wall_seconds": 8.508,
+   "memory_sampled": true,
+   "commit": "94b520c",
+   "rendered_ok": 60,
+   "total": 60,
+   "success_rate": 1.0,
+   "seconds": 6.29,
+   "pages_per_sec": 9.54,
+   "failures": []
+  },
+  "scrapling": {
+   "ok": true,
+   "version": "0.5.4",
+   "python": "3.12.13",
+   "where": "env:scrapling",
+   "peak_rss_mb": 1121.4,
+   "rss_after_import_mb": 32.2,
+   "import_seconds": 0.1399,
+   "wall_seconds": 4.377,
+   "memory_sampled": true,
+   "commit": "94b520c",
+   "rendered_ok": 60,
+   "total": 60,
+   "success_rate": 1.0,
+   "seconds": 3.82,
+   "pages_per_sec": 15.7,
+   "failures": []
+  }
+ }
+}

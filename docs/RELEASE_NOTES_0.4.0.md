@@ -23,6 +23,14 @@ Install: `pip install -U omni-scraper` (the import name is still `omniscrape`).
   (`pip install "omni-scraper[api]"`).
 - **Faster saved crawls:** 2 to 4 times the pages per second with a queue file, measured without the network.
 
+### Benchmarks
+Against Scrapling 0.5.4 and Crawl4AI 0.9.6, same machine, five runs each: **38 wins, 28 ties, 1 loss** (0.3.0 had 4 losses).
+- Focused crawling now needs 25 pages to find 20 on one topic, the same as both rivals; 0.3.0 needed 356.
+- The loss: plain crawling at steady speed, 329 pages/s against Scrapling's 342.
+- Unchanged: 100% of 1,377 broken selectors recovered, main-content Markdown F1 0.9903, 0 false block reports.
+
+Tables, method and raw numbers: README and `benchmarks/published/2026-12-23-release-0.4.0/`.
+
 ### What changes for you
 Nothing has to be changed in ordinary code. Worth knowing:
 - `CrawlEngine.stream()` holds at most 100 items: if you read slowly, the crawl waits. If you leave the loop early and want

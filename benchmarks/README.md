@@ -2,11 +2,16 @@
 
 A reproducible harness that compares OmniScrape with other scraping and extraction tools. The README's
 numbers come from here. The runs it cites are committed in
-[`published/2026-12-22-release-0.3.0/`](published/2026-12-22-release-0.3.0/), measured at commit `c95edf3` with a clean tree:
-`scoreboard.json` / `scoreboard.txt` (run `20261222-171803-scoreboard-0.3.0`, head to head, 5 runs per tool taking turns) and one
-JSON file per suite (run `20261222-165833-0.3.0`, all tools). Older results stay for comparison:
+[`published/2026-12-23-release-0.4.0/`](published/2026-12-23-release-0.4.0/), measured at commit `94b520c` with a clean tree:
+`scoreboard.json` / `scoreboard.txt` (run `20261223-130739-scoreboard-0.4.0`, head to head, 5 runs per tool taking turns) and one
+JSON file per suite (run `20261223-132926-0.4.0`, all tools). Older results stay for comparison:
+[`2026-12-22-release-0.3.0`](published/2026-12-22-release-0.3.0/),
 [`2026-12-11-rival-recheck`](published/2026-12-11-rival-recheck/), [`2026-11-27-release`](published/2026-11-27-release/) and
 [`2026-11-27`](published/2026-11-27/). Numbers from different runs and machines are not directly comparable.
+
+The files of the 0.4.0 run show `"version": "0.3.0"` for OmniScrape. That label came from an old package record in the benchmark
+environment; the measured code is commit `94b520c` (see `commit` in the same files), which is 0.4.0. The harness now reports the version of
+the code it runs, and the files are left as they were written.
 
 ## What is measured
 

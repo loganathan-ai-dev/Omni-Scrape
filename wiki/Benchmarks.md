@@ -2,64 +2,66 @@
 
 Reproducible, offline-first and honest about scope. Each tool runs in its own isolated virtual environment against the same corpus and a local test server. Ground truth comes from each page's own markup, never from another tool's output.
 
-**Runs:** `20261222-171803-scoreboard-0.3.0` (head to head, median of 5 runs per tool, taking turns) and `20261222-165833-0.3.0` (all tools), 2026-12-22, Windows 11, Intel 12-thread CPU, 11.7 GB RAM, Python 3.12 environments, OmniScrape 0.3.0 at commit `c95edf3`. Raw numbers: [`benchmarks/published/2026-12-22-release-0.3.0/`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/benchmarks/published/2026-12-22-release-0.3.0). Earlier runs stay in [`benchmarks/published/`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/benchmarks/published).
+**Runs:** `20261223-130739-scoreboard-0.4.0` (head to head, median of 5 runs per tool, taking turns) and `20261223-132926-0.4.0` (all tools), 2026-12-23, Windows 11, Intel 12-thread CPU, 11.7 GB RAM, Python 3.12 environments, OmniScrape 0.4.0 at commit `94b520c`. Raw numbers: [`benchmarks/published/2026-12-23-release-0.4.0/`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/benchmarks/published/2026-12-23-release-0.4.0). Earlier runs stay in [`benchmarks/published/`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/benchmarks/published).
 
 ## Against Scrapling and Crawl4AI
 
-Against Scrapling and Crawl4AI over 38 scores: **37 wins, 24 ties, 4 losses** (17 / 15 / 2 against Scrapling, 20 / 9 / 2 against Crawl4AI). A win is a lead of more than twice the run-to-run spread; anything closer is a tie.
+Against Scrapling and Crawl4AI over 39 scores: **38 wins, 28 ties, 1 loss** (17 / 17 / 1 against Scrapling, 21 / 11 / 0 against Crawl4AI). A win is a lead of more than twice the run-to-run spread; anything closer is a tie.
 
 | Score | OmniScrape | Scrapling 0.5.4 | Crawl4AI 0.9.6 |
 |---|---:|---:|---:|
-| Parsing, pages per second | **237.3** | 185.7 | not offered |
-| Parsing, peak memory | **44.0 MB** | 47.1 MB | not offered |
+| Parsing, pages per second | **503.4** | 398.6 | not offered |
+| Parsing, peak memory | **43.7 MB** | 46.9 MB | not offered |
 | Self-healing selectors, recovered (1,377 broken) | **100%** | 85.3% | not offered |
 | Self-healing, wrong element returned | **0%** | 14.7% | not offered |
-| Self-healing, time per page | **48.9 ms** | 78.9 ms | not offered |
-| Self-healing, peak memory | **43.3 MB** | 50.7 MB | not offered |
+| Self-healing, time per page | **25.1 ms** | 42.3 ms | not offered |
+| Self-healing, peak memory | **43.4 MB** | 50.7 MB | not offered |
 | Main-content Markdown, F1 | **0.9903** | not offered | 0.8100 |
 | Main-content Markdown, boilerplate left in | **0.3%** | not offered | 10.7% |
-| Markdown, time per page | **14.5 ms** | not offered | 26.0 ms |
-| Markdown, peak memory | **44.4 MB** | not offered | 111 MB |
-| JavaScript rendering, pages per second | **16.9** | 11.1 | 7.64 |
-| JavaScript rendering, peak memory | **686 MB** | 1,122 MB | 965 MB |
-| Crawl with start-up, pages per second | 160.6 | 141.2 (tie) | 57.9 |
-| Crawl at steady speed, pages per second | 252.2 | 247.2 (tie) | 113.5 |
+| Markdown, time per page | **8.33 ms** | not offered | 13.8 ms |
+| Markdown, peak memory | **44.3 MB** | not offered | 111 MB |
+| JavaScript rendering, pages per second | 22.2 | 14.8 (tie) | 8.54 |
+| JavaScript rendering, peak memory | **637 MB** | 1,134 MB | 933 MB |
+| Crawl with start-up, pages per second | **197.9** | 184.2 | 79.0 |
+| Crawl at steady speed, pages per second | 329.2 | **342.1** | 165.2 |
 | Crawl, duplicate requests | 0 | 0 (tie) | 11 |
-| Crawl of 3,000 pages, peak memory | **52.5 MB** | 64.2 MB | 147 MB |
-| Four sites, one slow: total time | **2.85 s** | 5.27 s | 6.35 s |
-| Four sites, one slow: fast sites done after | **2.01 s** | 5.27 s | 6.35 s |
-| Crawl of a JavaScript site, time | **3.05 s** | 5.62 s | 7.67 s |
-| Crawl of a JavaScript site, peak memory | **541 MB** | 1,166 MB | 934 MB |
+| Crawl of 3,000 pages, peak memory | **53.1 MB** | 64.5 MB | 146 MB |
+| Crawl of 3,000 pages, processor time per page | 2.28 ms | 2.24 ms (tie) | 5.60 ms |
+| Four sites, one slow: total time | **2.77 s** | 4.58 s | 4.41 s |
+| Four sites, one slow: fast sites done after | **1.46 s** | 4.58 s | 4.41 s |
+| Crawl of a JavaScript site, time | **2.71 s** | 4.58 s | 6.99 s |
+| Crawl of a JavaScript site, peak memory | **540 MB** | 1,173 MB | 927 MB |
 | Killed and resumed, pages fetched twice | 0 | 0 (tie) | 56 |
-| Crawl through 10 proxies (3 dead), time | **3.44 s** | 3.79 s | 6.85 s |
-| Pages needed to find 20 on one topic | 356 | **25** | **25** |
+| Crawl through 10 proxies (3 dead), time | **3.15 s** | 3.37 s | 4.78 s |
+| Pages needed to find 20 on one topic | 25 | 25 (tie) | 25 (tie) |
 
-Bold in the first column: ahead of every rival that offers it. Bold elsewhere: that rival is ahead. The table leaves out 15 of the 38 scores: 10 that are tied with every rival (accuracy, coverage, `robots.txt`, pages lost or delivered), 3 more peak-memory rows OmniScrape leads, duplicate requests on several sites (tied with Scrapling, ahead of Crawl4AI) and a second measure of focused crawling, which is a loss to both. All are in `scoreboard.txt` next to the raw numbers.
+Bold in the first column: ahead of every rival that offers it. Bold elsewhere: that rival is ahead. The table leaves out 15 of the 39 scores: 11 that are tied with every rival that offers them (accuracy, coverage, `robots.txt`, pages lost or delivered, a second measure of focused crawling), 3 more peak-memory rows OmniScrape leads, and duplicate requests on several sites (tied with Scrapling, ahead of Crawl4AI). All are in `scoreboard.txt` next to the raw numbers.
 
 **Where OmniScrape loses or only ties:**
-- **Focused crawling was a clear loss in 0.3.0.** Scrapling and Crawl4AI can visit the most promising links first and needed 25 pages to find 20 on one topic; OmniScrape 0.3.0 crawled in order and needed 356. All four losses are this one feature, and 0.4.0 has it: `CrawlEngine(focus=...)` and `crawl --focus`. The tables above were measured with 0.3.0.
-- **Plain crawl speed is level with Scrapling** (252.2 against 247.2 pages/s at steady speed, 160.6 against 141.2 with start-up).
-- The leads in parsing speed and JavaScript rendering speed are wins by the rule above but small next to the spread, so another run may read differently.
-- **selectolax**, a bare HTML parser, parses about 3 times as fast; OmniScrape can use it as an opt-in CSS backend (the `fast` extra).
+- **Plain crawling at steady speed is a narrow loss to Scrapling:** 329.2 against 342.1 pages/s (4% behind). Processor time per page is a tie (2.28 against 2.24 ms), and with start-up included OmniScrape is ahead (197.9 against 184.2). In the 0.3.0 run the order was the other way round (252.2 against 247.2), so expect the two to be close.
+- **Focused crawling is a tie:** every tool needed 25 pages to find 20 on one topic. OmniScrape 0.3.0 had no such mode and needed 356.
+- **JavaScript rendering speed is a tie with Scrapling** by the rule above, although the median is higher (22.2 against 14.8 pages/s): the runs varied too much.
+- The leads over Scrapling in crawling with start-up and in crawling through proxies are small next to the spread, so another run may read differently.
+- **selectolax**, a bare HTML parser, parses about 3.6 times as fast; OmniScrape can use it as an opt-in CSS backend (the `fast` extra).
 - Not scored: opening Cloudflare Turnstile pages. Scrapling solves the challenge; OmniScrape does not, by design.
 
 ## Other tools
 
 | Suite | Metric | Tool | Result | OmniScrape, same run |
 |---|---|---|---:|---:|
-| Parsing, 143 pages | Pages per second | selectolax 1.0.2 | 1,437.9 | 462.8 |
-| Parsing, 143 pages | Pages per second | lxml 6.1.3 | 354.2 | 462.8 |
-| Parsing, 143 pages | Pages per second | parsel 1.12.1 | 140.6 | 462.8 |
-| Parsing, 143 pages | Pages per second | BeautifulSoup 4.15.0 + lxml | 48.7 | 462.8 |
-| Parsing, 143 pages | Pages per second | BeautifulSoup 4.15.0 + html.parser | 34.0 | 462.8 |
+| Parsing, 143 pages | Pages per second | selectolax 1.0.2 | 1,807.8 | 500.9 |
+| Parsing, 143 pages | Pages per second | lxml 6.1.3 | 363.6 | 500.9 |
+| Parsing, 143 pages | Pages per second | parsel 1.12.1 | 252.6 | 500.9 |
+| Parsing, 143 pages | Pages per second | BeautifulSoup 4.15.0 + lxml | 69.5 | 500.9 |
+| Parsing, 143 pages | Pages per second | BeautifulSoup 4.15.0 + html.parser | 61.4 | 500.9 |
 | Main-content Markdown, 66 pages | F1 | Trafilatura 2.4.0 | 0.9807 | 0.9903 |
 | Main-content Markdown, 66 pages | F1 | Crawl4AI 0.9.6, raw Markdown | 0.6729 | 0.9903 |
 | Main-content Markdown, 66 pages | F1 | markdownify 1.2.4 | 0.7591 | 0.9903 |
 | Main-content Markdown, 66 pages | F1 | html2text 2025.4.15 | 0.6950 | 0.9903 |
-| Crawl, 300 pages | Pages/s with start-up · steady · peak memory | Scrapy 2.20.0 | 94.2 · 202.5 · 81.5 MB | 175.3 · 283.6 · 46.5 MB |
-| Crawl, 300 pages | Pages/s with start-up · steady · peak memory | Crawlee 1.11.3 | 41.5 · 61.4 · 60.6 MB | 175.3 · 283.6 · 46.5 MB |
+| Crawl, 300 pages | Pages/s with start-up · steady · peak memory | Scrapy 2.20.0 | 102.3 · 223.9 · 81.3 MB | 195.6 · 330.2 · 47.0 MB |
+| Crawl, 300 pages | Pages/s with start-up · steady · peak memory | Crawlee 1.11.3 | 71.5 · 78.0 · 60.7 MB | 195.6 · 330.2 · 47.0 MB |
 
-Speeds in this second run differ from the table above because the tools did not take turns and the load on the machine differed; compare only within one table. Live crawls of two public practice sites are single runs over the internet, so they are not ranked. Pages per second on quotes / books.toscrape.com: OmniScrape 2.34 / 3.24, Scrapling 3.42 / 4.58, Scrapy 2.89 / 3.07, Crawlee 2.62 / 3.09.
+Speeds in this second run differ from the table above because the tools did not take turns and the load on the machine differed; compare only within one table. Live crawls of two public practice sites are single runs over the internet, so they are not ranked. Pages per second on quotes / books.toscrape.com: OmniScrape 4.04 / 5.19, Scrapling 3.88 / 5.25, Scrapy 3.27 / 4.62, Crawlee 3.29 / 4.17.
 
 ## Self-healing selectors: recovery by kind of change
 
@@ -83,12 +85,12 @@ Speeds in this second run differ from the table above because the tools did not 
 | Markdown | F1, holdout | **0.9854** | 0.9811 |
 | Markdown | F1, handwritten pages | **0.9838** | 0.9602 |
 | Markdown | Boilerplate left in | **0.31%** | 0.96% |
-| Markdown | Time per page | **15.9 ms** | 28.6 ms |
-| Markdown | Peak memory | **44.7 MB** | 57.7 MB |
+| Markdown | Time per page | **7.9 ms** | 20.6 ms |
+| Markdown | Peak memory | **44.1 MB** | 57.7 MB |
 | Extraction, 126 pages | Product F1 (all / holdout) | **1.000 / 1.000** | not supported |
 | Extraction | Article F1 (all / holdout) | **0.9418 / 0.8966** | 0.9003 / 0.8479 |
-| Extraction | Time per page | 65.0 ms | **63.8 ms** |
-| Extraction | Peak memory | **62.4 MB** | 101.9 MB |
+| Extraction | Time per page | **29.9 ms** | 39.0 ms |
+| Extraction | Peak memory | **59.0 MB** | 101.2 MB |
 
 Trafilatura is scored on article metadata only (title, author, date). The extraction time includes everything `scrape()` does per page: page type, products, recipes, events, jobs, reviews, FAQ, contacts, breadcrumbs, pagination and tables.
 

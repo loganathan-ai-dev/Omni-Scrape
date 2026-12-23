@@ -1,0 +1,3235 @@
+{
+ "suite": "markdown",
+ "params": {
+  "docs": 66
+ },
+ "notes": [
+  "Reference = exact main text (title + body). Precision/recall are multiset word overlaps.",
+  "Leakage = share of output words from the boilerplate vocabulary (synthetic pages only).",
+  "markdownify and html2text convert the whole page by design (baselines).",
+  "grid_coverage = share of listing/grid item titles found in the Markdown of those pages.",
+  "grid_coverage_scrape / scrape_fit_f1 = the same measured on what scrape() returns (markdown and fit_markdown); share_min = smallest output-to-page word share."
+ ],
+ "tools": {
+  "omniscrape": {
+   "ok": true,
+   "version": "0.3.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 44.1,
+   "rss_after_import_mb": 26.8,
+   "import_seconds": 0.0047,
+   "wall_seconds": 1.075,
+   "memory_sampled": true,
+   "source": "C:\\omni-lanes\\final\\src\\omniscrape\\__init__.py",
+   "commit": "94b520c",
+   "groups": {
+    "all": {
+     "precision": 0.9934,
+     "recall": 0.9883,
+     "f1": 0.9903,
+     "rouge_l": 0.9883,
+     "leakage": 0.0031,
+     "out_words": 1422.4091,
+     "ref_words": 1455.303,
+     "ms": 7.8599,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.9948,
+     "recall": 1.0,
+     "f1": 0.9974,
+     "rouge_l": 0.9974,
+     "leakage": 0.0,
+     "out_words": 607.7037,
+     "ref_words": 606.2963,
+     "ms": 2.2049,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.9851,
+     "recall": 0.9835,
+     "f1": 0.9838,
+     "rouge_l": 0.9838,
+     "out_words": 123.6,
+     "ref_words": 125.8,
+     "ms": 1.0622,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.9925,
+     "recall": 0.9801,
+     "f1": 0.9854,
+     "rouge_l": 0.9821,
+     "leakage": 0.005,
+     "out_words": 1986.4359,
+     "ref_words": 2043.0769,
+     "ms": 11.775,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.9941,
+     "recall": 0.9886,
+     "f1": 0.9909,
+     "rouge_l": 0.9887,
+     "leakage": 0.0031,
+     "out_words": 1528.8689,
+     "ref_words": 1564.2787,
+     "ms": 8.4171,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "# Urchin Meadow Robust Lark Raven Husk\n\nBy Zara Haddad \u00b7 16 Jul 2021\n\nEstuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\n\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Moss from thunder kindle and distill bold that quartz gravel with keen gentle. River is heath acorn to kindle opal in gentle saffron.\n\nPolish to glacier harvest are vine humble its garden rapid with marble flint on fierce. Kindle a navigate navigate that sculpt violet with paprika fabric was tide unveil this. Refine its canyon calm at jade nebula at tide orbit with polished kindle.\n\n- Opal on nimbus sturdy.\n- River and urchin ember its serene.\n- Dense is drift fennel and.\n\nEstuary as delta garnet with mighty grove a unveil measure are. Signal from urchin heath an lively nimbus in vine birch was elm whistle this keen bloom. Olive the canyon unveil on jetty estuary is plume nimbus was analyze engine. Deft this robust flint by unveil pepper of refine mountain is elm serene.\n\n## Sable Dune\n\nYew are falcon glacier for lively tunnel and. Garden ar",
+    "hand_article_news": "# City council approves plan to turn rail yard into park\n\nAfter nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\n\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\n\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of rail traffic. A preliminary study estimated the cleanup alone could exceed eleven million dollars.\n\nCouncil member Renata Oyelaran, who represents the district, called the vote a turning point. She said the city would apply for state and federal grants to cover most of the cleanup.\n\nConstruction is not expected to begin until at least 2028, after environmental reviews and a design process that will include public workshops."
+   },
+   "errors": [],
+   "grid_coverage": {
+    "all": {
+     "coverage": 0.8547,
+     "items": 4735,
+     "pages": 59,
+     "out_words_per_page": 326,
+     "share_min": 0.0,
+     "share_mean": 0.5223
+    },
+    "dev": {
+     "coverage": 0.7919,
+     "items": 1754,
+     "pages": 39,
+     "out_words_per_page": 192,
+     "share_min": 0.0,
+     "share_mean": 0.5448
+    },
+    "holdout": {
+     "coverage": 0.8916,
+     "items": 2981,
+     "pages": 20,
+     "out_words_per_page": 587,
+     "share_min": 0.0018,
+     "share_mean": 0.4785
+    },
+    "template:clean:bem": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 430,
+     "share_min": 0.6331,
+     "share_mean": 0.8103
+    },
+    "template:clean:hashed": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 423,
+     "share_min": 0.6,
+     "share_mean": 0.8095
+    },
+    "template:clean:html5_microdata": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1528,
+     "share_min": 0.7331,
+     "share_mean": 0.856
+    },
+    "template:clean:legacy_table": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1518,
+     "share_min": 0.7617,
+     "share_mean": 0.8691
+    },
+    "template:clean:nextjs": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1514,
+     "share_min": 0.7709,
+     "share_mean": 0.8769
+    },
+    "template:clean:toscrape_books": {
+     "coverage": 0.3,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 29,
+     "share_min": 0.107,
+     "share_mean": 0.107
+    },
+    "template:clean:toscrape_quotes": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 528,
+     "share_min": 0.8727,
+     "share_mean": 0.8727
+    },
+    "template:clean:utility": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 433,
+     "share_min": 0.6187,
+     "share_mean": 0.8165
+    },
+    "template:news:cardrows": {
+     "coverage": 1.0,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 789,
+     "share_min": 0.864,
+     "share_mean": 0.8654
+    },
+    "template:news:headlinelist": {
+     "coverage": 0.0,
+     "items": 100,
+     "pages": 2,
+     "out_words_per_page": 2,
+     "share_min": 0.0018,
+     "share_mean": 0.0034
+    },
+    "template:news:linkwall": {
+     "coverage": 1.0,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 327,
+     "share_min": 0.7593,
+     "share_mean": 0.8043
+    },
+    "template:news:newsgrid": {
+     "coverage": 0.0,
+     "items": 64,
+     "pages": 2,
+     "out_words_per_page": 2,
+     "share_min": 0.0011,
+     "share_mean": 0.0029
+    },
+    "template:quotes:toscrape_quotes": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 2,
+     "out_words_per_page": 238,
+     "share_min": 0.7509,
+     "share_mean": 0.8038
+    },
+    "template:rank:ranktable": {
+     "coverage": 1.0,
+     "items": 75,
+     "pages": 2,
+     "out_words_per_page": 558,
+     "share_min": 0.9647,
+     "share_mean": 0.9722
+    },
+    "template:rank:storylist": {
+     "coverage": 0.0,
+     "items": 65,
+     "pages": 2,
+     "out_words_per_page": 2,
+     "share_min": 0.0033,
+     "share_mean": 0.0038
+    },
+    "template:realish:amazon": {
+     "coverage": 0.0,
+     "items": 13,
+     "pages": 1,
+     "out_words_per_page": 0,
+     "share_min": 0.0,
+     "share_mean": 0.0
+    },
+    "template:realish:aspnet_form": {
+     "coverage": 1.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 64,
+     "share_min": 1.0667,
+     "share_mean": 1.0667
+    },
+    "template:realish:blog_headings": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 290,
+     "share_min": 0.9932,
+     "share_mean": 0.9932
+    },
+    "template:realish:blog_noheadings": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 190,
+     "share_min": 0.819,
+     "share_mean": 0.819
+    },
+    "template:realish:blog_short_titles": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 150,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:blog_text_before_link": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 160,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:context_trap": {
+     "coverage": 0.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 0,
+     "share_min": 0.0,
+     "share_mean": 0.0
+    },
+    "template:realish:dl_pairs": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 181,
+     "share_min": 1.0056,
+     "share_mean": 1.0056
+    },
+    "template:realish:ebay": {
+     "coverage": 0.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 0,
+     "share_min": 0.0,
+     "share_mean": 0.0
+    },
+    "template:realish:etsy": {
+     "coverage": 0.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 0,
+     "share_min": 0.0,
+     "share_mean": 0.0
+    },
+    "template:realish:flipkart": {
+     "coverage": 0.0,
+     "items": 24,
+     "pages": 1,
+     "out_words_per_page": 0,
+     "share_min": 0.0,
+     "share_mean": 0.0
+    },
+    "template:realish:github": {
+     "coverage": 0.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 220,
+     "share_min": 0.8462,
+     "share_mean": 0.8462
+    },
+    "template:realish:infinite_scroll": {
+     "coverage": 1.0,
+     "items": 8,
+     "pages": 1,
+     "out_words_per_page": 24,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:jobs": {
+     "coverage": 0.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 45,
+     "share_min": 0.4245,
+     "share_mean": 0.4245
+    },
+    "template:realish:lobsters": {
+     "coverage": 0.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 0,
+     "share_min": 0.0,
+     "share_mean": 0.0
+    },
+    "template:realish:no_landmarks": {
+     "coverage": 0.0,
+     "items": 14,
+     "pages": 1,
+     "out_words_per_page": 0,
+     "share_min": 0.0,
+     "share_mean": 0.0
+    },
+    "template:realish:oldreddit": {
+     "coverage": 0.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 0,
+     "share_min": 0.0,
+     "share_mean": 0.0
+    },
+    "template:realish:realestate": {
+     "coverage": 0.0,
+     "items": 18,
+     "pages": 1,
+     "out_words_per_page": 0,
+     "share_min": 0.0,
+     "share_mean": 0.0
+    },
+    "template:realish:serp": {
+     "coverage": 0.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 150,
+     "share_min": 0.6329,
+     "share_mean": 0.6329
+    },
+    "template:realish:two_lists_equal": {
+     "coverage": 0.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 3,
+     "share_min": 0.0484,
+     "share_mean": 0.0484
+    },
+    "template:realish:wiki_list": {
+     "coverage": 1.0,
+     "items": 30,
+     "pages": 1,
+     "out_words_per_page": 245,
+     "share_min": 0.98,
+     "share_mean": 0.98
+    },
+    "template:realish:wiki_table": {
+     "coverage": 1.0,
+     "items": 40,
+     "pages": 1,
+     "out_words_per_page": 60,
+     "share_min": 0.375,
+     "share_mean": 0.375
+    },
+    "template:shop:ldtrap": {
+     "coverage": 0.0,
+     "items": 60,
+     "pages": 2,
+     "out_words_per_page": 2,
+     "share_min": 0.0112,
+     "share_mean": 0.0126
+    },
+    "template:shop:navgrid": {
+     "coverage": 0.131,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 32,
+     "share_min": 0.0901,
+     "share_mean": 0.0942
+    },
+    "template:shop:tilegrid": {
+     "coverage": 0.0,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 1,
+     "share_min": 0.0028,
+     "share_mean": 0.0041
+    }
+   },
+   "grid_coverage_scrape": {
+    "markdown": {
+     "all": {
+      "coverage": 1.0,
+      "items": 4735,
+      "pages": 59,
+      "out_words_per_page": 891,
+      "share_min": 0.9665,
+      "share_mean": 1.6385
+     },
+     "dev": {
+      "coverage": 1.0,
+      "items": 1754,
+      "pages": 39,
+      "out_words_per_page": 517,
+      "share_min": 0.995,
+      "share_mean": 1.6047
+     },
+     "holdout": {
+      "coverage": 1.0,
+      "items": 2981,
+      "pages": 20,
+      "out_words_per_page": 1622,
+      "share_min": 0.9665,
+      "share_mean": 1.7042
+     },
+     "template:clean:bem": {
+      "coverage": 1.0,
+      "items": 360,
+      "pages": 3,
+      "out_words_per_page": 1075,
+      "share_min": 1.554,
+      "share_mean": 2.0166
+     },
+     "template:clean:hashed": {
+      "coverage": 1.0,
+      "items": 360,
+      "pages": 3,
+      "out_words_per_page": 1071,
+      "share_min": 1.5071,
+      "share_mean": 2.04
+     },
+     "template:clean:html5_microdata": {
+      "coverage": 1.0,
+      "items": 848,
+      "pages": 2,
+      "out_words_per_page": 4251,
+      "share_min": 2.0593,
+      "share_mean": 2.3901
+     },
+     "template:clean:legacy_table": {
+      "coverage": 1.0,
+      "items": 848,
+      "pages": 2,
+      "out_words_per_page": 4329,
+      "share_min": 2.434,
+      "share_mean": 2.5988
+     },
+     "template:clean:nextjs": {
+      "coverage": 1.0,
+      "items": 848,
+      "pages": 2,
+      "out_words_per_page": 3819,
+      "share_min": 1.8987,
+      "share_mean": 2.1902
+     },
+     "template:clean:toscrape_books": {
+      "coverage": 1.0,
+      "items": 20,
+      "pages": 1,
+      "out_words_per_page": 584,
+      "share_min": 2.155,
+      "share_mean": 2.155
+     },
+     "template:clean:toscrape_quotes": {
+      "coverage": 1.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 595,
+      "share_min": 0.9835,
+      "share_mean": 0.9835
+     },
+     "template:clean:utility": {
+      "coverage": 1.0,
+      "items": 360,
+      "pages": 3,
+      "out_words_per_page": 1168,
+      "share_min": 2.2662,
+      "share_mean": 2.383
+     },
+     "template:news:cardrows": {
+      "coverage": 1.0,
+      "items": 78,
+      "pages": 2,
+      "out_words_per_page": 1192,
+      "share_min": 1.2975,
+      "share_mean": 1.3048
+     },
+     "template:news:headlinelist": {
+      "coverage": 1.0,
+      "items": 100,
+      "pages": 2,
+      "out_words_per_page": 479,
+      "share_min": 0.9851,
+      "share_mean": 0.9864
+     },
+     "template:news:linkwall": {
+      "coverage": 1.0,
+      "items": 78,
+      "pages": 2,
+      "out_words_per_page": 666,
+      "share_min": 1.5673,
+      "share_mean": 1.6396
+     },
+     "template:news:newsgrid": {
+      "coverage": 1.0,
+      "items": 64,
+      "pages": 2,
+      "out_words_per_page": 972,
+      "share_min": 1.1865,
+      "share_mean": 1.2213
+     },
+     "template:quotes:toscrape_quotes": {
+      "coverage": 1.0,
+      "items": 20,
+      "pages": 2,
+      "out_words_per_page": 286,
+      "share_min": 0.9665,
+      "share_mean": 0.9677
+     },
+     "template:rank:ranktable": {
+      "coverage": 1.0,
+      "items": 75,
+      "pages": 2,
+      "out_words_per_page": 576,
+      "share_min": 1.0043,
+      "share_mean": 1.0055
+     },
+     "template:rank:storylist": {
+      "coverage": 1.0,
+      "items": 65,
+      "pages": 2,
+      "out_words_per_page": 385,
+      "share_min": 0.9934,
+      "share_mean": 0.9946
+     },
+     "template:realish:amazon": {
+      "coverage": 1.0,
+      "items": 13,
+      "pages": 1,
+      "out_words_per_page": 275,
+      "share_min": 1.4323,
+      "share_mean": 1.4323
+     },
+     "template:realish:aspnet_form": {
+      "coverage": 1.0,
+      "items": 15,
+      "pages": 1,
+      "out_words_per_page": 64,
+      "share_min": 1.0667,
+      "share_mean": 1.0667
+     },
+     "template:realish:blog_headings": {
+      "coverage": 1.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 317,
+      "share_min": 1.0856,
+      "share_mean": 1.0856
+     },
+     "template:realish:blog_noheadings": {
+      "coverage": 1.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 240,
+      "share_min": 1.0345,
+      "share_mean": 1.0345
+     },
+     "template:realish:blog_short_titles": {
+      "coverage": 1.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 150,
+      "share_min": 1.0,
+      "share_mean": 1.0
+     },
+     "template:realish:blog_text_before_link": {
+      "coverage": 1.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 160,
+      "share_min": 1.0,
+      "share_mean": 1.0
+     },
+     "template:realish:context_trap": {
+      "coverage": 1.0,
+      "items": 20,
+      "pages": 1,
+      "out_words_per_page": 220,
+      "share_min": 2.5882,
+      "share_mean": 2.5882
+     },
+     "template:realish:dl_pairs": {
+      "coverage": 1.0,
+      "items": 12,
+      "pages": 1,
+      "out_words_per_page": 181,
+      "share_min": 1.0056,
+      "share_mean": 1.0056
+     },
+     "template:realish:ebay": {
+      "coverage": 1.0,
+      "items": 20,
+      "pages": 1,
+      "out_words_per_page": 440,
+      "share_min": 2.7329,
+      "share_mean": 2.7329
+     },
+     "template:realish:etsy": {
+      "coverage": 1.0,
+      "items": 12,
+      "pages": 1,
+      "out_words_per_page": 200,
+      "share_min": 2.0,
+      "share_mean": 2.0
+     },
+     "template:realish:flipkart": {
+      "coverage": 1.0,
+      "items": 24,
+      "pages": 1,
+      "out_words_per_page": 216,
+      "share_min": 1.0,
+      "share_mean": 1.0
+     },
+     "template:realish:github": {
+      "coverage": 1.0,
+      "items": 20,
+      "pages": 1,
+      "out_words_per_page": 260,
+      "share_min": 1.0,
+      "share_mean": 1.0
+     },
+     "template:realish:infinite_scroll": {
+      "coverage": 1.0,
+      "items": 8,
+      "pages": 1,
+      "out_words_per_page": 64,
+      "share_min": 2.6667,
+      "share_mean": 2.6667
+     },
+     "template:realish:jobs": {
+      "coverage": 1.0,
+      "items": 15,
+      "pages": 1,
+      "out_words_per_page": 120,
+      "share_min": 1.1321,
+      "share_mean": 1.1321
+     },
+     "template:realish:lobsters": {
+      "coverage": 1.0,
+      "items": 25,
+      "pages": 1,
+      "out_words_per_page": 200,
+      "share_min": 0.995,
+      "share_mean": 0.995
+     },
+     "template:realish:no_landmarks": {
+      "coverage": 1.0,
+      "items": 14,
+      "pages": 1,
+      "out_words_per_page": 135,
+      "share_min": 2.0769,
+      "share_mean": 2.0769
+     },
+     "template:realish:oldreddit": {
+      "coverage": 1.0,
+      "items": 25,
+      "pages": 1,
+      "out_words_per_page": 406,
+      "share_min": 1.0656,
+      "share_mean": 1.0656
+     },
+     "template:realish:realestate": {
+      "coverage": 1.0,
+      "items": 18,
+      "pages": 1,
+      "out_words_per_page": 126,
+      "share_min": 1.0,
+      "share_mean": 1.0
+     },
+     "template:realish:serp": {
+      "coverage": 1.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 257,
+      "share_min": 1.0844,
+      "share_mean": 1.0844
+     },
+     "template:realish:two_lists_equal": {
+      "coverage": 1.0,
+      "items": 12,
+      "pages": 1,
+      "out_words_per_page": 207,
+      "share_min": 3.3387,
+      "share_mean": 3.3387
+     },
+     "template:realish:wiki_list": {
+      "coverage": 1.0,
+      "items": 30,
+      "pages": 1,
+      "out_words_per_page": 254,
+      "share_min": 1.016,
+      "share_mean": 1.016
+     },
+     "template:realish:wiki_table": {
+      "coverage": 1.0,
+      "items": 40,
+      "pages": 1,
+      "out_words_per_page": 163,
+      "share_min": 1.0188,
+      "share_mean": 1.0188
+     },
+     "template:shop:ldtrap": {
+      "coverage": 1.0,
+      "items": 60,
+      "pages": 2,
+      "out_words_per_page": 294,
+      "share_min": 1.6761,
+      "share_mean": 1.8185
+     },
+     "template:shop:navgrid": {
+      "coverage": 1.0,
+      "items": 84,
+      "pages": 2,
+      "out_words_per_page": 566,
+      "share_min": 1.4055,
+      "share_mean": 1.5965
+     },
+     "template:shop:tilegrid": {
+      "coverage": 1.0,
+      "items": 84,
+      "pages": 2,
+      "out_words_per_page": 597,
+      "share_min": 2.2174,
+      "share_mean": 2.222
+     }
+    },
+    "fit_markdown": {
+     "all": {
+      "coverage": 0.9937,
+      "items": 4735,
+      "pages": 59,
+      "out_words_per_page": 426,
+      "share_min": 0.2625,
+      "share_mean": 0.8421
+     },
+     "dev": {
+      "coverage": 0.9829,
+      "items": 1754,
+      "pages": 39,
+      "out_words_per_page": 278,
+      "share_min": 0.2625,
+      "share_mean": 0.8494
+     },
+     "holdout": {
+      "coverage": 1.0,
+      "items": 2981,
+      "pages": 20,
+      "out_words_per_page": 714,
+      "share_min": 0.4096,
+      "share_mean": 0.828
+     },
+     "template:clean:bem": {
+      "coverage": 1.0,
+      "items": 360,
+      "pages": 3,
+      "out_words_per_page": 430,
+      "share_min": 0.6331,
+      "share_mean": 0.8106
+     },
+     "template:clean:hashed": {
+      "coverage": 1.0,
+      "items": 360,
+      "pages": 3,
+      "out_words_per_page": 423,
+      "share_min": 0.6,
+      "share_mean": 0.8082
+     },
+     "template:clean:html5_microdata": {
+      "coverage": 1.0,
+      "items": 848,
+      "pages": 2,
+      "out_words_per_page": 1528,
+      "share_min": 0.7246,
+      "share_mean": 0.8519
+     },
+     "template:clean:legacy_table": {
+      "coverage": 1.0,
+      "items": 848,
+      "pages": 2,
+      "out_words_per_page": 1518,
+      "share_min": 0.7574,
+      "share_mean": 0.8669
+     },
+     "template:clean:nextjs": {
+      "coverage": 1.0,
+      "items": 848,
+      "pages": 2,
+      "out_words_per_page": 1515,
+      "share_min": 0.7753,
+      "share_mean": 0.8791
+     },
+     "template:clean:toscrape_books": {
+      "coverage": 1.0,
+      "items": 20,
+      "pages": 1,
+      "out_words_per_page": 111,
+      "share_min": 0.4096,
+      "share_mean": 0.4096
+     },
+     "template:clean:toscrape_quotes": {
+      "coverage": 1.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 528,
+      "share_min": 0.8727,
+      "share_mean": 0.8727
+     },
+     "template:clean:utility": {
+      "coverage": 1.0,
+      "items": 360,
+      "pages": 3,
+      "out_words_per_page": 434,
+      "share_min": 0.6331,
+      "share_mean": 0.8213
+     },
+     "template:news:cardrows": {
+      "coverage": 1.0,
+      "items": 78,
+      "pages": 2,
+      "out_words_per_page": 916,
+      "share_min": 0.9929,
+      "share_mean": 1.0027
+     },
+     "template:news:headlinelist": {
+      "coverage": 1.0,
+      "items": 100,
+      "pages": 2,
+      "out_words_per_page": 414,
+      "share_min": 0.8288,
+      "share_mean": 0.8501
+     },
+     "template:news:linkwall": {
+      "coverage": 1.0,
+      "items": 78,
+      "pages": 2,
+      "out_words_per_page": 328,
+      "share_min": 0.7593,
+      "share_mean": 0.8054
+     },
+     "template:news:newsgrid": {
+      "coverage": 1.0,
+      "items": 64,
+      "pages": 2,
+      "out_words_per_page": 723,
+      "share_min": 0.8699,
+      "share_mean": 0.9064
+     },
+     "template:quotes:toscrape_quotes": {
+      "coverage": 1.0,
+      "items": 20,
+      "pages": 2,
+      "out_words_per_page": 238,
+      "share_min": 0.7509,
+      "share_mean": 0.8038
+     },
+     "template:rank:ranktable": {
+      "coverage": 1.0,
+      "items": 75,
+      "pages": 2,
+      "out_words_per_page": 558,
+      "share_min": 0.9647,
+      "share_mean": 0.9722
+     },
+     "template:rank:storylist": {
+      "coverage": 1.0,
+      "items": 65,
+      "pages": 2,
+      "out_words_per_page": 386,
+      "share_min": 0.9934,
+      "share_mean": 0.9956
+     },
+     "template:realish:amazon": {
+      "coverage": 1.0,
+      "items": 13,
+      "pages": 1,
+      "out_words_per_page": 163,
+      "share_min": 0.849,
+      "share_mean": 0.849
+     },
+     "template:realish:aspnet_form": {
+      "coverage": 1.0,
+      "items": 15,
+      "pages": 1,
+      "out_words_per_page": 64,
+      "share_min": 1.0667,
+      "share_mean": 1.0667
+     },
+     "template:realish:blog_headings": {
+      "coverage": 1.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 290,
+      "share_min": 0.9932,
+      "share_mean": 0.9932
+     },
+     "template:realish:blog_noheadings": {
+      "coverage": 1.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 190,
+      "share_min": 0.819,
+      "share_mean": 0.819
+     },
+     "template:realish:blog_short_titles": {
+      "coverage": 1.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 150,
+      "share_min": 1.0,
+      "share_mean": 1.0
+     },
+     "template:realish:blog_text_before_link": {
+      "coverage": 1.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 160,
+      "share_min": 1.0,
+      "share_mean": 1.0
+     },
+     "template:realish:context_trap": {
+      "coverage": 1.0,
+      "items": 20,
+      "pages": 1,
+      "out_words_per_page": 60,
+      "share_min": 0.7059,
+      "share_mean": 0.7059
+     },
+     "template:realish:dl_pairs": {
+      "coverage": 1.0,
+      "items": 12,
+      "pages": 1,
+      "out_words_per_page": 181,
+      "share_min": 1.0056,
+      "share_mean": 1.0056
+     },
+     "template:realish:ebay": {
+      "coverage": 1.0,
+      "items": 20,
+      "pages": 1,
+      "out_words_per_page": 200,
+      "share_min": 1.2422,
+      "share_mean": 1.2422
+     },
+     "template:realish:etsy": {
+      "coverage": 1.0,
+      "items": 12,
+      "pages": 1,
+      "out_words_per_page": 60,
+      "share_min": 0.6,
+      "share_mean": 0.6
+     },
+     "template:realish:flipkart": {
+      "coverage": 1.0,
+      "items": 24,
+      "pages": 1,
+      "out_words_per_page": 216,
+      "share_min": 1.0,
+      "share_mean": 1.0
+     },
+     "template:realish:github": {
+      "coverage": 0.0,
+      "items": 20,
+      "pages": 1,
+      "out_words_per_page": 220,
+      "share_min": 0.8462,
+      "share_mean": 0.8462
+     },
+     "template:realish:infinite_scroll": {
+      "coverage": 1.0,
+      "items": 8,
+      "pages": 1,
+      "out_words_per_page": 24,
+      "share_min": 1.0,
+      "share_mean": 1.0
+     },
+     "template:realish:jobs": {
+      "coverage": 1.0,
+      "items": 15,
+      "pages": 1,
+      "out_words_per_page": 120,
+      "share_min": 1.1321,
+      "share_mean": 1.1321
+     },
+     "template:realish:lobsters": {
+      "coverage": 1.0,
+      "items": 25,
+      "pages": 1,
+      "out_words_per_page": 200,
+      "share_min": 0.995,
+      "share_mean": 0.995
+     },
+     "template:realish:no_landmarks": {
+      "coverage": 1.0,
+      "items": 14,
+      "pages": 1,
+      "out_words_per_page": 28,
+      "share_min": 0.4308,
+      "share_mean": 0.4308
+     },
+     "template:realish:oldreddit": {
+      "coverage": 1.0,
+      "items": 25,
+      "pages": 1,
+      "out_words_per_page": 375,
+      "share_min": 0.9843,
+      "share_mean": 0.9843
+     },
+     "template:realish:realestate": {
+      "coverage": 1.0,
+      "items": 18,
+      "pages": 1,
+      "out_words_per_page": 126,
+      "share_min": 1.0,
+      "share_mean": 1.0
+     },
+     "template:realish:serp": {
+      "coverage": 0.0,
+      "items": 10,
+      "pages": 1,
+      "out_words_per_page": 150,
+      "share_min": 0.6329,
+      "share_mean": 0.6329
+     },
+     "template:realish:two_lists_equal": {
+      "coverage": 1.0,
+      "items": 12,
+      "pages": 1,
+      "out_words_per_page": 36,
+      "share_min": 0.5806,
+      "share_mean": 0.5806
+     },
+     "template:realish:wiki_list": {
+      "coverage": 1.0,
+      "items": 30,
+      "pages": 1,
+      "out_words_per_page": 245,
+      "share_min": 0.98,
+      "share_mean": 0.98
+     },
+     "template:realish:wiki_table": {
+      "coverage": 1.0,
+      "items": 40,
+      "pages": 1,
+      "out_words_per_page": 42,
+      "share_min": 0.2625,
+      "share_mean": 0.2625
+     },
+     "template:shop:ldtrap": {
+      "coverage": 1.0,
+      "items": 60,
+      "pages": 2,
+      "out_words_per_page": 110,
+      "share_min": 0.6338,
+      "share_mean": 0.6828
+     },
+     "template:shop:navgrid": {
+      "coverage": 1.0,
+      "items": 84,
+      "pages": 2,
+      "out_words_per_page": 236,
+      "share_min": 0.5354,
+      "share_mean": 0.6557
+     },
+     "template:shop:tilegrid": {
+      "coverage": 1.0,
+      "items": 84,
+      "pages": 2,
+      "out_words_per_page": 195,
+      "share_min": 0.6413,
+      "share_mean": 0.7059
+     }
+    }
+   },
+   "scrape_fit_f1": {
+    "all": 0.9903,
+    "dev": 0.9974,
+    "holdout": 0.9854
+   },
+   "scrape_fit_bloat": {
+    "article_pages_not_main": 0,
+    "precision": 0.9934,
+    "fit_to_page_p50": 0.673,
+    "fit_to_page_p95": 0.89
+   }
+  },
+  "trafilatura": {
+   "ok": true,
+   "version": "2.4.0",
+   "python": "3.12.13",
+   "where": "env:parsers",
+   "peak_rss_mb": 57.7,
+   "rss_after_import_mb": 39.4,
+   "import_seconds": 0.2782,
+   "wall_seconds": 2.019,
+   "memory_sampled": true,
+   "commit": "94b520c",
+   "groups": {
+    "all": {
+     "precision": 0.9824,
+     "recall": 0.9796,
+     "f1": 0.9807,
+     "rouge_l": 0.976,
+     "leakage": 0.0096,
+     "out_words": 1468.8788,
+     "ref_words": 1455.303,
+     "ms": 20.6156,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.9892,
+     "recall": 0.9713,
+     "f1": 0.9801,
+     "rouge_l": 0.9786,
+     "leakage": 0.0089,
+     "out_words": 598.1481,
+     "ref_words": 606.2963,
+     "ms": 6.0101,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.9904,
+     "recall": 0.932,
+     "f1": 0.9602,
+     "rouge_l": 0.958,
+     "out_words": 118.2,
+     "ref_words": 125.8,
+     "ms": 4.285,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.9777,
+     "recall": 0.9853,
+     "f1": 0.9811,
+     "rouge_l": 0.9742,
+     "leakage": 0.01,
+     "out_words": 2071.6923,
+     "ref_words": 2043.0769,
+     "ms": 30.7271,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.9817,
+     "recall": 0.9835,
+     "f1": 0.9823,
+     "rouge_l": 0.9775,
+     "leakage": 0.0096,
+     "out_words": 1579.5902,
+     "ref_words": 1564.2787,
+     "ms": 21.9541,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "Estuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\n\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Moss from thunder kindle and distill bold that quartz gravel with keen gentle. River is heath acorn to kindle opal in gentle saffron.\n\nPolish to glacier harvest are vine humble its garden rapid with marble flint on fierce. Kindle a navigate navigate that sculpt violet with paprika fabric was tide unveil this. Refine its canyon calm at jade nebula at tide orbit with polished kindle.\n\n- Opal on nimbus sturdy.\n- River and urchin ember its serene.\n- Dense is drift fennel and.\n\nEstuary as delta garnet with mighty grove a unveil measure are. Signal from urchin heath an lively nimbus in vine birch was elm whistle this keen bloom. Olive the canyon unveil on jetty estuary is plume nimbus was analyze engine. Deft this robust flint by unveil pepper of refine mountain is elm serene.\n\n## Sable Dune\n\nYew are falcon glacier for lively tunnel and. Garden are inlet mighty the garden marble at flint vast and nimbus lotus. Harbo",
+    "hand_article_news": "After nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\n\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\n\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of rail traffic. A preliminary study estimated the cleanup alone could exceed eleven million dollars.\n\nGet the morning briefing in your inbox.\n\nCouncil member Renata Oyelaran, who represents the district, called the vote a turning point. She said the city would apply for state and federal grants to cover most of the cleanup.\n\nConstruction is not expected to begin until at least 2028, after environmental reviews and a design process that will include public workshops."
+   },
+   "errors": [],
+   "grid_coverage": {
+    "all": {
+     "coverage": 0.8959,
+     "items": 4735,
+     "pages": 59,
+     "out_words_per_page": 404,
+     "share_min": 0.0112,
+     "share_mean": 0.7992
+    },
+    "dev": {
+     "coverage": 0.8483,
+     "items": 1754,
+     "pages": 39,
+     "out_words_per_page": 270,
+     "share_min": 0.0382,
+     "share_mean": 0.8389
+    },
+    "holdout": {
+     "coverage": 0.9239,
+     "items": 2981,
+     "pages": 20,
+     "out_words_per_page": 665,
+     "share_min": 0.0112,
+     "share_mean": 0.7217
+    },
+    "template:clean:bem": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 430,
+     "share_min": 0.6331,
+     "share_mean": 0.8103
+    },
+    "template:clean:hashed": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 423,
+     "share_min": 0.6,
+     "share_mean": 0.8095
+    },
+    "template:clean:html5_microdata": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1528,
+     "share_min": 0.7331,
+     "share_mean": 0.856
+    },
+    "template:clean:legacy_table": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1538,
+     "share_min": 0.8851,
+     "share_mean": 0.9326
+    },
+    "template:clean:nextjs": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1514,
+     "share_min": 0.7709,
+     "share_mean": 0.8769
+    },
+    "template:clean:toscrape_books": {
+     "coverage": 0.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 40,
+     "share_min": 0.1476,
+     "share_mean": 0.1476
+    },
+    "template:clean:toscrape_quotes": {
+     "coverage": 0.3,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 391,
+     "share_min": 0.6463,
+     "share_mean": 0.6463
+    },
+    "template:clean:utility": {
+     "coverage": 0.7333,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 470,
+     "share_min": 0.0382,
+     "share_mean": 0.9478
+    },
+    "template:news:cardrows": {
+     "coverage": 0.0256,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 578,
+     "share_min": 0.6306,
+     "share_mean": 0.6347
+    },
+    "template:news:headlinelist": {
+     "coverage": 1.0,
+     "items": 100,
+     "pages": 2,
+     "out_words_per_page": 500,
+     "share_min": 1.0246,
+     "share_mean": 1.0309
+    },
+    "template:news:linkwall": {
+     "coverage": 1.0,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 390,
+     "share_min": 0.9542,
+     "share_mean": 0.9662
+    },
+    "template:news:newsgrid": {
+     "coverage": 1.0,
+     "items": 64,
+     "pages": 2,
+     "out_words_per_page": 659,
+     "share_min": 0.7962,
+     "share_mean": 0.8267
+    },
+    "template:quotes:toscrape_quotes": {
+     "coverage": 0.8,
+     "items": 20,
+     "pages": 2,
+     "out_words_per_page": 228,
+     "share_min": 0.6106,
+     "share_mean": 0.7904
+    },
+    "template:rank:ranktable": {
+     "coverage": 1.0,
+     "items": 75,
+     "pages": 2,
+     "out_words_per_page": 576,
+     "share_min": 1.0043,
+     "share_mean": 1.0055
+    },
+    "template:rank:storylist": {
+     "coverage": 1.0,
+     "items": 65,
+     "pages": 2,
+     "out_words_per_page": 450,
+     "share_min": 1.1586,
+     "share_mean": 1.1623
+    },
+    "template:realish:amazon": {
+     "coverage": 1.0,
+     "items": 13,
+     "pages": 1,
+     "out_words_per_page": 199,
+     "share_min": 1.0365,
+     "share_mean": 1.0365
+    },
+    "template:realish:aspnet_form": {
+     "coverage": 1.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 64,
+     "share_min": 1.0667,
+     "share_mean": 1.0667
+    },
+    "template:realish:blog_headings": {
+     "coverage": 0.1,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 206,
+     "share_min": 0.7055,
+     "share_mean": 0.7055
+    },
+    "template:realish:blog_noheadings": {
+     "coverage": 0.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 180,
+     "share_min": 0.7759,
+     "share_mean": 0.7759
+    },
+    "template:realish:blog_short_titles": {
+     "coverage": 0.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 140,
+     "share_min": 0.9333,
+     "share_mean": 0.9333
+    },
+    "template:realish:blog_text_before_link": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 160,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:context_trap": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 60,
+     "share_min": 0.7059,
+     "share_mean": 0.7059
+    },
+    "template:realish:dl_pairs": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 181,
+     "share_min": 1.0056,
+     "share_mean": 1.0056
+    },
+    "template:realish:ebay": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 204,
+     "share_min": 1.2671,
+     "share_mean": 1.2671
+    },
+    "template:realish:etsy": {
+     "coverage": 0.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 40,
+     "share_min": 0.4,
+     "share_mean": 0.4
+    },
+    "template:realish:flipkart": {
+     "coverage": 1.0,
+     "items": 24,
+     "pages": 1,
+     "out_words_per_page": 216,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:github": {
+     "coverage": 0.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 160,
+     "share_min": 0.6154,
+     "share_mean": 0.6154
+    },
+    "template:realish:infinite_scroll": {
+     "coverage": 1.0,
+     "items": 8,
+     "pages": 1,
+     "out_words_per_page": 24,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:jobs": {
+     "coverage": 0.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 45,
+     "share_min": 0.4245,
+     "share_mean": 0.4245
+    },
+    "template:realish:lobsters": {
+     "coverage": 1.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 229,
+     "share_min": 1.1393,
+     "share_mean": 1.1393
+    },
+    "template:realish:no_landmarks": {
+     "coverage": 1.0,
+     "items": 14,
+     "pages": 1,
+     "out_words_per_page": 65,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:oldreddit": {
+     "coverage": 1.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 325,
+     "share_min": 0.853,
+     "share_mean": 0.853
+    },
+    "template:realish:realestate": {
+     "coverage": 1.0,
+     "items": 18,
+     "pages": 1,
+     "out_words_per_page": 126,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:serp": {
+     "coverage": 0.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 150,
+     "share_min": 0.6329,
+     "share_mean": 0.6329
+    },
+    "template:realish:two_lists_equal": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 63,
+     "share_min": 1.0161,
+     "share_mean": 1.0161
+    },
+    "template:realish:wiki_list": {
+     "coverage": 1.0,
+     "items": 30,
+     "pages": 1,
+     "out_words_per_page": 245,
+     "share_min": 0.98,
+     "share_mean": 0.98
+    },
+    "template:realish:wiki_table": {
+     "coverage": 1.0,
+     "items": 40,
+     "pages": 1,
+     "out_words_per_page": 60,
+     "share_min": 0.375,
+     "share_mean": 0.375
+    },
+    "template:shop:ldtrap": {
+     "coverage": 0.4,
+     "items": 60,
+     "pages": 2,
+     "out_words_per_page": 55,
+     "share_min": 0.0112,
+     "share_mean": 0.3859
+    },
+    "template:shop:navgrid": {
+     "coverage": 0.0,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 87,
+     "share_min": 0.2008,
+     "share_mean": 0.2424
+    },
+    "template:shop:tilegrid": {
+     "coverage": 0.0,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 42,
+     "share_min": 0.1304,
+     "share_mean": 0.1502
+    }
+   }
+  },
+  "crawl4ai": {
+   "ok": true,
+   "version": "0.9.6",
+   "python": "3.12.13",
+   "where": "env:crawl4ai",
+   "peak_rss_mb": 110.6,
+   "rss_after_import_mb": 102.1,
+   "import_seconds": 1.7728,
+   "wall_seconds": 3.352,
+   "memory_sampled": true,
+   "commit": "94b520c",
+   "groups": {
+    "all": {
+     "precision": 0.5214,
+     "recall": 1.0,
+     "f1": 0.6729,
+     "rouge_l": 0.6583,
+     "leakage": 0.1441,
+     "out_words": 2298.2879,
+     "ref_words": 1455.303,
+     "ms": 13.9517,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.4905,
+     "recall": 1.0,
+     "f1": 0.6493,
+     "rouge_l": 0.6493,
+     "leakage": 0.2039,
+     "out_words": 1165.4074,
+     "ref_words": 606.2963,
+     "ms": 6.8936,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.3585,
+     "recall": 1.0,
+     "f1": 0.5099,
+     "rouge_l": 0.5099,
+     "out_words": 345,
+     "ref_words": 125.8,
+     "ms": 2.512,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.5429,
+     "recall": 1.0,
+     "f1": 0.6893,
+     "rouge_l": 0.6646,
+     "leakage": 0.1053,
+     "out_words": 3082.5897,
+     "ref_words": 2043.0769,
+     "ms": 18.8381,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.5348,
+     "recall": 1.0,
+     "f1": 0.6863,
+     "rouge_l": 0.6705,
+     "leakage": 0.1441,
+     "out_words": 2458.3934,
+     "ref_words": 1564.2787,
+     "ms": 14.8894,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "[Basket](https://bem.bench.local/)\n  * [Survey Ombudsman](https://bem.bench.local/5chi5)\n  * [Delivery](https://bem.bench.local/0sal3)\n  * [Unsubscribe Community Promoted](https://bem.bench.local/cefyq)\n  * [Paypal Advertisement Account](https://bem.bench.local/4vvvg)\n  * [Voucher Dashboard](https://bem.bench.local/vi9un)\n  * [Conditions](https://bem.bench.local/jnmkt)\n  * [Shipping Payment Preferences](https://bem.bench.local/41qyb)\n  * [Terms Checkout](https://bem.bench.local/67n45)\n  * [Cookies](https://bem.bench.local/r4s2a)\n  * [Chat](https://bem.bench.local/xvi4z)\n  * [Delivery](https://bem.bench.local/ng8i4)\n  * [Paypal](https://bem.bench.local/1oucm)\n\n\n# Urchin Meadow Robust Lark Raven Husk\nBy [Zara Haddad](https://bem.bench.local/author/jmli) \u00b7 16 Jul 2021\n[Share](https://bem.bench.local/bem_article_00)[Tweet](https://bem.bench.local/bem_article_00)[Facebook](https://bem.bench.local/bem_article_00)\nEstuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Mos",
+    "hand_article_news": "BREAKING [Storm watch issued for the valley through Thursday](https://riverside-ledger.bench.local/x)\n[Riverside Ledger](https://riverside-ledger.bench.local/)[Local](https://riverside-ledger.bench.local/local)[Politics](https://riverside-ledger.bench.local/politics)[Sports](https://riverside-ledger.bench.local/sports)[Opinion](https://riverside-ledger.bench.local/opinion)[Subscribe for $1](https://riverside-ledger.bench.local/subscribe)\n[Local Government](https://riverside-ledger.bench.local/local)\nCity council approves plan to turn rail yard into park\nThe 40-acre project would be the largest new green space in the city in half a century.\n![](https://riverside-ledger.bench.local/staff/tf.jpg)\nBy Tomas Ferreira  \nFeb. 11, 2026, 1:42 p.m.\nAfter nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n**Related:** [What happened to the north rail yard?](https://riverside-ledger.bench.local/r1)\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of"
+   },
+   "errors": [],
+   "grid_coverage": {
+    "all": {
+     "coverage": 1.0,
+     "items": 4735,
+     "pages": 59,
+     "out_words_per_page": 962,
+     "share_min": 1.0,
+     "share_mean": 1.8587
+    },
+    "dev": {
+     "coverage": 1.0,
+     "items": 1754,
+     "pages": 39,
+     "out_words_per_page": 593,
+     "share_min": 1.0,
+     "share_mean": 1.8452
+    },
+    "holdout": {
+     "coverage": 1.0,
+     "items": 2981,
+     "pages": 20,
+     "out_words_per_page": 1680,
+     "share_min": 1.0,
+     "share_mean": 1.8849
+    },
+    "template:clean:bem": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 1291,
+     "share_min": 2.3669,
+     "share_mean": 2.5778
+    },
+    "template:clean:hashed": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 1285,
+     "share_min": 2.4214,
+     "share_mean": 2.6271
+    },
+    "template:clean:html5_microdata": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 4363,
+     "share_min": 2.5424,
+     "share_mean": 2.6503
+    },
+    "template:clean:legacy_table": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 4329,
+     "share_min": 2.434,
+     "share_mean": 2.5988
+    },
+    "template:clean:nextjs": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 3917,
+     "share_min": 2.348,
+     "share_mean": 2.4311
+    },
+    "template:clean:toscrape_books": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 657,
+     "share_min": 2.4244,
+     "share_mean": 2.4244
+    },
+    "template:clean:toscrape_quotes": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 605,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:clean:utility": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 1288,
+     "share_min": 2.4388,
+     "share_mean": 2.6097
+    },
+    "template:news:cardrows": {
+     "coverage": 1.0,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 1251,
+     "share_min": 1.3694,
+     "share_mean": 1.3724
+    },
+    "template:news:headlinelist": {
+     "coverage": 1.0,
+     "items": 100,
+     "pages": 2,
+     "out_words_per_page": 541,
+     "share_min": 1.0933,
+     "share_mean": 1.1186
+    },
+    "template:news:linkwall": {
+     "coverage": 1.0,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 763,
+     "share_min": 1.8367,
+     "share_mean": 1.8845
+    },
+    "template:news:newsgrid": {
+     "coverage": 1.0,
+     "items": 64,
+     "pages": 2,
+     "out_words_per_page": 1141,
+     "share_min": 1.4402,
+     "share_mean": 1.4419
+    },
+    "template:quotes:toscrape_quotes": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 2,
+     "out_words_per_page": 295,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:rank:ranktable": {
+     "coverage": 1.0,
+     "items": 75,
+     "pages": 2,
+     "out_words_per_page": 576,
+     "share_min": 1.0043,
+     "share_mean": 1.0055
+    },
+    "template:rank:storylist": {
+     "coverage": 1.0,
+     "items": 65,
+     "pages": 2,
+     "out_words_per_page": 423,
+     "share_min": 1.0846,
+     "share_mean": 1.0954
+    },
+    "template:realish:amazon": {
+     "coverage": 1.0,
+     "items": 13,
+     "pages": 1,
+     "out_words_per_page": 276,
+     "share_min": 1.4375,
+     "share_mean": 1.4375
+    },
+    "template:realish:aspnet_form": {
+     "coverage": 1.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 64,
+     "share_min": 1.0667,
+     "share_mean": 1.0667
+    },
+    "template:realish:blog_headings": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 317,
+     "share_min": 1.0856,
+     "share_mean": 1.0856
+    },
+    "template:realish:blog_noheadings": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 240,
+     "share_min": 1.0345,
+     "share_mean": 1.0345
+    },
+    "template:realish:blog_short_titles": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 150,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:blog_text_before_link": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 160,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:context_trap": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 220,
+     "share_min": 2.5882,
+     "share_mean": 2.5882
+    },
+    "template:realish:dl_pairs": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 181,
+     "share_min": 1.0056,
+     "share_mean": 1.0056
+    },
+    "template:realish:ebay": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 441,
+     "share_min": 2.7391,
+     "share_mean": 2.7391
+    },
+    "template:realish:etsy": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 260,
+     "share_min": 2.6,
+     "share_mean": 2.6
+    },
+    "template:realish:flipkart": {
+     "coverage": 1.0,
+     "items": 24,
+     "pages": 1,
+     "out_words_per_page": 216,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:github": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 261,
+     "share_min": 1.0038,
+     "share_mean": 1.0038
+    },
+    "template:realish:infinite_scroll": {
+     "coverage": 1.0,
+     "items": 8,
+     "pages": 1,
+     "out_words_per_page": 64,
+     "share_min": 2.6667,
+     "share_mean": 2.6667
+    },
+    "template:realish:jobs": {
+     "coverage": 1.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 120,
+     "share_min": 1.1321,
+     "share_mean": 1.1321
+    },
+    "template:realish:lobsters": {
+     "coverage": 1.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 201,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:no_landmarks": {
+     "coverage": 1.0,
+     "items": 14,
+     "pages": 1,
+     "out_words_per_page": 135,
+     "share_min": 2.0769,
+     "share_mean": 2.0769
+    },
+    "template:realish:oldreddit": {
+     "coverage": 1.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 406,
+     "share_min": 1.0656,
+     "share_mean": 1.0656
+    },
+    "template:realish:realestate": {
+     "coverage": 1.0,
+     "items": 18,
+     "pages": 1,
+     "out_words_per_page": 126,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:serp": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 257,
+     "share_min": 1.0844,
+     "share_mean": 1.0844
+    },
+    "template:realish:two_lists_equal": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 207,
+     "share_min": 3.3387,
+     "share_mean": 3.3387
+    },
+    "template:realish:wiki_list": {
+     "coverage": 1.0,
+     "items": 30,
+     "pages": 1,
+     "out_words_per_page": 254,
+     "share_min": 1.016,
+     "share_mean": 1.016
+    },
+    "template:realish:wiki_table": {
+     "coverage": 1.0,
+     "items": 40,
+     "pages": 1,
+     "out_words_per_page": 603,
+     "share_min": 3.7687,
+     "share_mean": 3.7687
+    },
+    "template:shop:ldtrap": {
+     "coverage": 1.0,
+     "items": 60,
+     "pages": 2,
+     "out_words_per_page": 378,
+     "share_min": 2.2746,
+     "share_mean": 2.344
+    },
+    "template:shop:navgrid": {
+     "coverage": 1.0,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 716,
+     "share_min": 2.0276,
+     "share_mean": 2.0727
+    },
+    "template:shop:tilegrid": {
+     "coverage": 1.0,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 674,
+     "share_min": 2.4816,
+     "share_mean": 2.5261
+    }
+   }
+  },
+  "crawl4ai-fit": {
+   "ok": true,
+   "version": "0.9.6",
+   "python": "3.12.13",
+   "where": "env:crawl4ai",
+   "peak_rss_mb": 124.9,
+   "rss_after_import_mb": 101.7,
+   "import_seconds": 1.659,
+   "wall_seconds": 6.522,
+   "memory_sampled": true,
+   "commit": "94b520c",
+   "groups": {
+    "all": {
+     "precision": 0.6988,
+     "recall": 0.9983,
+     "f1": 0.81,
+     "rouge_l": 0.7978,
+     "leakage": 0.1071,
+     "out_words": 1888.9545,
+     "ref_words": 1455.303,
+     "ms": 62.0306,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.6628,
+     "recall": 0.9996,
+     "f1": 0.7797,
+     "rouge_l": 0.779,
+     "leakage": 0.1487,
+     "out_words": 884,
+     "ref_words": 606.2963,
+     "ms": 17.1745,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.4136,
+     "recall": 0.9976,
+     "f1": 0.5611,
+     "rouge_l": 0.5574,
+     "out_words": 303.6,
+     "ref_words": 125.8,
+     "ms": 8.2439,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.7237,
+     "recall": 0.9974,
+     "f1": 0.8309,
+     "rouge_l": 0.8109,
+     "leakage": 0.0802,
+     "out_words": 2584.6923,
+     "ref_words": 2043.0769,
+     "ms": 93.0848,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.7221,
+     "recall": 0.9984,
+     "f1": 0.8304,
+     "rouge_l": 0.8176,
+     "leakage": 0.1071,
+     "out_words": 2018.9016,
+     "ref_words": 1564.2787,
+     "ms": 66.4393,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "# Urchin Meadow Robust Lark Raven Husk\nBy [Zara Haddad](https://bem.bench.local/author/jmli) \u00b7 16 Jul 2021\nEstuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Moss from thunder kindle and distill bold that quartz gravel with keen gentle. River is heath acorn to kindle opal in gentle saffron.\nPolish to glacier harvest are vine humble its garden rapid with marble flint on fierce. Kindle a navigate navigate that sculpt violet with paprika fabric was tide unveil this. Refine its canyon calm at jade nebula at tide orbit with polished kindle.\n  * Opal on nimbus sturdy.\n  * River and urchin ember its serene.\n  * Dense is drift fennel and.\n\n\nEstuary as delta garnet with mighty grove a unveil measure are. Signal from urchin heath an lively nimbus in vine birch was elm whistle this keen bloom. Olive the canyon unveil on jetty estuary is plume nimbus was analyze engine. Deft this robust flint by unveil pepper of refine mountain is elm serene.\n## Sable Dune\nYew are falcon g",
+    "hand_article_news": "BREAKING [Storm watch issued for the valley through Thursday](https://riverside-ledger.bench.local/x)\n[Riverside Ledger](https://riverside-ledger.bench.local/)[Local](https://riverside-ledger.bench.local/local)[Politics](https://riverside-ledger.bench.local/politics)[Sports](https://riverside-ledger.bench.local/sports)[Opinion](https://riverside-ledger.bench.local/opinion)[Subscribe for $1](https://riverside-ledger.bench.local/subscribe)\n[Local Government](https://riverside-ledger.bench.local/local)\nCity council approves plan to turn rail yard into park\nThe 40-acre project would be the largest new green space in the city in half a century.\nBy Tomas FerreiraFeb. 11, 2026, 1:42 p.m.\nAfter nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n**Related:** [What happened to the north rail yard?](https://riverside-ledger.bench.local/r1)\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of rail traffic. A preliminary study estimated the cleanup a"
+   },
+   "errors": [],
+   "grid_coverage": {
+    "all": {
+     "coverage": 0.9863,
+     "items": 4735,
+     "pages": 59,
+     "out_words_per_page": 464,
+     "share_min": 0.0,
+     "share_mean": 0.9489
+    },
+    "dev": {
+     "coverage": 0.9686,
+     "items": 1754,
+     "pages": 39,
+     "out_words_per_page": 322,
+     "share_min": 0.0,
+     "share_mean": 0.9715
+    },
+    "holdout": {
+     "coverage": 0.9966,
+     "items": 2981,
+     "pages": 20,
+     "out_words_per_page": 743,
+     "share_min": 0.5092,
+     "share_mean": 0.9048
+    },
+    "template:clean:bem": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 550,
+     "share_min": 0.8058,
+     "share_mean": 1.0347
+    },
+    "template:clean:hashed": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 543,
+     "share_min": 0.7714,
+     "share_mean": 1.0383
+    },
+    "template:clean:html5_microdata": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1528,
+     "share_min": 0.7331,
+     "share_mean": 0.856
+    },
+    "template:clean:legacy_table": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1606,
+     "share_min": 1.0079,
+     "share_mean": 1.0614
+    },
+    "template:clean:nextjs": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1514,
+     "share_min": 0.7709,
+     "share_mean": 0.8769
+    },
+    "template:clean:toscrape_books": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 138,
+     "share_min": 0.5092,
+     "share_mean": 0.5092
+    },
+    "template:clean:toscrape_quotes": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 582,
+     "share_min": 0.962,
+     "share_mean": 0.962
+    },
+    "template:clean:utility": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 631,
+     "share_min": 1.2906,
+     "share_mean": 1.3452
+    },
+    "template:news:cardrows": {
+     "coverage": 1.0,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 934,
+     "share_min": 1.0099,
+     "share_mean": 1.0215
+    },
+    "template:news:headlinelist": {
+     "coverage": 1.0,
+     "items": 100,
+     "pages": 2,
+     "out_words_per_page": 476,
+     "share_min": 0.9777,
+     "share_mean": 0.9809
+    },
+    "template:news:linkwall": {
+     "coverage": 1.0,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 346,
+     "share_min": 0.8223,
+     "share_mean": 0.8544
+    },
+    "template:news:newsgrid": {
+     "coverage": 1.0,
+     "items": 64,
+     "pages": 2,
+     "out_words_per_page": 723,
+     "share_min": 0.8715,
+     "share_mean": 0.9066
+    },
+    "template:quotes:toscrape_quotes": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 2,
+     "out_words_per_page": 271,
+     "share_min": 0.9145,
+     "share_mean": 0.9183
+    },
+    "template:rank:ranktable": {
+     "coverage": 1.0,
+     "items": 75,
+     "pages": 2,
+     "out_words_per_page": 574,
+     "share_min": 1.0014,
+     "share_mean": 1.0018
+    },
+    "template:rank:storylist": {
+     "coverage": 0.8462,
+     "items": 65,
+     "pages": 2,
+     "out_words_per_page": 372,
+     "share_min": 0.9535,
+     "share_mean": 0.9635
+    },
+    "template:realish:amazon": {
+     "coverage": 1.0,
+     "items": 13,
+     "pages": 1,
+     "out_words_per_page": 183,
+     "share_min": 0.9531,
+     "share_mean": 0.9531
+    },
+    "template:realish:aspnet_form": {
+     "coverage": 0.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 0,
+     "share_min": 0.0,
+     "share_mean": 0.0
+    },
+    "template:realish:blog_headings": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 317,
+     "share_min": 1.0856,
+     "share_mean": 1.0856
+    },
+    "template:realish:blog_noheadings": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 240,
+     "share_min": 1.0345,
+     "share_mean": 1.0345
+    },
+    "template:realish:blog_short_titles": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 150,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:blog_text_before_link": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 160,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:context_trap": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 90,
+     "share_min": 1.0588,
+     "share_mean": 1.0588
+    },
+    "template:realish:dl_pairs": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 181,
+     "share_min": 1.0056,
+     "share_mean": 1.0056
+    },
+    "template:realish:ebay": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 200,
+     "share_min": 1.2422,
+     "share_mean": 1.2422
+    },
+    "template:realish:etsy": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 100,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:flipkart": {
+     "coverage": 1.0,
+     "items": 24,
+     "pages": 1,
+     "out_words_per_page": 216,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:github": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 260,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:infinite_scroll": {
+     "coverage": 1.0,
+     "items": 8,
+     "pages": 1,
+     "out_words_per_page": 24,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:jobs": {
+     "coverage": 1.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 120,
+     "share_min": 1.1321,
+     "share_mean": 1.1321
+    },
+    "template:realish:lobsters": {
+     "coverage": 1.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 200,
+     "share_min": 0.995,
+     "share_mean": 0.995
+    },
+    "template:realish:no_landmarks": {
+     "coverage": 1.0,
+     "items": 14,
+     "pages": 1,
+     "out_words_per_page": 43,
+     "share_min": 0.6615,
+     "share_mean": 0.6615
+    },
+    "template:realish:oldreddit": {
+     "coverage": 1.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 301,
+     "share_min": 0.79,
+     "share_mean": 0.79
+    },
+    "template:realish:realestate": {
+     "coverage": 1.0,
+     "items": 18,
+     "pages": 1,
+     "out_words_per_page": 126,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:serp": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 256,
+     "share_min": 1.0802,
+     "share_mean": 1.0802
+    },
+    "template:realish:two_lists_equal": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 63,
+     "share_min": 1.0161,
+     "share_mean": 1.0161
+    },
+    "template:realish:wiki_list": {
+     "coverage": 1.0,
+     "items": 30,
+     "pages": 1,
+     "out_words_per_page": 254,
+     "share_min": 1.016,
+     "share_mean": 1.016
+    },
+    "template:realish:wiki_table": {
+     "coverage": 0.0,
+     "items": 40,
+     "pages": 1,
+     "out_words_per_page": 108,
+     "share_min": 0.675,
+     "share_mean": 0.675
+    },
+    "template:shop:ldtrap": {
+     "coverage": 1.0,
+     "items": 60,
+     "pages": 2,
+     "out_words_per_page": 110,
+     "share_min": 0.6338,
+     "share_mean": 0.68
+    },
+    "template:shop:navgrid": {
+     "coverage": 1.0,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 244,
+     "share_min": 0.5709,
+     "share_mean": 0.6815
+    },
+    "template:shop:tilegrid": {
+     "coverage": 1.0,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 254,
+     "share_min": 0.9292,
+     "share_mean": 0.9537
+    }
+   }
+  },
+  "markdownify": {
+   "ok": true,
+   "version": "1.2.4",
+   "python": "3.12.13",
+   "where": "env:parsers",
+   "peak_rss_mb": 51.8,
+   "rss_after_import_mb": 29.8,
+   "import_seconds": 0.1262,
+   "wall_seconds": 1.773,
+   "memory_sampled": true,
+   "commit": "94b520c",
+   "groups": {
+    "all": {
+     "precision": 0.6262,
+     "recall": 1.0,
+     "f1": 0.7591,
+     "rouge_l": 0.7478,
+     "leakage": 0.1817,
+     "out_words": 2034.7576,
+     "ref_words": 1455.303,
+     "ms": 17.3534,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.6077,
+     "recall": 1.0,
+     "f1": 0.7472,
+     "rouge_l": 0.7472,
+     "leakage": 0.2547,
+     "out_words": 941.1852,
+     "ref_words": 606.2963,
+     "ms": 5.6525,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.457,
+     "recall": 1.0,
+     "f1": 0.6065,
+     "rouge_l": 0.6065,
+     "out_words": 264,
+     "ref_words": 125.8,
+     "ms": 4.7442,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.639,
+     "recall": 1.0,
+     "f1": 0.7673,
+     "rouge_l": 0.7483,
+     "leakage": 0.1343,
+     "out_words": 2791.8462,
+     "ref_words": 2043.0769,
+     "ms": 25.454,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.64,
+     "recall": 1.0,
+     "f1": 0.7716,
+     "rouge_l": 0.7594,
+     "leakage": 0.1817,
+     "out_words": 2179.9016,
+     "ref_words": 1564.2787,
+     "ms": 18.3869,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "Urchin Meadow Robust Lark Raven Husk[Basket](/)\n\n* [Survey Ombudsman](/5chi5)\n* [Delivery](/0sal3)\n* [Unsubscribe Community Promoted](/cefyq)\n* [Paypal Advertisement Account](/4vvvg)\n* [Voucher Dashboard](/vi9un)\n* [Conditions](/jnmkt)\n* [Shipping Payment Preferences](/41qyb)\n* [Terms Checkout](/67n45)\n* [Cookies](/r4s2a)\n* [Chat](/xvi4z)\n* [Delivery](/ng8i4)\n* [Paypal](/1oucm)\n\n# Urchin Meadow Robust Lark Raven Husk\n\nBy [Zara Haddad](/author/jmli) \u00b7 16 Jul 2021\n\n[Share](#)[Tweet](#)[Facebook](#)\n\nEstuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\n\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Moss from thunder kindle and distill bold that quartz gravel with keen gentle. River is heath acorn to kindle opal in gentle saffron.\n\nPolish to glacier harvest are vine humble its garden rapid with marble flint on fierce. Kindle a navigate navigate that sculpt violet with paprika fabric was tide unveil this. Refine its canyon calm at jade nebula at tide orbit with polished kindle.\n\n* Opal on nimbus sturdy.\n* River a",
+    "hand_article_news": "City council approves plan to turn rail yard into park | Riverside Ledger\n\n\n\nBREAKING [Storm watch issued for the valley through Thursday](/x)\n\n[Riverside Ledger](/)[Local](/local)[Politics](/politics)[Sports](/sports)[Opinion](/opinion)[Subscribe for $1](/subscribe)\n\n[Local Government](/local)\n\nCity council approves plan to turn rail yard into park\n\nThe 40-acre project would be the largest new green space in the city in half a century.\n\n![](/staff/tf.jpg)\n\nBy Tomas Ferreira  \nFeb. 11, 2026, 1:42 p.m.\n\nAfter nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\n\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n\n**Related:** [What happened to the north rail yard?](/r1)\n\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\n\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of rail traffic. A preliminary study estimated the cleanup alone could exceed eleven million dollars.\n\nGet the morning briefing in your inbox.\n\nSign up\n\nCouncil member Renata Oyelaran, who represents the district, called the vote a turning point. She said the city would app"
+   },
+   "errors": [],
+   "grid_coverage": {
+    "all": {
+     "coverage": 1.0,
+     "items": 4735,
+     "pages": 59,
+     "out_words_per_page": 618,
+     "share_min": 1.0,
+     "share_mean": 1.3268
+    },
+    "dev": {
+     "coverage": 1.0,
+     "items": 1754,
+     "pages": 39,
+     "out_words_per_page": 436,
+     "share_min": 1.0,
+     "share_mean": 1.3252
+    },
+    "holdout": {
+     "coverage": 1.0,
+     "items": 2981,
+     "pages": 20,
+     "out_words_per_page": 974,
+     "share_min": 1.005,
+     "share_mean": 1.3297
+    },
+    "template:clean:bem": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 813,
+     "share_min": 1.6789,
+     "share_mean": 1.6842
+    },
+    "template:clean:hashed": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 806,
+     "share_min": 1.698,
+     "share_mean": 1.7121
+    },
+    "template:clean:html5_microdata": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 2244,
+     "share_min": 1.4012,
+     "share_mean": 1.4633
+    },
+    "template:clean:legacy_table": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1614,
+     "share_min": 1.0103,
+     "share_mean": 1.0838
+    },
+    "template:clean:nextjs": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 2222,
+     "share_min": 1.4129,
+     "share_mean": 1.4597
+    },
+    "template:clean:toscrape_books": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 563,
+     "share_min": 2.0775,
+     "share_mean": 2.0775
+    },
+    "template:clean:toscrape_quotes": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 608,
+     "share_min": 1.005,
+     "share_mean": 1.005
+    },
+    "template:clean:utility": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 810,
+     "share_min": 1.6579,
+     "share_mean": 1.7134
+    },
+    "template:news:cardrows": {
+     "coverage": 1.0,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 1098,
+     "share_min": 1.2004,
+     "share_mean": 1.205
+    },
+    "template:news:headlinelist": {
+     "coverage": 1.0,
+     "items": 100,
+     "pages": 2,
+     "out_words_per_page": 542,
+     "share_min": 1.0951,
+     "share_mean": 1.122
+    },
+    "template:news:linkwall": {
+     "coverage": 1.0,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 592,
+     "share_min": 1.447,
+     "share_mean": 1.4648
+    },
+    "template:news:newsgrid": {
+     "coverage": 1.0,
+     "items": 64,
+     "pages": 2,
+     "out_words_per_page": 1014,
+     "share_min": 1.272,
+     "share_mean": 1.2833
+    },
+    "template:quotes:toscrape_quotes": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 2,
+     "out_words_per_page": 298,
+     "share_min": 1.0093,
+     "share_mean": 1.0102
+    },
+    "template:rank:ranktable": {
+     "coverage": 1.0,
+     "items": 75,
+     "pages": 2,
+     "out_words_per_page": 578,
+     "share_min": 1.0087,
+     "share_mean": 1.0087
+    },
+    "template:rank:storylist": {
+     "coverage": 1.0,
+     "items": 65,
+     "pages": 2,
+     "out_words_per_page": 424,
+     "share_min": 1.0867,
+     "share_mean": 1.0965
+    },
+    "template:realish:amazon": {
+     "coverage": 1.0,
+     "items": 13,
+     "pages": 1,
+     "out_words_per_page": 212,
+     "share_min": 1.1042,
+     "share_mean": 1.1042
+    },
+    "template:realish:aspnet_form": {
+     "coverage": 1.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 64,
+     "share_min": 1.0667,
+     "share_mean": 1.0667
+    },
+    "template:realish:blog_headings": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 317,
+     "share_min": 1.0856,
+     "share_mean": 1.0856
+    },
+    "template:realish:blog_noheadings": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 240,
+     "share_min": 1.0345,
+     "share_mean": 1.0345
+    },
+    "template:realish:blog_short_titles": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 150,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:blog_text_before_link": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 160,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:context_trap": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 90,
+     "share_min": 1.0588,
+     "share_mean": 1.0588
+    },
+    "template:realish:dl_pairs": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 181,
+     "share_min": 1.0056,
+     "share_mean": 1.0056
+    },
+    "template:realish:ebay": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 441,
+     "share_min": 2.7391,
+     "share_mean": 2.7391
+    },
+    "template:realish:etsy": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 180,
+     "share_min": 1.8,
+     "share_mean": 1.8
+    },
+    "template:realish:flipkart": {
+     "coverage": 1.0,
+     "items": 24,
+     "pages": 1,
+     "out_words_per_page": 216,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:github": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 261,
+     "share_min": 1.0038,
+     "share_mean": 1.0038
+    },
+    "template:realish:infinite_scroll": {
+     "coverage": 1.0,
+     "items": 8,
+     "pages": 1,
+     "out_words_per_page": 24,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:jobs": {
+     "coverage": 1.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 120,
+     "share_min": 1.1321,
+     "share_mean": 1.1321
+    },
+    "template:realish:lobsters": {
+     "coverage": 1.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 201,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:no_landmarks": {
+     "coverage": 1.0,
+     "items": 14,
+     "pages": 1,
+     "out_words_per_page": 65,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:oldreddit": {
+     "coverage": 1.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 406,
+     "share_min": 1.0656,
+     "share_mean": 1.0656
+    },
+    "template:realish:realestate": {
+     "coverage": 1.0,
+     "items": 18,
+     "pages": 1,
+     "out_words_per_page": 126,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:serp": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 257,
+     "share_min": 1.0844,
+     "share_mean": 1.0844
+    },
+    "template:realish:two_lists_equal": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 63,
+     "share_min": 1.0161,
+     "share_mean": 1.0161
+    },
+    "template:realish:wiki_list": {
+     "coverage": 1.0,
+     "items": 30,
+     "pages": 1,
+     "out_words_per_page": 254,
+     "share_min": 1.016,
+     "share_mean": 1.016
+    },
+    "template:realish:wiki_table": {
+     "coverage": 1.0,
+     "items": 40,
+     "pages": 1,
+     "out_words_per_page": 243,
+     "share_min": 1.5188,
+     "share_mean": 1.5188
+    },
+    "template:shop:ldtrap": {
+     "coverage": 1.0,
+     "items": 60,
+     "pages": 2,
+     "out_words_per_page": 259,
+     "share_min": 1.6056,
+     "share_mean": 1.6129
+    },
+    "template:shop:navgrid": {
+     "coverage": 1.0,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 532,
+     "share_min": 1.5242,
+     "share_mean": 1.5554
+    },
+    "template:shop:tilegrid": {
+     "coverage": 1.0,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 452,
+     "share_min": 1.6487,
+     "share_mean": 1.7021
+    }
+   }
+  },
+  "html2text": {
+   "ok": true,
+   "version": "2025.4.15",
+   "python": "3.12.13",
+   "where": "env:parsers",
+   "peak_rss_mb": 28.3,
+   "rss_after_import_mb": 23.4,
+   "import_seconds": 0.0256,
+   "wall_seconds": 1.131,
+   "memory_sampled": true,
+   "commit": "94b520c",
+   "groups": {
+    "all": {
+     "precision": 0.5493,
+     "recall": 1.0,
+     "f1": 0.695,
+     "rouge_l": 0.6847,
+     "leakage": 0.1482,
+     "out_words": 2174.2576,
+     "ref_words": 1455.303,
+     "ms": 10.459,
+     "n": 66
+    },
+    "dev": {
+     "precision": 0.5075,
+     "recall": 1.0,
+     "f1": 0.6641,
+     "rouge_l": 0.6641,
+     "leakage": 0.2095,
+     "out_words": 1124.7407,
+     "ref_words": 606.2963,
+     "ms": 2.7548,
+     "n": 27
+    },
+    "handwritten": {
+     "precision": 0.3732,
+     "recall": 1.0,
+     "f1": 0.5223,
+     "rouge_l": 0.5223,
+     "out_words": 333.6,
+     "ref_words": 125.8,
+     "ms": 1.2539,
+     "n": 5
+    },
+    "holdout": {
+     "precision": 0.5782,
+     "recall": 1.0,
+     "f1": 0.7163,
+     "rouge_l": 0.699,
+     "leakage": 0.1084,
+     "out_words": 2900.8462,
+     "ref_words": 2043.0769,
+     "ms": 15.7926,
+     "n": 39
+    },
+    "synthetic": {
+     "precision": 0.5637,
+     "recall": 1.0,
+     "f1": 0.7091,
+     "rouge_l": 0.698,
+     "leakage": 0.1482,
+     "out_words": 2325.1311,
+     "ref_words": 1564.2787,
+     "ms": 11.2135,
+     "n": 61
+    }
+   },
+   "samples": {
+    "bem_article_00": "[Basket](https://bem.bench.local/)\n\n  * [Survey Ombudsman](https://bem.bench.local/5chi5)\n  * [Delivery](https://bem.bench.local/0sal3)\n  * [Unsubscribe Community Promoted](https://bem.bench.local/cefyq)\n  * [Paypal Advertisement Account](https://bem.bench.local/4vvvg)\n  * [Voucher Dashboard](https://bem.bench.local/vi9un)\n  * [Conditions](https://bem.bench.local/jnmkt)\n  * [Shipping Payment Preferences](https://bem.bench.local/41qyb)\n  * [Terms Checkout](https://bem.bench.local/67n45)\n  * [Cookies](https://bem.bench.local/r4s2a)\n  * [Chat](https://bem.bench.local/xvi4z)\n  * [Delivery](https://bem.bench.local/ng8i4)\n  * [Paypal](https://bem.bench.local/1oucm)\n\n\n\n# Urchin Meadow Robust Lark Raven Husk\n\nBy [Zara Haddad](https://bem.bench.local/author/jmli) \u00b7 16 Jul 2021\n\nShareTweetFacebook\n\nEstuary as raven drift as fjord pebble its brisk swift is refine whistle of spruce pattern. Gather on olive quaint and quartz kettle as warm. Keen in basil calibrate at pepper maple at valley. Husk the paprika calm of cinder flint the. Cultivate at elm silver for nickel oyster of vivid jetty an saffron. Estuary as kindle zinc an delta valley by warm radish.\n\nNutmeg for violet polished at birch refine in garnet quince in observe alpine on polished poplar. Bloom was poplar keen and mango refine to delta. Mesa of pepper weave as jade bold was mesa whistle with cedar amber. Moss from thunder kindle and distill bold that quartz gravel with keen gentle. River is heath acorn to kindle opal in gentl",
+    "hand_article_news": "BREAKING [Storm watch issued for the valley through Thursday](https://riverside-ledger.bench.local/x)\n\n[Riverside Ledger](https://riverside-ledger.bench.local/)[Local](https://riverside-ledger.bench.local/local)[Politics](https://riverside-ledger.bench.local/politics)[Sports](https://riverside-ledger.bench.local/sports)[Opinion](https://riverside-ledger.bench.local/opinion)[Subscribe for $1](https://riverside-ledger.bench.local/subscribe)\n\n[Local Government](https://riverside-ledger.bench.local/local)\n\nCity council approves plan to turn rail yard into park\n\nThe 40-acre project would be the largest new green space in the city in half a century.\n\nBy Tomas Ferreira  \nFeb. 11, 2026, 1:42 p.m.\n\nAfter nearly three hours of public comment, the city council voted 7 to 2 on Tuesday night to move forward with a plan to convert the abandoned north rail yard into a public park.\n\nThe site has sat mostly empty since the freight line closed in 2009. Neighbors have long complained about illegal dumping and fires on the property.\n\n**Related:** [What happened to the north rail yard?](https://riverside-ledger.bench.local/r1)\n\nSupporters said the park would give the east side of the city a place for families to gather, with walking trails, a playground, and a community garden. Several speakers described driving twenty minutes to reach the nearest large park.\n\nOpponents raised concerns about the cost of cleaning up soil contamination left by decades of rail traffic. A preliminary study estimated "
+   },
+   "errors": [],
+   "grid_coverage": {
+    "all": {
+     "coverage": 1.0,
+     "items": 4735,
+     "pages": 59,
+     "out_words_per_page": 520,
+     "share_min": 1.0,
+     "share_mean": 1.1324
+    },
+    "dev": {
+     "coverage": 1.0,
+     "items": 1754,
+     "pages": 39,
+     "out_words_per_page": 371,
+     "share_min": 1.0,
+     "share_mean": 1.1436
+    },
+    "holdout": {
+     "coverage": 1.0,
+     "items": 2981,
+     "pages": 20,
+     "out_words_per_page": 809,
+     "share_min": 1.0,
+     "share_mean": 1.1105
+    },
+    "template:clean:bem": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 646,
+     "share_min": 1.3144,
+     "share_mean": 1.3714
+    },
+    "template:clean:hashed": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 638,
+     "share_min": 1.3201,
+     "share_mean": 1.3966
+    },
+    "template:clean:html5_microdata": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1640,
+     "share_min": 1.0163,
+     "share_mean": 1.1162
+    },
+    "template:clean:legacy_table": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1612,
+     "share_min": 1.0092,
+     "share_mean": 1.0791
+    },
+    "template:clean:nextjs": {
+     "coverage": 1.0,
+     "items": 848,
+     "pages": 2,
+     "out_words_per_page": 1612,
+     "share_min": 1.0152,
+     "share_mean": 1.1177
+    },
+    "template:clean:toscrape_books": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 277,
+     "share_min": 1.0221,
+     "share_mean": 1.0221
+    },
+    "template:clean:toscrape_quotes": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 605,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:clean:utility": {
+     "coverage": 1.0,
+     "items": 360,
+     "pages": 3,
+     "out_words_per_page": 643,
+     "share_min": 1.3015,
+     "share_mean": 1.388
+    },
+    "template:news:cardrows": {
+     "coverage": 1.0,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 1000,
+     "share_min": 1.093,
+     "share_mean": 1.0975
+    },
+    "template:news:headlinelist": {
+     "coverage": 1.0,
+     "items": 100,
+     "pages": 2,
+     "out_words_per_page": 541,
+     "share_min": 1.0933,
+     "share_mean": 1.1186
+    },
+    "template:news:linkwall": {
+     "coverage": 1.0,
+     "items": 78,
+     "pages": 2,
+     "out_words_per_page": 494,
+     "share_min": 1.2162,
+     "share_mean": 1.2241
+    },
+    "template:news:newsgrid": {
+     "coverage": 1.0,
+     "items": 64,
+     "pages": 2,
+     "out_words_per_page": 936,
+     "share_min": 1.1704,
+     "share_mean": 1.1855
+    },
+    "template:quotes:toscrape_quotes": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 2,
+     "out_words_per_page": 295,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:rank:ranktable": {
+     "coverage": 1.0,
+     "items": 75,
+     "pages": 2,
+     "out_words_per_page": 576,
+     "share_min": 1.0043,
+     "share_mean": 1.0055
+    },
+    "template:rank:storylist": {
+     "coverage": 1.0,
+     "items": 65,
+     "pages": 2,
+     "out_words_per_page": 423,
+     "share_min": 1.0846,
+     "share_mean": 1.0954
+    },
+    "template:realish:amazon": {
+     "coverage": 1.0,
+     "items": 13,
+     "pages": 1,
+     "out_words_per_page": 196,
+     "share_min": 1.0208,
+     "share_mean": 1.0208
+    },
+    "template:realish:aspnet_form": {
+     "coverage": 1.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 64,
+     "share_min": 1.0667,
+     "share_mean": 1.0667
+    },
+    "template:realish:blog_headings": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 317,
+     "share_min": 1.0856,
+     "share_mean": 1.0856
+    },
+    "template:realish:blog_noheadings": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 240,
+     "share_min": 1.0345,
+     "share_mean": 1.0345
+    },
+    "template:realish:blog_short_titles": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 150,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:blog_text_before_link": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 160,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:context_trap": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 90,
+     "share_min": 1.0588,
+     "share_mean": 1.0588
+    },
+    "template:realish:dl_pairs": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 181,
+     "share_min": 1.0056,
+     "share_mean": 1.0056
+    },
+    "template:realish:ebay": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 201,
+     "share_min": 1.2484,
+     "share_mean": 1.2484
+    },
+    "template:realish:etsy": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 100,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:flipkart": {
+     "coverage": 1.0,
+     "items": 24,
+     "pages": 1,
+     "out_words_per_page": 216,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:github": {
+     "coverage": 1.0,
+     "items": 20,
+     "pages": 1,
+     "out_words_per_page": 261,
+     "share_min": 1.0038,
+     "share_mean": 1.0038
+    },
+    "template:realish:infinite_scroll": {
+     "coverage": 1.0,
+     "items": 8,
+     "pages": 1,
+     "out_words_per_page": 24,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:jobs": {
+     "coverage": 1.0,
+     "items": 15,
+     "pages": 1,
+     "out_words_per_page": 120,
+     "share_min": 1.1321,
+     "share_mean": 1.1321
+    },
+    "template:realish:lobsters": {
+     "coverage": 1.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 201,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:no_landmarks": {
+     "coverage": 1.0,
+     "items": 14,
+     "pages": 1,
+     "out_words_per_page": 65,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:oldreddit": {
+     "coverage": 1.0,
+     "items": 25,
+     "pages": 1,
+     "out_words_per_page": 406,
+     "share_min": 1.0656,
+     "share_mean": 1.0656
+    },
+    "template:realish:realestate": {
+     "coverage": 1.0,
+     "items": 18,
+     "pages": 1,
+     "out_words_per_page": 126,
+     "share_min": 1.0,
+     "share_mean": 1.0
+    },
+    "template:realish:serp": {
+     "coverage": 1.0,
+     "items": 10,
+     "pages": 1,
+     "out_words_per_page": 247,
+     "share_min": 1.0422,
+     "share_mean": 1.0422
+    },
+    "template:realish:two_lists_equal": {
+     "coverage": 1.0,
+     "items": 12,
+     "pages": 1,
+     "out_words_per_page": 63,
+     "share_min": 1.0161,
+     "share_mean": 1.0161
+    },
+    "template:realish:wiki_list": {
+     "coverage": 1.0,
+     "items": 30,
+     "pages": 1,
+     "out_words_per_page": 254,
+     "share_min": 1.016,
+     "share_mean": 1.016
+    },
+    "template:realish:wiki_table": {
+     "coverage": 1.0,
+     "items": 40,
+     "pages": 1,
+     "out_words_per_page": 163,
+     "share_min": 1.0188,
+     "share_mean": 1.0188
+    },
+    "template:shop:ldtrap": {
+     "coverage": 1.0,
+     "items": 60,
+     "pages": 2,
+     "out_words_per_page": 193,
+     "share_min": 1.1788,
+     "share_mean": 1.2056
+    },
+    "template:shop:navgrid": {
+     "coverage": 1.0,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 421,
+     "share_min": 1.1755,
+     "share_mean": 1.2433
+    },
+    "template:shop:tilegrid": {
+     "coverage": 1.0,
+     "items": 84,
+     "pages": 2,
+     "out_words_per_page": 333,
+     "share_min": 1.1898,
+     "share_mean": 1.2634
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "suite": "crawl_focus",
+ "params": {
+  "pages": 461,
+  "relevant": 45,
+  "goal": 20,
+  "budget": 115,
+  "concurrency": 4
+ },
+ "notes": [
+  "pages_to_goal = distinct pages the server had served when the 20th relevant page went out (none if the crawl ended first). found_in_budget = share of the 20 found in the first quarter of the site.",
+  "Every tool that can prioritise gets the same two keywords and only addresses to judge by.",
+  "OmniScrape: CrawlEngine(focus=KeywordScorer(keywords, link_text=False)). By default it also reads the text of each link; that is switched off here so that every tool has the same information.",
+  "Plain HTTP for every tool: OmniScrape tier=1, Scrapling FetcherSession, Crawl4AI its HTTP strategy."
+ ],
+ "tools": {
+  "omniscrape": {
+   "ok": true,
+   "version": "0.3.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 46.0,
+   "rss_after_import_mb": 26.9,
+   "import_seconds": 0.0109,
+   "wall_seconds": 2.71,
+   "memory_sampled": true,
+   "source": "C:\\omni-lanes\\final\\src\\omniscrape\\__init__.py",
+   "commit": "94b520c",
+   "pages_to_goal": 25,
+   "found_in_budget": 1.0,
+   "relevant_fetched": 45,
+   "pages_fetched": 461,
+   "requests": 461
+  },
+  "scrapling": {
+   "ok": true,
+   "version": "0.5.4",
+   "python": "3.12.13",
+   "where": "env:scrapling",
+   "peak_rss_mb": 60.2,
+   "rss_after_import_mb": 32.3,
+   "import_seconds": 0.1406,
+   "wall_seconds": 3.159,
+   "memory_sampled": true,
+   "commit": "94b520c",
+   "pages_to_goal": 25,
+   "found_in_budget": 1.0,
+   "relevant_fetched": 45,
+   "pages_fetched": 461,
+   "requests": 461
+  },
+  "crawl4ai": {
+   "ok": true,
+   "version": "0.9.6",
+   "python": "3.12.13",
+   "where": "env:crawl4ai",
+   "peak_rss_mb": 108.1,
+   "rss_after_import_mb": 101.6,
+   "import_seconds": 1.6775,
+   "wall_seconds": 6.486,
+   "memory_sampled": true,
+   "commit": "94b520c",
+   "pages_to_goal": 25,
+   "found_in_budget": 1.0,
+   "relevant_fetched": 45,
+   "pages_fetched": 461,
+   "requests": 461
+  }
+ }
+}

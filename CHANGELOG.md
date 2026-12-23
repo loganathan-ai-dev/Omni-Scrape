@@ -19,6 +19,7 @@ All notable changes to this project are documented here. The format follows
 - Ready-made spiders: `RuleSpider`, `SitemapSpider`, `FeedSpider` and `MarkdownSpider` (a site as one Markdown file per page).
 - `CSVStorage` and `XMLStorage`; `crawl -o items.csv` / `items.xml`.
 - `crawl --markdown-dir DIR` writes every crawled page as a Markdown file.
+- **Published benchmarks for 0.4.0** against Scrapling 0.5.4 and Crawl4AI 0.9.6 (`benchmarks/published/2026-12-23-release-0.4.0/`): 38 wins, 28 ties, 1 loss (0.3.0: 37, 24, 4). README and wiki tables come from it.
 
 ### Changed
 - The saved crawl queue writes one transaction per page (2 to 4 times the pages per second with `queue_path` in offline measurements) with `synchronous=NORMAL`: a killed process loses nothing; a power cut or OS crash may undo the last commits, whose pages are then fetched, and their items stored, again.

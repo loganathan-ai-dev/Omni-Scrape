@@ -1,0 +1,373 @@
+{
+ "suite": "render_detect",
+ "params": {
+  "docs": 315
+ },
+ "notes": [
+  "Self-benchmark for the generated kinds; toscrape quotes/js is a real page served without JavaScript.",
+  "false_escalation_rate counts static pages (main corpus, grid corpus and generated look-alikes) that would have launched a browser."
+ ],
+ "tools": {
+  "omniscrape": {
+   "ok": true,
+   "version": "0.3.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 42.4,
+   "rss_after_import_mb": 27.0,
+   "import_seconds": 0.0098,
+   "wall_seconds": 4.64,
+   "memory_sampled": true,
+   "source": "C:\\omni-lanes\\final\\src\\omniscrape\\__init__.py",
+   "commit": "94b520c",
+   "groups": {
+    "all": {
+     "n": 315,
+     "tp": 78,
+     "fn": 0,
+     "fp": 0,
+     "tn": 237,
+     "recall": 1.0,
+     "false_escalation_rate": 0.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:analytics_article": {
+     "n": 3,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:angular_shell": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:app_shell_footer": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:consent_shell": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:dashboard_table": {
+     "n": 3,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:div_footer_shell": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:error_404": {
+     "n": 3,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:inline_data_shell": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:local_js": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:local_quotes_js": {
+     "n": 1,
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:local_shell_footer": {
+     "n": 1,
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:local_spa": {
+     "n": 1,
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:login_page": {
+     "n": 3,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:media_gallery": {
+     "n": 3,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:next_data_shell": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:nuxt_shell": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:react_loader_footer": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:react_root_filled": {
+     "n": 3,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:realish": {
+     "n": 60,
+     "tp": 38,
+     "fn": 0,
+     "fp": 0,
+     "tn": 22,
+     "recall": 1.0,
+     "false_escalation_rate": 0.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:seo_text_shell": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:short_landing": {
+     "n": 3,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:skeleton_shell": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:ssr_next": {
+     "n": 3,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:ssr_product_short": {
+     "n": 3,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:static_corpus": {
+     "n": 143,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 143,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:static_grid": {
+     "n": 42,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 42,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:tiny_static": {
+     "n": 3,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 3,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "kind:toscrape_quotes_js": {
+     "n": 1,
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "kind:vue_shell": {
+     "n": 3,
+     "tp": 3,
+     "fn": 0,
+     "fp": 0,
+     "tn": 0,
+     "recall": 1.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "split:dev": {
+     "n": 93,
+     "tp": 56,
+     "fn": 0,
+     "fp": 0,
+     "tn": 37,
+     "recall": 1.0,
+     "false_escalation_rate": 0.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "split:holdout": {
+     "n": 37,
+     "tp": 22,
+     "fn": 0,
+     "fp": 0,
+     "tn": 15,
+     "recall": 1.0,
+     "false_escalation_rate": 0.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "split:static": {
+     "n": 185,
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "tn": 185,
+     "false_escalation_rate": 0.0,
+     "accuracy": 1.0
+    },
+    "synthetic:dev": {
+     "n": 93,
+     "tp": 56,
+     "fn": 0,
+     "fp": 0,
+     "tn": 37,
+     "recall": 1.0,
+     "false_escalation_rate": 0.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    },
+    "synthetic:holdout": {
+     "n": 37,
+     "tp": 22,
+     "fn": 0,
+     "fp": 0,
+     "tn": 15,
+     "recall": 1.0,
+     "false_escalation_rate": 0.0,
+     "precision": 1.0,
+     "accuracy": 1.0
+    }
+   },
+   "wrong": [],
+   "ms_per_page": 0.8656,
+   "errors": []
+  }
+ }
+}

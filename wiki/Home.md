@@ -45,13 +45,13 @@ pip install omni-scraper                 # the import and the command are both `
 | | |
 |---|---|
 | **Selector healing** | 100% of 1,377 deliberately broken selectors recovered, 0 wrong elements (Scrapling 0.5.4: 85.3%, 202 wrong) |
-| **Parsing** | 237.3 pages/s vs Scrapling's 185.7, with less memory (the bare selectolax parser is faster) |
-| **Crawling** | 252.2 pages/s at steady speed, level with Scrapling's 247.2; 0 `robots.txt` violations, 0 duplicate requests |
+| **Parsing** | 503.4 pages/s vs Scrapling's 398.6, with less memory (the bare selectolax parser is faster) |
+| **Crawling** | 329.2 pages/s at steady speed, close behind Scrapling's 342.1; finds pages on a topic with as few requests as Scrapling and Crawl4AI; 0 `robots.txt` violations, 0 duplicate requests |
 | **Content quality** | Main-content Markdown F1 0.9903 (Trafilatura 0.9807); product extraction F1 1.000 |
 | **Page types** | 9 page types detected; 11 kinds of data extracted without selectors (products and articles through FAQs, contacts and tables) |
 | **Agents** | 11-tool MCP server (plus 2 opt-in LLM tools), agent skill and Claude Code plugin |
 
-Numbers come from the committed benchmark run of 2026-12-22 (`20261222-171803-scoreboard-0.3.0`); method, caveats and
+Numbers come from the committed benchmark run of 2026-12-23 (`20261223-130739-scoreboard-0.4.0`); method, caveats and
 the rows OmniScrape does *not* win are on [[Benchmarks]].
 
 ## Quick start

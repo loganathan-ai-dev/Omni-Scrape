@@ -11,6 +11,13 @@ from benchmarks.adapters.base import ToolAdapter
 
 class OmniScrapeAdapter(ToolAdapter):
     package = "omni-scraper"   # distribution name (the import name is omniscrape)
+
+    def version(self) -> str:
+        """Of the code that runs: this checkout goes first on the path, so the installed package's record may be older."""
+        from omniscrape import __version__
+
+        return __version__
+
     scrape_path = True
     suites = frozenset({"parse", "extract", "markdown", "adaptive", "render", "crawl", "live", "listing", "render_detect",
                         "defense_detect", "crawl_multi", "crawl_js", "crawl_resume", "crawl_focus", "crawl_proxy"})
