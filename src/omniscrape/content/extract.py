@@ -28,7 +28,7 @@ NEGATIVE = re.compile(
     r"comment|sidebar|side-bar|footer|\bfoot\b|\bnav\b|navbar|menu|share|sharing|social|related|promo|advert|"
     r"\bads?\b|\bad-|-ad\b|banner|cookie|consent|newsletter|subscribe|signup|sign-up|breadcrumb|widget|popup|"
     r"modal|masthead|pager|pagination|tag-?list|author-?bio|recommend|trending|popular|sponsor|outbrain|taboola|"
-    r"disqus|toolbar|skip-link|jump-?link|print-?link|login|search-?form|newsletter|most-?read|more-?stories|"
+    r"disqus|toolbar|skip-link|jump-?link|print-?link|login|search-?form|most-?read|more-?stories|"
     r"announcement|ticker|carousel|similar|you-may|upsell|cross-sell|rating-widget|byline|dateline|meta-?data|"
     r"post-?meta|entry-?meta|article-?meta|share-?bar|inline-?promo|kicker|subnav|offcanvas",
     re.IGNORECASE,
@@ -164,9 +164,8 @@ def prune(node: Any, removed: dict[str, int]) -> None:
             continue
         if el.tag not in PRUNABLE:
             continue  # never remove inline elements: a lone <a> inside a sentence is 100% link text
-        if el.tag in ("pre", "code", "table", "h1", "h2", "h3", "h4", "h5", "h6"):
-            if el.tag != "table" or link_density(el) < 0.6:
-                continue
+        if el.tag == "table" and link_density(el) < 0.6:
+            continue
         hint = f"{el.get('class', '')} {el.get('id', '')}"
         tl = text_len(el)
         negative = NEGATIVE.search(hint) and not (POSITIVE.search(hint) and tl > 400)

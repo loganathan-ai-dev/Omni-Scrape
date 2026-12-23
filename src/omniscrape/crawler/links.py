@@ -7,6 +7,36 @@ from urllib.parse import urljoin, urlsplit
 from omniscrape.crawler.urls import canonicalize, looks_like_page
 
 PatternLike = Union[str, Pattern[str]]
+_MAX_LINK_TEXT = 200        # a whole card wrapped in one <a> must not become a page of "link text"
+
+
+class Link(str):
+    """A URL found by ``LinkExtractor``: an ordinary string that also remembers the text of its link (``.text``)."""
+
+    __slots__ = ("text",)
+    text: str
+
+    def __new__(cls, url: str, text: str = "") -> "Link":
+        self = super().__new__(cls, url)
+        self.text = text
+        return self
+
+    def __reduce__(self) -> tuple:
+        return Link, (str(self), self.text)
+
+
+def _link_text(el) -> str:
+    """What a reader sees for the link: its text, else its ``title`` / ``aria-label``, else the ``alt`` of its image."""
+    if len(el):
+        text = " ".join("".join(el.itertext()).split())
+    else:
+        text = " ".join(el.text.split()) if el.text else ""
+    if not text:
+        text = el.get("title") or el.get("aria-label") or ""
+        if not text and len(el):
+            image = el.find(".//img")
+            text = image.get("alt", "") if image is not None else ""
+    return text[:_MAX_LINK_TEXT].strip()
 
 
 def _compile(patterns: Optional[Iterable[PatternLike]]) -> list[Pattern[str]]:
@@ -23,7 +53,8 @@ def domain_allowed(url: str, allowed_domains: Iterable[str]) -> bool:
 
 
 class LinkExtractor:
-    """Extract absolute, canonical, de-duplicated links from a page.
+    """Extract absolute, canonical, de-duplicated links from a page. Each is a ``str`` that also has ``.text``, the text of
+    the link (used by focused crawls; a repeated link with no text so far takes it from a later one).
 
     ``allow``/``deny`` are regexes matched against the absolute URL; ``restrict_css`` limits the
     search to parts of the page (e.g. "main", "nav.pagination"); ``same_domain`` keeps only links
@@ -47,7 +78,7 @@ class LinkExtractor:
         roots = [el._node for css in self.restrict_css for el in selector.css(css)] if self.restrict_css else [selector.root]
         base_netloc = urlsplit(base_url).netloc.lower()
         out: list[str] = []
-        seen: set[str] = set()
+        seen: dict[str, Link] = {}
         tags = self.tags
         same_domain = self.same_domain
         pages_only = self.pages_only
@@ -68,7 +99,10 @@ class LinkExtractor:
                 # while deduplicating /path vs /path/ via canonicalize().
                 url = canonicalize(absolute, strip_trailing_slash=False)
                 dedup_key = canonicalize(absolute)
-                if dedup_key in seen:
+                first = seen.get(dedup_key)
+                if first is not None:
+                    if not first.text:
+                        first.text = _link_text(el)           # e.g. an image link followed by the text link
                     continue
                 parts = urlsplit(url)
                 if parts.scheme not in ("http", "https"):
@@ -85,6 +119,6 @@ class LinkExtractor:
                     continue
                 if deny and any(p.search(url) for p in deny):
                     continue
-                seen.add(dedup_key)
-                out.append(url)
+                link = seen[dedup_key] = Link(url, _link_text(el))
+                out.append(link)
         return out

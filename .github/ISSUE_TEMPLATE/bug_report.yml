@@ -30,7 +30,7 @@ body:
         - Auto (OmniClient / scrape)
         - Tier 1 (FastFetcher / curl_cffi)
         - Tier 2 (DynamicFetcher / Playwright)
-        - Tier 3 (StealthFetcher / Camoufox)
+        - Tier 3 (StealthFetcher / patchright, Camoufox)
         - Selector / Adaptive Engine
         - Content / Markdown / Structured Extraction
         - CrawlEngine / Storage
@@ -42,7 +42,7 @@ body:
     attributes:
       label: Environment
       description: OS, Python version (3.11+), and OmniScrape version/commit.
-      placeholder: "Windows 11 / Ubuntu 24.04, Python 3.12, omniscrape 0.1.0"
+      placeholder: "Windows 11 / Ubuntu 24.04, Python 3.12, omni-scraper 0.4.0"
     validations:
       required: true
   - type: textarea

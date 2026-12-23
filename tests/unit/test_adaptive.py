@@ -1,7 +1,5 @@
 """Unit tests for 12-factor fingerprinting and adaptive self-healing."""
 
-import tempfile
-
 from omniscrape.parsers.adaptive import AdaptiveEngine, NodeFingerprint
 from omniscrape.parsers.selector import Selector
 
@@ -30,11 +28,8 @@ HTML_V2 = """
 """
 
 
-def test_adaptive_fingerprinting_and_relocation():
-    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
-        db_path = f.name
-
-    engine = AdaptiveEngine(db_path=db_path)
+def test_adaptive_fingerprinting_and_relocation(tmp_path):
+    engine = AdaptiveEngine(db_path=str(tmp_path / "fingerprints.db"))
 
     # 1. First run on V1: selector exists and fingerprint is saved
     sel_v1 = Selector(HTML_V1)

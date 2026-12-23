@@ -14,6 +14,7 @@ from omniscrape.crawler.robots import RobotsCache
 from omniscrape.crawler.throttle import DomainThrottle
 from omniscrape.crawler.urls import canonicalize, origin
 from omniscrape.observability.logging import get_logger
+from omniscrape.observability.suppress import suppress_defense_monitoring
 
 logger = get_logger("omniscrape.crawler.sitemap")
 
@@ -118,7 +119,8 @@ async def sitemap_entries(client: Any, sitemap_url: str, limit: int = 50_000, *,
             if throttle is not None:
                 await throttle.acquire(domain)
             try:
-                result = await client.fetch(url, tier=1, keep_body=True)
+                with suppress_defense_monitoring():
+                    result = await client.fetch(url, tier=1, keep_body=True)
                 if not 200 <= result.status_code < 300:
                     return [], []
                 return parse_sitemap(_sitemap_text(result, max_bytes))

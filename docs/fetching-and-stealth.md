@@ -30,7 +30,7 @@ A missing browser build raises a `ConfigError` that names the command to run (`p
 
 After a tier-1 response with a 2xx status, `omniscrape.classifier.detector.needs_rendering(html)` decides whether the HTML is a client-rendered shell (it returns `RenderDecision(needs_js, reason)`; `looks_like_spa` is a wrapper). The signals: an empty app mount point (`#root`, `#app`, `#__next`, `#__nuxt`, `<app-root>`, a loader-only root) with an executable script on a page that is not otherwise full of server-rendered text; an inline script that writes into an empty element it names, or writes the page's markup with `document.write`; a wall of skeleton placeholders; an `__INITIAL_STATE__` / `__NEXT_DATA__` assignment or an "enable JavaScript" notice with almost no text. Complete pages are never sent to a browser however big their bundle is: a login form, a gallery, a short product page, a 404, a tiny static page, a widget mount on a long server-rendered page. Challenge pages (403/503, interstitials) are reported, not rendered.
 
-- `scrape()` has a second safety net, `auto_render=True` (default): a page that builds to almost nothing although it ships scripts is fetched once more with the browser tier (not for pages with iframes, forms or several images, non-HTML bodies or non-GET requests). `scrape_many` / `iter_scrape` take `auto_render=False` by default (a batch of soft-404s must not launch a browser per page). The detector-based escalation above applies to every tier-1 fetch with `tier=None`, including a crawl without a fixed tier (crawls normally pin `tier=1`). The CLI `get`, the MCP tools `scrape_url` and `get_markdown` and `omniscrape.scrape` get both; `omniscrape.fetch` gets the detector only.
+- `scrape()` has a second safety net, `auto_render=True` (default): a page that builds to almost nothing although it ships scripts is fetched once more with the browser tier (not for pages with iframes, forms or several images, non-HTML bodies or non-GET requests). `scrape_many` / `iter_scrape` take `auto_render=False` by default (a batch of soft-404s must not launch a browser per page). The detector-based escalation above applies to every tier-1 fetch with `tier=None`, including a crawl without a fixed tier. The CLI `get`, the MCP tools `scrape_url` and `get_markdown` and `omniscrape.scrape` get both; `omniscrape.fetch` gets the detector only.
 - **No browser installed:** when escalation needs Playwright (or its Chromium build) and it is missing, the unrendered tier-1 page is returned with a warning in `FetchResult.warnings` / `ScrapeResult.metadata["warnings"]` that says to install `omni-scraper[browser]` and run `playwright install chromium`. A forced `tier=2` still raises, and so does a missing stealth extra. The warning also shows in `omniscrape get` (summary table and JSON under `metadata.warnings`) and as a `Warning:` line in the MCP `get_markdown` result. `page_action` errors are raised as `PageActionError` and are not retried.
 
 > **Important:** Tier 3 does **not** solve CAPTCHAs or bypass authentication gates, and **a blocked page is never escalated to it** (since 0.3.0 `allow_stealth` is a deprecated no-op: one stderr deprecation line per process, and `--stealth` prints a note and does nothing; choose the tier yourself with `tier=3` / `--tier 3`). If a target returns an interactive challenge, `FetchResult.defense_detected` records the detected system (`cloudflare`, `datadome`, `akamai`, `perimeterx`, `kasada`, `aws_waf`, `imperva`, or `unknown`) and `FetchResult.block_reason` says why (see "Blocks and challenges"). Why: a block is the site's access decision, and switching to a stealth browser automatically would be an attempt to get past it; the stealth tier stays an explicit choice of the caller.
@@ -82,7 +82,7 @@ the body, and never raise on malformed input (`None`, bytes, non-string headers 
   Sucuri, Radware, GeeTest, Arkose and friends are generic / unknown detections, as before.
 * **`challenge_type`**: `managed_challenge`, `js_challenge`, `turnstile` (Cloudflare), `challenge` (a generic interstitial; `cf-mitigated: challenge` alone is this),
   `captcha`, `rate_limit` (a vendor rate-limit page, Cloudflare 1015, or a plain 429), `block`, `none`. A Turnstile-only wall served with a 2xx (a "Verify you are human" page with the `cf-turnstile` widget and `challenges.cloudflare.com`, no "captcha" word) is a legacy `unknown` challenge; the assessment names it `cloudflare` / `turnstile` with the Turnstile evidence rule, while `legacy` (and `defense_detected`) stay `unknown`. A Turnstile widget on an ordinary page (a contact form) is not a block.
-  The `aws_waf.captcha_page` markers (`validatecaptcha`, "enter the characters you see below", "we just need to make sure you're not a robot") are Amazon's own Robot Check page; they are filed under AWS WAF as the plan lists, though that page is the retail site's CAPTCHA rather than an AWS WAF product page.
+  The `aws_waf.captcha_page` markers (`validatecaptcha`, "enter the characters you see below", "we just need to make sure you're not a robot") are Amazon's own Robot Check page; they are filed under AWS WAF, though that page is the retail site's CAPTCHA rather than an AWS WAF product page.
 * **`blocked`** is `True` for a legacy block of any kind (a vendor rate-limit page included) and for a bare 403 / 999; `False` for a plain 429, a 503 maintenance page,
   a 401, other 4xx and ordinary pages. A vendor's tag, SDK or cookie on an ordinary page is never a block. It intentionally differs from `strategies.is_blocked`, which
   keeps treating every 403 and 503 as blocked.
@@ -243,6 +243,23 @@ omniscrape crawl https://example.com --proxies good.txt --proxy-strategy sticky
 - The browser tiers cannot authenticate to a SOCKS proxy (Chromium limitation): use http(s) there.
 - Proxies spread load, choose a location and survive dead proxies. They are not used to get around a block.
 
+### Data used
+
+`pool.stats()` has `bytes` and `estimated_bytes` (the part of `bytes` that is an estimate) for every proxy;
+`pool.bytes_used` is the total. `ProxyPoolManager(..., max_bytes=500_000_000)` (also `from_file`) limits it: once used up,
+every new request through the pool raises `ProxyDataLimitError` (a `ConfigError`, never retried) and nothing is sent
+without the proxy instead. Requests already under way finish, so the total can end up over the limit by those. The limit
+belongs to one pool object in one process and is not saved.
+
+- HTTP tier: libcurl's counters (headers and bodies, both directions, bodies compressed, retries and redirects included).
+- Browser tiers and `httpx`: estimates from the sizes of the finished requests.
+- Not counted: TLS handshakes and record overhead, TCP/IP headers, the `CONNECT` request, DNS, and requests your own
+  code cancels (`asyncio.wait_for(client.fetch(...))`: use `timeout=` instead) or that fail with `httpx`; in a browser also
+  unfinished requests, WebSockets, popups and service workers. Your provider's meter reads higher: set the limit below
+  what you can afford.
+- Only proxies of the pool are counted, not a `proxy=` of your own. A custom fetcher reports through
+  `omniscrape.fetchers.meter.current_meter()`; one that does not is not limited.
+
 ## Retries, Errors & Caching
 
 A POST or PATCH is retried only when the site certainly did not process it (connection, name lookup or proxy failure)
@@ -354,3 +371,43 @@ res = await fetch_curl(command)                     # FetchResult via the HTTP t
 `omniscrape curl "curl ..." -f json` does the same from the terminal, and `omniscrape shell` has `curl()` and `uncurl()`.
 
 GET, HEAD and OPTIONS replays are retried on transient errors; other methods are sent exactly once (pass `retries=` to change that), because repeating a copied form submission or API write would repeat its side effects. `tier=2`/`tier=3` can replay GET requests only.
+
+## Monitoring and recovery advice
+
+Monitoring is off unless you pass a monitor or set `OMNISCRAPE_DEFENSE_MONITOR=1` or `OMNISCRAPE_DEFENSE_DB`.
+
+```python
+from omniscrape import DefenseMonitor, OmniClient, SQLiteDefenseStore
+
+with DefenseMonitor(SQLiteDefenseStore("defense.db")) as monitor:
+    async with OmniClient(monitor=monitor) as client:
+        await client.fetch("https://example.com/")
+    print(monitor.status()["totals"])
+    print(monitor.domains(blocked_only=True)["items"])
+```
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `OMNISCRAPE_DEFENSE_MONITOR` | off | `1`, `true`, `on` or `yes` switches recording on; `0`, `false`, `off` or `no` keeps it off even with a DB |
+| `OMNISCRAPE_DEFENSE_DB` | none | SQLite file; also switches recording on. Use a file of its own |
+| `OMNISCRAPE_DEFENSE_STORE` | `memory`, or `sqlite` with a DB | `memory` or `sqlite` |
+| `OMNISCRAPE_DEFENSE_RETENTION_DAYS` | 7 | older events are removed (at most 3650) |
+| `OMNISCRAPE_DEFENSE_MAX_EVENTS` | 10000 / 50000 | newest kept, per event kind |
+| `OMNISCRAPE_RECOVERY_CATALOG` | none | JSON file below |
+
+The SQLite store (WAL) takes writes from several processes. A locked, corrupt or unwritable database never fails a scrape: events are dropped,
+counted in `status()["store"]`, and logged at most once a minute. An existing file is never deleted or renamed, and a database that belongs
+to something else (it has tables, but no `defense_meta`) is not touched.
+
+Events hold no page text, URL paths or queries, cookies, headers, exception messages or proxy credentials. They do hold the full host name
+(a secret used as a subdomain would be kept) and exception class names.
+
+```json
+{"version": 1, "domains": {"*.shop.example": {
+  "official_api": {"docs_url": "https://api.shop.example/docs", "env_vars": ["SHOP_API_KEY"]},
+  "site_owner": {"contact_url": "https://shop.example/contact"},
+  "terms_url": "https://shop.example/terms"}}}
+```
+
+URLs must be `https://`, ASCII (write an international domain in its `xn--` form) and without credentials; `env_vars` are names, never values; unknown fields are errors. `*.shop.example` matches subdomains
+only, an exact host wins, then the longest wildcard. Use sessions and APIs only where you are authorised to, within robots.txt and the site's terms.

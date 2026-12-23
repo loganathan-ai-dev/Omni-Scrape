@@ -124,7 +124,7 @@ async def test_stealth_tier_supports_actions_and_network_capture(site, engine):
 
 
 async def test_the_default_stealth_engine_works_without_naming_one(site):
-    """engine="auto" (patchright here) renders pages: this is what ``allow_stealth=True`` escalation uses."""
+    """engine="auto" (patchright here) renders pages: what ``tier=3`` uses when no engine is named."""
     async with OmniClient(retries=0) as client:
         res = await client.fetch(site.base + "/js/5", tier=3)
     assert res.fetcher_tier == 3 and "Hydrated content for page 5" in res.html

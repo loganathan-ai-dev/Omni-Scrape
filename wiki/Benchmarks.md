@@ -37,7 +37,7 @@ Against Scrapling and Crawl4AI over 38 scores: **37 wins, 24 ties, 4 losses** (1
 Bold in the first column: ahead of every rival that offers it. Bold elsewhere: that rival is ahead. The table leaves out 15 of the 38 scores: 10 that are tied with every rival (accuracy, coverage, `robots.txt`, pages lost or delivered), 3 more peak-memory rows OmniScrape leads, duplicate requests on several sites (tied with Scrapling, ahead of Crawl4AI) and a second measure of focused crawling, which is a loss to both. All are in `scoreboard.txt` next to the raw numbers.
 
 **Where OmniScrape loses or only ties:**
-- **Focused crawling is a clear loss.** Scrapling and Crawl4AI can visit the most promising links first and needed 25 pages to find 20 on one topic; OmniScrape crawls in order and needed 356. All four losses are this one missing feature, which is planned.
+- **Focused crawling was a clear loss in 0.3.0.** Scrapling and Crawl4AI can visit the most promising links first and needed 25 pages to find 20 on one topic; OmniScrape 0.3.0 crawled in order and needed 356. All four losses are this one feature, and 0.4.0 has it: `CrawlEngine(focus=...)` and `crawl --focus`. The tables above were measured with 0.3.0.
 - **Plain crawl speed is level with Scrapling** (252.2 against 247.2 pages/s at steady speed, 160.6 against 141.2 with start-up).
 - The leads in parsing speed and JavaScript rendering speed are wins by the rule above but small next to the spread, so another run may read differently.
 - **selectolax**, a bare HTML parser, parses about 3 times as fast; OmniScrape can use it as an opt-in CSS backend (the `fast` extra).

@@ -17,7 +17,6 @@ from omniscrape.observability.logging import get_logger
 
 logger = get_logger("omniscrape.parsers.structured")
 
-_URL_PROPS = {"href", "src", "data", "action"}
 _JSON_COMMENTS = re.compile(r"^\s*<!--|-->\s*$")
 _TRAILING_COMMAS = re.compile(r",\s*([\]}])")
 

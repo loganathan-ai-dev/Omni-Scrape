@@ -104,8 +104,8 @@ _RULES: tuple[Rule, ...] = (
     Rule("aws_waf.action_block", _P.AWS_WAF, "header", "x-amzn-waf-action header on a refusal", "x-amzn-waf-action: block", W_CONTROL_HEADER),
     Rule("aws_waf.goku_props", _P.AWS_WAF, "html", "AWS WAF challenge page properties", "gokuprops", W_STRONG),
     # Despite the provider it is filed under, these markers ("validatecaptcha", "enter the characters you see below", "we just need
-    # to make sure you're not a robot") are Amazon's own Robot Check page (the retail site's CAPTCHA), not an AWS WAF page. The
-    # plan maps them to AWS WAF and the mapping is kept; docs/fetching-and-stealth.md says so.
+    # to make sure you're not a robot") are Amazon's own Robot Check page (the retail site's CAPTCHA), not an AWS WAF page. They are
+    # filed under AWS WAF all the same; docs/fetching-and-stealth.md says so.
     Rule("aws_waf.captcha_page", _P.AWS_WAF, "html", "AWS WAF CAPTCHA page wording", "validatecaptcha", W_STRONG),
     Rule("aws_waf.waf_script", _P.AWS_WAF, "html", "AWS WAF integration or challenge script", "awswaf challenge script", W_STRONG),
     Rule("aws_waf.cloudfront_blocked", _P.AWS_WAF, "html", "CloudFront request-blocked page", "Request blocked", W_IDENTIFIED),

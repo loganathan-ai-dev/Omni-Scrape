@@ -13,6 +13,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 from omniscrape.crawler.urls import origin
 from omniscrape.observability.logging import get_logger
+from omniscrape.observability.suppress import suppress_defense_monitoring
 
 logger = get_logger("omniscrape.crawler.robots")
 
@@ -209,14 +210,15 @@ class RobotsCache:
     async def _fetch(self, base: str) -> RobotsRules:
         robots_url = f"{base}/robots.txt"
         try:
-            res = await self.client.fetch(robots_url, tier=1)
+            with suppress_defense_monitoring():
+                res = await self.client.fetch(robots_url, tier=1)
         except Exception as exc:
             logger.warning(f"robots.txt unreachable for {base} ({exc}); not crawling this site")
             return RobotsRules(None, disallow_all=True)
         if 200 <= res.status_code < 300:
             parser = urllib.robotparser.RobotFileParser(robots_url)
             lines = res.html.splitlines()
-            parser.parse(lines)  # still used for Crawl-delay / Request-rate / Sitemap
+            parser.parse(lines)  # only Sitemap is still read from it: the matcher does the rest
             return RobotsRules(parser, matcher=WildcardMatcher(lines))
         if 400 <= res.status_code < 500:
             return RobotsRules(None, allow_all=True)

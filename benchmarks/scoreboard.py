@@ -93,6 +93,7 @@ SCORES: list[Score] = [
     _memory("render", _RENDERED),
     Score("crawl", "crawl, cold start: pages per second", "speed", True, key("cold_pages_per_sec"), "pages/s", _COVERED),
     Score("crawl", "crawl, steady: pages per second", "speed", True, key("steady_pages_per_sec"), "pages/s", _STEADY),
+    Score("crawl", "crawl, large: processor time per page", "speed", False, key("steady_cpu_ms_per_page"), "ms", _STEADY),
     Score("crawl", "crawl: coverage", "accuracy", True, key("coverage")),
     Score("crawl", "crawl: robots.txt violations", "accuracy", False, key("robots_violations")),
     Score("crawl", "crawl: duplicate requests", "accuracy", False, key("duplicate_requests")),

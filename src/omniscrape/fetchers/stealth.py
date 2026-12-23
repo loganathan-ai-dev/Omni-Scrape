@@ -59,6 +59,7 @@ from omniscrape.fetchers.base import (
 )
 from omniscrape.fetchers.browser import install_request_filter, refuse_persistent_proxy
 from omniscrape.fetchers.http import wrap_network_error
+from omniscrape.fetchers.meter import PageTally, current_meter
 from omniscrape.fetchers.proxy import parse_proxy, scrub_exception
 from omniscrape.fetchers.state import (
     apply_state_to_persistent,
@@ -158,10 +159,6 @@ class StealthFetcher(BaseFetcher):
         self._user_agent: Optional[str] = None        # set per engine at launch (see _launch); None = the browser's own
         self._screen: Optional[dict[str, int]] = None  # chromium engine on Chrome's new headless: a desktop-sized screen
         self._launch_lock = asyncio.Lock()
-
-    @property
-    def _camoufox_available(self) -> bool:      # kept for callers of the old attribute
-        return self.engine == "camoufox"
 
     def _launched(self) -> bool:
         return self._browser is not None or self._persistent is not None
@@ -358,6 +355,7 @@ class StealthFetcher(BaseFetcher):
         persistent = self._persistent
         owned = persistent is None
         page = None
+        tally = None
         if persistent is not None:
             # One shared profile: its headers are those of the launch (a per-request proxy was refused above)
             context = persistent
@@ -394,6 +392,8 @@ class StealthFetcher(BaseFetcher):
                     await context.add_cookies(wanted)
 
             page = await context.new_page()
+            if (meter := current_meter()) is not None:
+                tally = PageTally(page, meter)
             if not owned and headers:
                 await page.set_extra_http_headers(headers)
             data = await run_playwright_fetch(
@@ -421,6 +421,8 @@ class StealthFetcher(BaseFetcher):
             scrub_exception(exc, proxy)
             raise wrap_network_error(3, url, exc) from exc
         finally:
+            if tally is not None:
+                await tally.finish()              # before the page is closed, also when the fetch failed
             if owned:
                 await context.close()
             elif page is not None:

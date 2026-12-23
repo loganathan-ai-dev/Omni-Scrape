@@ -8,6 +8,7 @@
     omniscrape schema generate URL URL --json-schema schema.json --llm claude -o generated.json
     omniscrape shell [URL]
     omniscrape mcp [--transport stdio|http]
+    omniscrape serve [--db PATH] [--host 127.0.0.1] [--port 8765]
     omniscrape session URL --save state.json [--engine auto|patchright|chromium] [--channel chrome]
     omniscrape get URL --state state.json --tier 3 [--engine patchright] [--headed]
 """
@@ -15,6 +16,7 @@
 import asyncio
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Optional
@@ -26,6 +28,7 @@ from rich.table import Table
 
 from omniscrape._version import __version__
 from omniscrape.cli.proxies_cmd import build_pool, proxies, proxy_options, with_pool
+from omniscrape.cli.serve_cmd import serve
 
 # Human-facing output (tables, spinners) goes to stderr so stdout carries only data and
 # `omniscrape get -f json | jq` / `... > page.md` stay clean.
@@ -74,6 +77,44 @@ def _fetch_options(tier: Optional[int], stealth: bool, proxy: Optional[str], hea
     if per_tier:
         opts["fetcher_options"] = per_tier
     return opts
+
+
+def _print_advice(url: str, final_url: str, status: int, html: str, block_reason: Optional[str],
+                  state: Optional[str]) -> None:
+    """One stderr line when a fetch ended restricted: what can legitimately be done next. Never changes stdout."""
+    words = (block_reason or "").split(":")[0].split()
+    kind = words[1] if len(words) > 1 else ""
+    if not (kind or status in (401, 403, 429, 999) or state):
+        return
+    from omniscrape.classifier.detector import assess_response, detect_auth_expiry
+    from omniscrape.fetchers.state import load_storage_state, matching_state_cookies
+    from omniscrape.models import FetchResult
+    from omniscrape.recovery import RecoveryAdvisor, RecoveryCatalog
+
+    has_state = bool(state and matching_state_cookies(load_storage_state(state)["cookies"], url))
+    subject: Any
+    if has_state and detect_auth_expiry(FetchResult(url=final_url, status_code=status, html=html), url, True):
+        subject = "auth_expired"
+    elif kind == "rate_limit" or status == 429:
+        subject = "rate_limited"
+    elif kind == "block" or (not kind and status in (403, 999)):
+        subject = assess_response(403, {}, "")          # an access denial
+    elif kind:
+        subject = "blocked"                             # a challenge or CAPTCHA
+    elif status == 401:
+        subject = "auth_required"
+    else:
+        return
+    advice = RecoveryAdvisor(RecoveryCatalog.from_env()).recommend(subject, url, has_state=has_state)
+    line = f"recommended: {advice.primary.value}"
+    if advice.alternatives:
+        line += f" (alternatives: {', '.join(a.value for a in advice.alternatives)})"
+    links = [advice.details.get("official_api", {}).get("docs_url"),
+             advice.details.get("site_owner", {}).get("contact_url")]
+    if advice.primary.value == "reauthenticate":
+        links.append(advice.details.get("session_command"))
+    line += "".join(f"; {link}" for link in links if link)
+    console.print(f"[yellow]{escape(line)}[/yellow]", highlight=False, soft_wrap=True)
 
 
 def _fail(message: str) -> "click.exceptions.Exit":
@@ -249,7 +290,9 @@ def get(url: str, fmt: Optional[str], css: Optional[str], output: Optional[str],
                 return await with_pool(pool, "scrape", url, opts)
             return await omniscrape.scrape(url, **opts)
 
-    _output_result(_run(_go()), _resolve_format(fmt, output), output, css)
+    page = _run(_go())
+    _print_advice(url, page._final_url or page.url, page.status_code, page.html, page.metadata.get("block_reason"), state)
+    _output_result(page, _resolve_format(fmt, output), output, css)
 
 
 # ------------------------------------------------------------------------------------------ curl
@@ -282,6 +325,20 @@ def curl_cmd(command: str, fmt: Optional[str], css: Optional[str], output: Optio
 
 
 # ---------------------------------------------------------------------------------------- crawl
+def _parse_size(ctx: Any, param: Any, value: Optional[str]) -> Optional[int]:
+    """``500MB``, ``1.5GB``, ``2GiB`` or a number of bytes. MB and GB are powers of 1000, as providers bill."""
+    if value is None:
+        return None
+    match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(?:([KMGT])(I?)B?|B)?\s*", value, re.IGNORECASE)
+    size = 0
+    if match:
+        number, unit, binary = match.groups()
+        size = int(float(number) * (1024 if binary else 1000) ** (" KMGT".index(unit.upper()) if unit else 0))
+    if size < 1:
+        raise click.BadParameter(f"not a size: {value!r} (examples: 500MB, 1.5GB)")
+    return size
+
+
 @cli.command()
 @click.argument("url")
 @click.option("--max-pages", type=int, default=50, show_default=True, help="Stop after this many pages")
@@ -289,7 +346,13 @@ def curl_cmd(command: str, fmt: Optional[str], css: Optional[str], output: Optio
 @click.option("--concurrency", "-c", type=int, default=5, show_default=True)
 @click.option("--delay", type=float, default=0.0, show_default=True, help="Seconds between requests per domain")
 @click.option("--output", "-o", default="omniscrape-items.jsonl", show_default=True,
-              type=click.Path(dir_okay=False), help="Output file: .jsonl or .duckdb")
+              type=click.Path(dir_okay=False), help="Output file: .jsonl, .csv, .xml or .duckdb")
+@click.option("--markdown-dir", default=None, type=click.Path(file_okay=False),
+              help="Also write every page as a Markdown file into this folder")
+@click.option("--cache", "cache_file", default=None, type=click.Path(dir_okay=False),
+              help="Remember pages in this file: the next crawl downloads only the changed ones")
+@click.option("--cache-mode", type=click.Choice(["revalidate", "replay"]), default="revalidate", show_default=True,
+              help="With --cache. revalidate: ask the site whether a page changed; replay (development): answer from the file")
 @click.option("--allow", default=None, help="Only follow URLs matching this regex")
 @click.option("--deny", default=None, help="Never follow URLs matching this regex")
 @click.option("--resume/--no-resume", default=False,
@@ -307,35 +370,67 @@ def curl_cmd(command: str, fmt: Optional[str], css: Optional[str], output: Optio
               help="At most this many requests per minute per domain (sliding window; default: no limit)")
 @click.option("--block-pause", type=click.FloatRange(min=0, max=60), default=30.0, show_default=True,
               help="Seconds to pause a domain after a challenge / access-denied page (0 disables; at most 60)")
+@click.option("--db", "defense_db", default=None, type=click.Path(dir_okay=False),
+              help="Record sanitised fetch outcomes (monitoring) in this SQLite file")
+@click.option("--focus", multiple=True, metavar="KEYWORDS",
+              help="Visit the most relevant links first: keywords, comma-separated or the option repeated")
+@click.option("--stop-after-matches", type=click.IntRange(min=1), default=None,
+              help="With --focus: stop once this many pages match")
+@click.option("--proxy-data-limit", metavar="SIZE", default=None, callback=_parse_size,
+              help="With --proxies: stop once this much data went through them (e.g. 500MB, 1.5GB)")
 @proxy_options
 def crawl(url: str, max_pages: int, max_depth: Optional[int], concurrency: int, delay: float, output: str,
+          markdown_dir: Optional[str], cache_file: Optional[str], cache_mode: str,
           allow: Optional[str], deny: Optional[str], resume: bool, append: bool, no_robots: bool, sitemap: bool,
           tier: Optional[int], max_browser_pages: Optional[int], retry_failed: bool,
-          requests_per_minute: Optional[int], block_pause: float, proxies_file: Optional[str],
-          proxy_strategy: str):
+          requests_per_minute: Optional[int], block_pause: float, defense_db: Optional[str],
+          focus: tuple[str, ...], stop_after_matches: Optional[int], proxy_data_limit: Optional[int],
+          proxies_file: Optional[str], proxy_strategy: str):
     """Crawl a site from URL, extracting each page, and save items to a file."""
     from urllib.parse import urlsplit
 
     from omniscrape.client import OmniClient, build_scrape_result
     from omniscrape.crawler import CrawlEngine, LinkExtractor, Request, Spider
-    from omniscrape.storage import BaseStorage, DuckDBStorage, JSONLStorage
+    from omniscrape.storage import BaseStorage, CSVStorage, DuckDBStorage, JSONLStorage, XMLStorage
 
+    if defense_db:          # read by the OmniClient the engine creates
+        os.environ["OMNISCRAPE_DEFENSE_DB"] = defense_db
+        os.environ["OMNISCRAPE_DEFENSE_STORE"] = "sqlite"
+        os.environ["OMNISCRAPE_DEFENSE_MONITOR"] = "1"          # asked for on the command line: it beats a "0" set earlier
     parsed_host = urlsplit(url).hostname
     if not parsed_host:
         raise _fail(f"not a valid URL: {url}")
     host: str = parsed_host
     resume = resume or retry_failed
+    keywords = [word.strip() for value in focus for word in value.split(",") if word.strip()]
+    if focus and not keywords:
+        raise click.UsageError("--focus needs a keyword")
+    if stop_after_matches is not None and not keywords:
+        raise click.UsageError("--stop-after-matches needs --focus")
     pool = build_pool(proxies_file, proxy_strategy)     # first: a bad proxy file must not cost an earlier output
+    if proxy_data_limit is not None:
+        if pool is None:
+            raise click.UsageError("--proxy-data-limit needs proxies (--proxies FILE)")
+        pool.max_bytes = proxy_data_limit
     out_path = Path(output)
     suffix = out_path.suffix.lower()
-    if suffix not in (".jsonl", ".ndjson", ".duckdb"):
+    backends: dict[str, type[BaseStorage]] = {".jsonl": JSONLStorage, ".ndjson": JSONLStorage, ".csv": CSVStorage,
+                                              ".xml": XMLStorage, ".duckdb": DuckDBStorage}
+    if suffix not in backends:
         hint = " (items are written one JSON object per line; use .jsonl)" if suffix == ".json" else ""
-        raise _fail(f"output must end in .jsonl, .ndjson or .duckdb{hint}")
+        raise _fail(f"output must end in .jsonl, .ndjson, .csv, .xml or .duckdb{hint}")
+    cache = None
+    if cache_file:
+        from omniscrape.crawler.cache import CrawlCache
+
+        cache = CrawlCache(cache_file, cache_mode)
+    elif cache_mode != "revalidate":
+        raise _fail("--cache-mode needs --cache FILE")
     # A fresh crawl replaces the previous output; --resume continues it and --append adds to it.
     if out_path.exists() and not (resume or append):
         out_path.unlink()
         console.print(f"[dim]replacing existing {output} (use --append to keep it)[/dim]")
-    storage: BaseStorage = DuckDBStorage(output) if suffix == ".duckdb" else JSONLStorage(output)
+    storage: BaseStorage = backends[suffix](output)  # type: ignore[call-arg]
 
     links = LinkExtractor(allow=[allow] if allow else None, deny=[deny] if deny else None, same_domain=True)
 
@@ -355,6 +450,10 @@ def crawl(url: str, max_pages: int, max_depth: Optional[int], concurrency: int, 
                 item["product"] = page.product.model_dump(mode="json", exclude={"scraped_at"})
             if page.article:
                 item["article"] = page.article.model_dump(mode="json")
+            if markdown_dir:
+                from omniscrape.crawler.templates import save_markdown
+
+                item["file"] = save_markdown(markdown_dir, response.url, page.title, page.markdown)
             yield item
             for link in links.extract(selector, response.url):
                 yield Request(link)
@@ -367,13 +466,16 @@ def crawl(url: str, max_pages: int, max_depth: Optional[int], concurrency: int, 
                          max_depth=max_depth, concurrency=concurrency, download_delay=delay,
                          obey_robots=not no_robots, start_from_sitemap=sitemap, resume=resume, tier=tier,
                          requests_per_minute=None if client else requests_per_minute, block_pause_s=block_pause,
-                         max_browser_pages=max_browser_pages, retry_failed=retry_failed, client=client)
+                         max_browser_pages=max_browser_pages, retry_failed=retry_failed, client=client,
+                         focus=keywords or None, stop_after_matches=stop_after_matches, cache=cache)
 
     async def _go():
         with console.status(f"[bold green]Crawling {url} (max {max_pages} pages)..."):
             try:
                 return await engine.run()
             finally:
+                if cache is not None:
+                    cache.close()
                 if client is not None:
                     await client.close()
 
@@ -387,7 +489,13 @@ def crawl(url: str, max_pages: int, max_depth: Optional[int], concurrency: int, 
     table.add_column("Value", style="magenta")
     for key, value in summary.items():
         table.add_row(str(key), str(value))
+    if pool is not None:
+        table.add_row("proxy_bytes", f"{pool.bytes_used:,}")
     console.print(table)
+    if stats.data_limit_reached:
+        kept = ("Run the same command again to continue." if resume
+                else "The remaining pages are not saved: use --resume to be able to continue.")
+        console.print(f"[yellow]Stopped at the proxy data limit. {kept}[/yellow]")
 
 
 # ------------------------------------------------------------------------------------------ map
@@ -484,6 +592,7 @@ def extract(url: str, schema_path: Optional[str], json_schema_path: Optional[str
             return await omniscrape.fetch(url, **opts)
 
     res = _run(_go())
+    _print_advice(url, res.url, res.status_code, res.html, res.block_reason, state)
 
     if generated:
         from omniscrape.exceptions import ConfigError
@@ -669,6 +778,7 @@ def mcp(transport: str, host: str, port: int):
 
 
 cli.add_command(proxies)
+cli.add_command(serve)
 
 
 def main() -> None:  # pragma: no cover - console-script helper

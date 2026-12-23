@@ -13,7 +13,7 @@ from omniscrape.classifier import strategies
 from omniscrape.classifier.detector import FetchedVerdict, seal_fetched
 from omniscrape.classifier.strategies import EscalationStrategy, detected_block
 from omniscrape.cli.main import cli
-from omniscrape.client import OmniClient, _is_plain_rate_limit
+from omniscrape.client import OmniClient
 from omniscrape.crawler import CrawlEngine, Request, Spider
 from omniscrape.crawler.throttle import DomainRateLimiter
 from omniscrape.exceptions import CircuitBreakerOpenError, ConfigError, NetworkError, RateLimitError, ServerError
@@ -190,13 +190,6 @@ async def test_with_retry_honours_a_server_error_retry_after(waits):
         return "ok"
 
     assert await with_retry(op, max_retries=2, initial_delay=0.001) == "ok" and waits == [4.0]
-
-
-def test_is_plain_rate_limit_delegates_to_the_assessment():
-    plain = FetchResult(url="u", status_code=429, html=PLAIN_429, headers=HTML)
-    kasada = FetchResult(url="u", status_code=429, html=KASADA_429, headers=HTML)
-    cf1015 = FetchResult(url="u", status_code=429, html="error code: 1015", headers={"server": "cloudflare", "content-type": "text/plain"})
-    assert _is_plain_rate_limit(plain) and _is_plain_rate_limit(cf1015) and not _is_plain_rate_limit(kasada)
 
 
 async def test_the_clean_success_path_skips_the_assessment(monkeypatch):
@@ -864,12 +857,12 @@ async def test_a_network_error_still_records_a_proxy_failure_and_a_407_is_the_pr
     install(client, t1=CustomFetcher([NetworkError("proxy refused")]))
     with pytest.raises(NetworkError):
         await client.fetch("https://shop.test/a")
-    assert pool.stats()[PROXIES[0]] == {"success": 0, "fail": 1}
+    assert pool.stats()[PROXIES[0]] == {"success": 0, "fail": 1, "bytes": 0, "estimated_bytes": 0}
     pool = ProxyPoolManager(PROXIES)
     client = make_client(retries=0, proxy_pool=pool)
     install(client, t1=CustomFetcher([(407, "<html>proxy auth required</html>", HTML)]))
     await client.fetch("http://shop.test/a")
-    assert pool.stats()[PROXIES[0]] == {"success": 0, "fail": 1}
+    assert pool.stats()[PROXIES[0]] == {"success": 0, "fail": 1, "bytes": 0, "estimated_bytes": 0}
 
 
 async def test_after_a_network_error_the_retry_prefers_a_proxy_that_has_not_failed(waits):

@@ -15,10 +15,11 @@ from benchmarks.common import REPO_ROOT
 def worker(adapter, params: dict[str, Any]) -> dict[str, Any]:
     import tempfile
 
-    workdir = tempfile.mkdtemp(prefix="crawl-")
-    t0 = time.perf_counter()
-    pages = adapter.crawl(params["start_url"], params["max_pages"], params["concurrency"], params["obey_robots"], workdir)
-    return {"seconds": time.perf_counter() - t0, "pages": pages}
+    with tempfile.TemporaryDirectory(prefix="crawl-", ignore_cleanup_errors=True) as workdir:
+        t0, cpu0 = time.perf_counter(), time.process_time()
+        pages = adapter.crawl(params["start_url"], params["max_pages"], params["concurrency"], params["obey_robots"], workdir)
+        # every tool crawls inside this process here, so its processor time is the tool's whole work
+        return {"seconds": time.perf_counter() - t0, "cpu_seconds": time.process_time() - cpu0, "pages": pages}
 
 
 def free_port() -> int:
@@ -80,6 +81,7 @@ def run(ctx) -> dict[str, Any]:
             entry["steady_pages_per_sec"] = med["steady_pages_per_sec"]
             entry["steady_coverage"] = min(r["coverage"] for r in big_runs)
             entry["steady_peak_rss_mb"] = max(r["peak_rss_mb"] or 0 for r in big_runs)
+            entry["steady_cpu_ms_per_page"] = round(statistics.median(r["cpu_ms_per_page"] for r in big_runs), 3)
         else:
             entry["steady_error"] = big.get("error") or "no steady-state measurement"
         tools[tool] = entry
@@ -90,6 +92,8 @@ def run(ctx) -> dict[str, Any]:
                       "Flaky pages return HTTP 500 once; recovered = fetched again successfully.",
                       "pages_per_sec times the crawl call; cold_pages_per_sec adds the import of the tool; "
                       "steady_pages_per_sec is measured on the server between 10% and 95% of the large crawl's requests.",
+                      "The site answers after 5-25 ms with 8 requests at once, which caps steady_pages_per_sec for every fast tool; "
+                      "steady_cpu_ms_per_page (processor time of the crawl call per page) is the tool's own cost.",
                       "Plain HTTP for every tool: OmniScrape tier=1, Scrapling FetcherSession, Crawl4AI its HTTP strategy "
                       "with prefetch mode and no per-domain delay."],
             "tools": tools}
@@ -124,6 +128,7 @@ def _crawl_site(ctx, n_pages: int, repeats: int, label: str) -> dict[str, Any]:
                              "pages_per_sec": round(stats["unique_allowed_fetched"] / secs, 2) if secs else 0.0,
                              "cold_seconds": round(cold, 3),
                              "cold_pages_per_sec": round(stats["unique_allowed_fetched"] / cold, 2) if cold else 0.0,
+                             "cpu_ms_per_page": round(1000 * res["data"]["cpu_seconds"] / (stats["unique_allowed_fetched"] or 1), 3),
                              "pages_returned": len(res["data"]["pages"])})
             tools[tool] = (entry, runs)
     finally:

@@ -95,9 +95,9 @@ omniscrape crawl https://books.toscrape.com/ --max-pages 100 -o books.jsonl --re
 
 Check, in order: `max_pages` / `--max-pages` (the CLI default is `50`), `max_depth` / `--depth`, your `--allow` / `--deny` regexes, `allowed_domains` (the CLI only follows the start host), and the `filtered_*` and `robots_blocked` counters in the printed statistics.
 
-### CLI output file must end in `.jsonl` or `.duckdb`
+### CLI output file must end in `.jsonl`, `.csv`, `.xml` or `.duckdb`
 
-`omniscrape crawl` picks the storage backend from the `-o` extension: `.jsonl`, `.ndjson` or `.json` for JSON Lines, `.duckdb` for DuckDB (needs `omni-scraper[storage]`).
+`omniscrape crawl` picks the storage backend from the `-o` extension: `.jsonl` or `.ndjson` for JSON Lines, `.csv`, `.xml`, `.duckdb` for DuckDB (needs `omni-scraper[storage]`).
 
 ## Selectors
 

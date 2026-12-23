@@ -736,17 +736,6 @@ class Selector(Element):
                     [v for v in [el.get(m.group(2))] if v is not None])
         return found
 
-    def xpath(self, query: str, **variables: Any) -> SelectorList:
-        if self._node is None:
-            _ = self.root
-        return super().xpath(query, **variables)
-
-    def find_all(self, tag: Optional[str] = None, text: Optional[Union[str, Pattern]] = None,
-                 limit: Optional[int] = None, **attrs: Any) -> list[Element]:
-        if self._node is None:
-            _ = self.root
-        return super().find_all(tag, text, limit=limit, **attrs)
-
     def _deepest(self, matched: list) -> list[Element]:
         """Keep only the innermost matches, so ``<html>``/``<body>``/wrappers are not returned too."""
         has_matching_descendant: set[int] = set()

@@ -25,7 +25,8 @@ python -m build && twine check dist/*
 - `src/omniscrape/client.py`: `OmniClient` (fetch, scrape, batch, retries, escalation).
 - `fetchers/`: tier 1 `FastFetcher` (curl_cffi), tier 2 `DynamicFetcher` (Playwright), tier 3 `StealthFetcher`.
 - `parsers/`: `Selector`, adaptive engine, structured data. `extract/`, `content/`: extraction and Markdown.
-- `crawler/`: `CrawlEngine`, `Spider`, robots, throttle, queue. `storage/`: JSONL and DuckDB.
+- `crawler/`: `CrawlEngine`, `Spider`, robots, throttle, queue. `storage/`: JSONL, CSV, XML and DuckDB.
+- `observability/`, `recovery.py`, `api/`: monitoring, advice and the read-only HTTP API. `llm/`: opt-in LLM extraction.
 - `cli/main.py` (Click), `mcp/server.py` (FastMCP).
 - `tests/unit`, `tests/integration`. `benchmarks/`: harness and corpus (not shipped in the package).
 - `.agents/skills/omniscrape/` is the canonical agent skill; `.claude/skills/omniscrape/` is a generated copy.

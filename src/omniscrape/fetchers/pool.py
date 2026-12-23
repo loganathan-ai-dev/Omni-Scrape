@@ -1,4 +1,7 @@
-"""Thread-safe proxy pool with rotation strategies, cool-down / trial health and optional per-proxy limits."""
+"""Thread-safe proxy pool with rotation strategies, cool-down / trial health and optional per-proxy limits.
+
+The pool also counts the data moved through each proxy (see ``fetchers.meter`` for what is and is not counted) and can stop
+at a limit, for proxies paid per GB."""
 
 import asyncio
 import heapq
@@ -7,17 +10,24 @@ import os
 import random
 import time
 from collections import deque
-from collections.abc import Collection
+from collections.abc import Collection, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from threading import Lock
 from typing import Any, Callable, Optional, Union
 
 from omniscrape.exceptions import ConfigError
+from omniscrape.fetchers.meter import ByteMeter, metering
 from omniscrape.fetchers.proxy import ProxyURL, parse_proxy
 
 STRATEGIES = ("round_robin", "random", "sticky", "latency")
 _WINDOW = 20                 # recent outcomes per proxy, for the failure ratio
 _SAMPLE = 8                  # "latency" weighs this many random candidates, so a pick stays cheap with thousands of proxies
+
+
+class ProxyDataLimitError(ConfigError):
+    """``ProxyPoolManager(max_bytes=...)`` is used up: nothing more is sent through the pool, and nothing goes out without a
+    proxy in its place. Not retryable; a crawl stops and keeps the remaining pages pending."""
 
 
 @dataclass
@@ -32,6 +42,8 @@ class _State:
     latency: Optional[float] = None      # moving average, milliseconds
     inflight: int = 0
     waiters: list = field(default_factory=list)
+    bytes: int = 0           # moved through this proxy, counted and estimated
+    estimated: int = 0       # the estimated part of ``bytes``
 
 
 class _Stats(dict):
@@ -90,6 +102,11 @@ class ProxyPoolManager:
     never sent without a proxy.
 
     ``max_per_proxy`` limits the requests in flight through one proxy (``OmniClient`` waits for a slot).
+
+    ``max_bytes``: a limit on the data moved through the whole pool (all proxies together, this object only: nothing is
+    saved). Once ``bytes_used`` reaches it, ``get_proxy`` and every new request through the pool raise
+    ``ProxyDataLimitError``; the limit is passed by no more than the requests already under way. What is counted:
+    ``fetchers.meter``. A custom fetcher that reports nothing is not limited.
     """
 
     def __init__(
@@ -102,11 +119,14 @@ class ProxyPoolManager:
         cooldown: float = 10.0,
         max_cooldown: float = 600.0,
         max_per_proxy: Optional[int] = None,
+        max_bytes: Optional[int] = None,
         trial_timeout: float = 60.0,
         clock: Callable[[], float] = time.monotonic,
     ):
         if max_per_proxy is not None and max_per_proxy < 1:
             raise ConfigError(f"max_per_proxy must be at least 1, got {max_per_proxy!r}")
+        if max_bytes is not None and (isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 1):
+            raise ConfigError(f"max_bytes must be an integer >= 1 (or None for no limit), got {max_bytes!r}")
         if cooldown < 0:
             raise ConfigError(f"cooldown must be 0 or more, got {cooldown!r}")
         self._lock = Lock()
@@ -116,6 +136,8 @@ class ProxyPoolManager:
         self.cooldown = cooldown
         self.max_cooldown = max(cooldown, max_cooldown)
         self.max_per_proxy = max_per_proxy
+        self.max_bytes = max_bytes
+        self._bytes = 0               # through all proxies, removed ones included
         self.trial_timeout = trial_timeout
         self._clock = clock
         self._index = 0
@@ -254,7 +276,8 @@ class ProxyPoolManager:
     def get_proxy(self, domain: Optional[str] = None, exclude: Optional[Collection[str]] = None) -> Optional[str]:
         """The next proxy. ``exclude`` lists proxies that just failed at the network level (see ``OmniClient``): they are
         skipped when any other proxy is available, a sticky domain moves to another one, and a proxy that has delivered
-        before is preferred."""
+        before is preferred. ``ProxyDataLimitError`` once ``max_bytes`` is used up."""
+        self.check_limit()
         with self._lock:
             if not self.proxies:
                 return None
@@ -382,12 +405,58 @@ class ProxyPoolManager:
             state.inflight = max(0, state.inflight - 1)
             _wake(state)
 
+    # ------------------------------------------------------------------ data used
+    @property
+    def bytes_used(self) -> int:
+        """Bytes moved through the pool's proxies (counted and estimated)."""
+        return self._bytes
+
+    @property
+    def limit_reached(self) -> bool:
+        return self.max_bytes is not None and self._bytes >= self.max_bytes
+
+    def check_limit(self) -> None:
+        """``ProxyDataLimitError`` once ``max_bytes`` is used up."""
+        if self.limit_reached:
+            raise ProxyDataLimitError(
+                f"proxy data limit reached: {self._bytes:,} of {self.max_bytes:,} bytes used through this pool; no further "
+                "request is sent", details={"bytes_used": self._bytes, "max_bytes": self.max_bytes})
+
+    def record_bytes(self, proxy: str, counted: int, estimated: int = 0) -> None:
+        """Add data moved through ``proxy``: ``counted`` from transfer counters, ``estimated`` otherwise."""
+        with self._lock:
+            key = self._key(proxy)
+            if key is None:
+                return
+            state = self._states[key]
+            state.bytes += counted + estimated
+            state.estimated += estimated
+            self._bytes += counted + estimated
+
+    @contextmanager
+    def metered(self, proxy: str) -> Iterator[Optional[ByteMeter]]:
+        """Around one request through ``proxy``: ``ProxyDataLimitError`` if the limit is used up, else what the fetcher
+        transfers inside is added to the proxy, also when the request fails. Nothing for a proxy that is not a member."""
+        with self._lock:
+            member = self._key(proxy) is not None
+        if not member:
+            yield None
+            return
+        self.check_limit()
+        with metering() as meter:
+            try:
+                yield meter
+            finally:
+                self.record_bytes(proxy, meter.counted, meter.estimated)
+
     # ------------------------------------------------------------------ reporting
     def stats(self) -> dict[str, dict[str, int]]:
-        """``{proxy_id: {"success": n, "fail": n}}``. The keys never contain a credential (see ``proxy_id``)."""
+        """``{proxy_id: {"success": n, "fail": n, "bytes": n, "estimated_bytes": n}}``; ``bytes`` is all the data counted for
+        the proxy, ``estimated_bytes`` the part of it that is an estimate (browser and httpx requests). The keys never contain a
+        credential (see ``proxy_id``)."""
         with self._lock:
-            return _Stats({self._number(p): {"success": self._states[p].success, "fail": self._states[p].fail}
-                           for p in self.proxies})
+            return _Stats({self._number(p): {"success": s.success, "fail": s.fail, "bytes": s.bytes, "estimated_bytes": s.estimated}
+                           for p in self.proxies for s in (self._states[p],)})
 
     def __repr__(self) -> str:
         resting = sum(s.resting for s in list(self._states.values()))

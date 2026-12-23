@@ -48,9 +48,10 @@ pip install omni-scraper
 | `markdown` | Exact token counts via `tiktoken` | `pip install "omni-scraper[markdown]"` |
 | `mcp` | MCP server for AI agents | `pip install "omni-scraper[mcp]"` |
 | `shell` | IPython for `omniscrape shell` | `pip install "omni-scraper[shell]"` |
+| `api` | Read-only monitoring API (`omniscrape serve`) | `pip install "omni-scraper[api]"` |
 | `claude` | Native Claude adapter for LLM extraction (not in `all`) | `pip install "omni-scraper[claude]"` |
 | `llm` | LiteLLM adapter for other providers, version-pinned (not in `all`) | `pip install "omni-scraper[llm]"` |
-| `all` | Every extra above except `claude` and `llm` | `pip install "omni-scraper[all]"` |
+| `all` | Every extra above except `stealth-firefox`, `claude` and `llm` | `pip install "omni-scraper[all]"` |
 
 ## Features
 
@@ -61,11 +62,12 @@ pip install omni-scraper
 | **Zero-config extraction for every page type** | Products, articles, listing cards, recipes, events, job postings, reviews and ratings, FAQs, organisation contacts, breadcrumbs, next-page links and data tables, from JSON-LD, Microdata, RDFa, OpenGraph and DOM fallbacks. No selectors needed. |
 | **Page-type detection** | Every `scrape()` result says what the page is: product, article, recipe, event, job, listing, faq, organization or other. |
 | **Declarative schemas** | `Selector.extract({...})` with price, date, unit, number, text and url normalizers. |
-| **Optional LLM extraction** | `extract_llm` fills your pydantic or JSON schema from a page (rules first, the model only for missing fields), with token/cost budgets and a cache; `generate_schema` has a model write selectors once so later pages need no model. Claude or any LiteLLM provider, opt-in extras, page content is sent to the provider you choose. See [docs/llm-extraction.md](docs/llm-extraction.md). |
+| **Optional LLM extraction** | `extract_llm` fills your pydantic or JSON schema from a page (rules first, the model only for missing fields), with token/cost budgets and a cache; `generate_schema` has a model write selectors once so later pages need no model. Claude or any LiteLLM provider, opt-in extras, page content is sent to the provider you choose. See [docs/llm-extraction.md](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/llm-extraction.md). |
 | **LLM-ready Markdown** | Main-content `fit_markdown`, BM25 query filtering, numbered citations, token-bounded `chunk_markdown`. |
-| **Polite resumable crawler** | Renders JavaScript pages only when they need it, keeps other sites moving while one is slow, `robots.txt` on by default, `Crawl-delay`, AutoThrottle, `Retry-After` pauses, a per-domain `requests_per_minute` cap, a pause after blocked pages (never crawled through), sitemap seeding (XML, gzip, text), SQLite pause/resume with retry of failed pages, POST requests, streaming, multi-session spiders (HTTP and browser pages in one crawl). |
+| **Polite resumable crawler** | Renders JavaScript pages only when they need it, keeps other sites moving while one is slow, `robots.txt` on by default, `Crawl-delay`, AutoThrottle, `Retry-After` pauses, a per-domain `requests_per_minute` cap, a pause after blocked pages (never crawled through), sitemap seeding (XML, gzip, text), SQLite pause/resume with retry of failed pages, POST requests, streaming, multi-session spiders (HTTP and browser pages in one crawl). Focused crawling (most relevant links first), re-crawls that download only changed pages (`CrawlCache`), ready-made spiders (rules, sitemap, feed, site to Markdown), a data limit for paid proxies, and JSONL, CSV, XML or DuckDB output. |
+| **Monitoring (off by default)** | One sanitised record per fetched page: success, block, rate limit, recognised defense, advised next step; proxy health and crawl progress; memory or SQLite; `omniscrape serve` answers it as a read-only HTTP API. |
 | **Proxy lists** | Reads plain `host:port:user:pass` files, rests dead proxies and tries them again later, masks passwords everywhere; proxies are never switched to get around a block. |
-| **CLI** | `get`, `crawl`, `map`, `extract`, `schema generate`, `curl` (replay "Copy as cURL"), `session` (log in once in a real browser, reuse it with `--state`), `proxies check`, `shell`, `mcp`; output format from the file extension. |
+| **CLI** | `get`, `crawl`, `map`, `extract`, `schema generate`, `curl` (replay "Copy as cURL"), `session` (log in once in a real browser, reuse it with `--state`), `proxies check`, `shell`, `mcp`, `serve`; output format from the file extension. |
 | **MCP server** | FastMCP over stdio or streamable HTTP, eleven tools including page entities, schema extraction, listings, links, bounded crawls and screenshots, plus two opt-in LLM tools (`OMNISCRAPE_MCP_LLM=1`). |
 | **Agent skill and plugin** | Ready-made skill for Claude Code and other agents, plus a Claude Code plugin. |
 
@@ -80,7 +82,7 @@ flowchart LR
     R --> P[Selector<br/>CSS / XPath / adaptive]
     R --> X[Extractors<br/>product / article / listings<br/>recipe / event / job / FAQ / contacts]
     R --> M[fit_markdown<br/>chunk_markdown]
-    P --> S[(JSONL / DuckDB)]
+    P --> S[(JSONL / CSV / XML / DuckDB)]
     X --> S
 ```
 
@@ -341,7 +343,7 @@ Against Scrapling and Crawl4AI over 38 scores: **37 wins, 24 ties, 4 losses** (1
 Bold in the first column: ahead of every rival that offers it. Bold elsewhere: that rival is ahead. The table leaves out 15 of the 38 scores: 10 that are tied with every rival (accuracy, coverage, `robots.txt`, pages lost or delivered), 3 more peak-memory rows OmniScrape leads, duplicate requests on several sites (tied with Scrapling, ahead of Crawl4AI) and a second measure of focused crawling, which is a loss to both. All are in `scoreboard.txt` next to the raw numbers.
 
 **Where OmniScrape loses or only ties:**
-- **Focused crawling is a clear loss.** Scrapling and Crawl4AI can visit the most promising links first and needed 25 pages to find 20 on one topic; OmniScrape crawls in order and needed 356. All four losses are this one missing feature, which is planned.
+- **Focused crawling was a clear loss in 0.3.0.** Scrapling and Crawl4AI can visit the most promising links first and needed 25 pages to find 20 on one topic; OmniScrape 0.3.0 crawled in order and needed 356. All four losses are this one feature, and 0.4.0 has it: `CrawlEngine(focus=...)` and `crawl --focus`. The tables above were measured with 0.3.0.
 - **Plain crawl speed is level with Scrapling** (252.2 against 247.2 pages/s at steady speed, 160.6 against 141.2 with start-up).
 - The leads in parsing speed and JavaScript rendering speed are wins by the rule above but small next to the spread, so another run may read differently.
 - **selectolax**, a bare HTML parser, parses about 3 times as fast; OmniScrape can use it as an opt-in CSS backend (the `fast` extra).
@@ -448,12 +450,12 @@ Cells come from each project's own README or documentation, read on 2026-11-27. 
 | Agent skill | ✅ | ✅ | — | — | — | — |
 | License | MIT | BSD-3 | Apache-2.0 | BSD-3 | Apache-2.0 | Apache-2.0 |
 
-**Where OmniScrape is behind today:** no best-first crawling yet (Scrapling and Crawl4AI find pages on a topic with far fewer requests), no browser fingerprint randomisation beyond what patchright and Camoufox do themselves, and no Cloudflare challenge solving, which this project deliberately does not build. LLM extraction is new and opt-in: no per-page cost figures are published yet. Scrapling ships a more mature anti-bot story; if Turnstile bypass is your main need, use it.
+**Where OmniScrape is behind today:** no browser fingerprint randomisation beyond what patchright and Camoufox do themselves, and no Cloudflare challenge solving, which this project deliberately does not build. LLM extraction is new and opt-in: no per-page cost figures are published yet. Scrapling ships a more mature anti-bot story; if Turnstile bypass is your main need, use it.
 
 ## Documentation
 
 - **Wiki:** [github.com/loganathan-ai-dev/Omni-Scrape/wiki](https://github.com/loganathan-ai-dev/Omni-Scrape/wiki)
-- **Guides in the repo:** [docs/README.md](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/README.md): [fetching and stealth](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/fetching-and-stealth.md), [selectors and extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/selectors-and-extraction.md), [crawling and storage](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/crawling-and-storage.md), [Markdown, CLI and agents](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/markdown-and-agents.md), [LLM extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/llm-extraction.md), [releasing](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/RELEASING.md) (maintainers)
+- **Guides in the repo:** [docs/README.md](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/README.md): [fetching and stealth](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/fetching-and-stealth.md), [selectors and extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/selectors-and-extraction.md), [crawling and storage](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/crawling-and-storage.md), [Markdown, CLI and agents](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/markdown-and-agents.md), [LLM extraction](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/llm-extraction.md), [monitoring API](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/monitoring-api.md), [releasing](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/RELEASING.md) (maintainers)
 - **Agents:** the `omniscrape` skill ships in [`.claude/skills`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/.claude/skills/omniscrape) and [`.agents/skills`](https://github.com/loganathan-ai-dev/Omni-Scrape/tree/main/.agents/skills/omniscrape). As a Claude Code plugin: `/plugin marketplace add loganathan-ai-dev/Omni-Scrape` then `/plugin install omniscrape@omni-scraper`.
 
 ## Responsible use

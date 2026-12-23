@@ -48,7 +48,7 @@ def register_fetcher(
     description: str = "",
     override: bool = False,
 ) -> FetcherSpec:
-    """Register a fetcher under ``name`` (plus optional aliases and escalation tier)."""
+    """Register a fetcher under ``name`` (plus optional aliases and tier)."""
     key = name.lower()
     spec = FetcherSpec(name=key, factory=factory, tier=tier, aliases=list(aliases or []), description=description)
     with _lock:
@@ -104,7 +104,7 @@ def _register_builtins() -> None:
     register_fetcher(
         "stealth", "omniscrape.fetchers.stealth:StealthFetcher", tier=3,
         aliases=["stealthfetcher", "camoufox"],
-        description="patchright / Camoufox / hardened Playwright (opt-in escalation only)",
+        description="patchright / Camoufox / hardened Playwright (explicit choice: tier=3)",
     )
     register_fetcher(
         "httpx", "omniscrape.fetchers.httpx_fetcher:HttpxFetcher",

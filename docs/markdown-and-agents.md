@@ -46,7 +46,7 @@ omniscrape get https://example.com/app -f json --tier 2 > page.json
 # Just the text of a CSS selector, with a header and a proxy
 omniscrape get https://example.com --css "h1" -H "Accept-Language: en" --proxy http://p:8080
 
-# Crawl a site into JSONL (or .duckdb), resumable, robots.txt obeyed
+# Crawl a site into JSONL (or .csv, .xml, .duckdb), resumable, robots.txt obeyed
 omniscrape crawl https://books.toscrape.com/ --max-pages 100 -o books.jsonl --resume
 
 # List a site's URLs, ranked by relevance to a search

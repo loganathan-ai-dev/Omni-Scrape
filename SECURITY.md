@@ -6,7 +6,8 @@ Only the latest released minor version receives security fixes.
 
 | Version | Supported |
 |---|---|
-| 0.1.x | yes |
+| latest minor release (`pip install -U omni-scraper`) | yes |
+| older | no |
 
 ## Reporting a vulnerability
 

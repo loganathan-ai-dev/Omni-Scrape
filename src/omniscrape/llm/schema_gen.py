@@ -52,6 +52,7 @@ from omniscrape.llm.dom import (
 from omniscrape.llm.input import PromptInput, build_retry_user, estimate_tokens
 from omniscrape.llm.models import LLMUsage
 from omniscrape.llm.pipeline import (
+    _DEFAULT_RETRY_MAX_TOKENS,
     Source,
     _bigger_max_tokens,
     _call,
@@ -62,7 +63,7 @@ from omniscrape.llm.pipeline import (
     _to_page,
 )
 from omniscrape.llm.prompts import SCHEMA_PROMPT_VERSION
-from omniscrape.llm.rules import _adapter, input_key
+from omniscrape.llm.rules import _adapter, _empty, input_key
 from omniscrape.models import FetchResult, ScrapeResult
 from omniscrape.observability.logging import get_logger
 from omniscrape.parsers.adaptive import NodeFingerprint, relocate_node
@@ -427,10 +428,6 @@ def build_selectors(
 
 
 # --------------------------------------------------------------------------------------------- applying
-def _empty(v: Any) -> bool:
-    return v is None or v == "" or v == [] or v == {}
-
-
 def _items_of(value: Any) -> list[Any]:
     return value if isinstance(value, list) else [value]
 
@@ -877,7 +874,7 @@ async def _ask(run: _Run, prompt: PromptInput, model_cls: type[BaseModel]) -> tu
     parsed = c.parsed
     if parsed is None:
         if c.truncated:
-            current = getattr(run.provider, "max_tokens", None) or 8192
+            current = getattr(run.provider, "max_tokens", None) or _DEFAULT_RETRY_MAX_TOKENS
             bigger = _bigger_max_tokens(run.provider)
             if bigger is None or bigger <= current:
                 raise _fail("model output was cut off and no larger output limit is available", c, total)
@@ -936,7 +933,7 @@ async def generate_schema(
     sites with a browser tier first). Raises ``SchemaGenerationError`` when no valid selectors are found.
     """
     if len(sources) < max(2, min_pages):
-        raise ConfigError("generate_schema needs at least 2 sample pages to validate selectors on")
+        raise ConfigError(f"generate_schema needs at least {max(2, min_pages)} sample pages to validate selectors on")
     if not 0.0 < min_coverage <= 1.0:
         raise ConfigError("min_coverage must be in (0, 1]")
     specs = field_specs(schema)

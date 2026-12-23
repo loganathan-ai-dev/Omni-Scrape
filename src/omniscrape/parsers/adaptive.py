@@ -130,8 +130,8 @@ class NodeFingerprint:
         stable = sorted(k for k in raw.attrib if k not in VOLATILE_ATTRS)
         return cls({
             "tag": raw.tag.lower(), "path": path, "hierarchy": ">".join(path[-4:]), "text": text[:500],
-            "text_len": len(text), "has_digits": bool(re.search(r"\d", text)),
-            "has_currency": bool(re.search(r"[₹$€£¥]|\b(?:USD|EUR|GBP|INR)\b", text)),
+            "text_len": len(text), "has_digits": bool(_DIGIT_RX.search(text)),
+            "has_currency": bool(_CURR_RX.search(text)),
             "stable_attrib_keys": stable, "classes": sorted((raw.get("class") or "").split()),
             "attrib_count": len(raw.attrib), "child_count": len(children), "child_tags": [c.tag for c in children][:20],
             "sibling_count": len(siblings), "sibling_index": siblings.index(raw) if raw in siblings else 0,

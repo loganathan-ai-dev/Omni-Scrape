@@ -55,8 +55,6 @@ _FLAGS = {
     "--http1.1": "http1", "--http1.0": "http1", "--http2": "http2", "--http2-prior-knowledge": "http2",
     "--http3": "http3", "--http3-only": "http3",
 }
-_IGNORED_FLAGS = {"-s", "--silent", "-S", "--show-error", "-v", "--verbose", "-L", "--location", "-i", "--include",
-                  "--compressed", "-f", "--fail", "-N", "--no-buffer", "-g", "--globoff", "-#", "--progress-bar"}
 _SHORT_WITH_VALUE = {"-X", "-H", "-b", "-d", "-A", "-e", "-u", "-x", "-m", "-o", "-w", "-c", "-F", "-r", "-D",
                      "-E", "-T", "-K", "-C", "-z", "-y", "-Y", "-U"}
 _SHORT_FLAG_CHARS = set("sSLkIvGifNg#")
@@ -216,7 +214,7 @@ def parse_curl(command: str) -> dict[str, Any]:
             continue
         if tok in _FLAGS:
             flags.add(_FLAGS[tok])
-        elif tok in _IGNORED_FLAGS or (tok.startswith("-") and tok not in ("-",)):
+        elif tok.startswith("-") and tok != "-":
             pass  # output/verbosity flags and unknown switches do not change the request
         else:
             positionals.append(tok)

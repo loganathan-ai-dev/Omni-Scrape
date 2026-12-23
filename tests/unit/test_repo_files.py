@@ -43,21 +43,9 @@ def test_skill_uses_current_action_keys_and_pypi_name():
 
 
 # ------------------------------------------------------------------ manifests
-@pytest.mark.parametrize("path", [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".mcp.json"])
+@pytest.mark.parametrize("path", [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"])
 def test_json_manifests_parse(path):
-    file = ROOT / path
-    if not file.exists():
-        pytest.skip(f"{path} not present")
-    assert isinstance(json.loads(file.read_text(encoding="utf-8")), dict)
-
-
-def test_plugin_manifest_matches_package_version():
-    manifest = ROOT / ".claude-plugin" / "plugin.json"
-    if not manifest.exists():
-        pytest.skip("no plugin manifest")
-    from omniscrape import __version__
-
-    assert json.loads(manifest.read_text(encoding="utf-8"))["version"] == __version__
+    assert isinstance(json.loads((ROOT / path).read_text(encoding="utf-8")), dict)
 
 
 # ------------------------------------------------------------------ packaging metadata

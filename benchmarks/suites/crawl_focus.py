@@ -37,7 +37,8 @@ def run(ctx) -> dict[str, Any]:
                       "(none if the crawl ended first). found_in_budget = share of the 20 found in the first quarter "
                       "of the site.",
                       "Every tool that can prioritise gets the same two keywords and only addresses to judge by.",
-                      "OmniScrape has no best-first crawl yet (wave 2): its adapter crawls breadth first.",
+                      "OmniScrape: CrawlEngine(focus=KeywordScorer(keywords, link_text=False)). By default it also "
+                      "reads the text of each link; that is switched off here so that every tool has the same information.",
                       "Plain HTTP for every tool: OmniScrape tier=1, Scrapling FetcherSession, Crawl4AI its HTTP "
                       "strategy."],
             "tools": tools}

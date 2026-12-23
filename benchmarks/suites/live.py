@@ -12,10 +12,10 @@ TARGETS = [
 def worker(adapter, params: dict[str, Any]) -> dict[str, Any]:
     import tempfile
 
-    t0 = time.perf_counter()
-    pages = adapter.crawl(params["start_url"], params["max_pages"], params["concurrency"], True,
-                          tempfile.mkdtemp(prefix="live-"))
-    return {"seconds": time.perf_counter() - t0, "pages": pages}
+    with tempfile.TemporaryDirectory(prefix="live-", ignore_cleanup_errors=True) as workdir:
+        t0 = time.perf_counter()
+        pages = adapter.crawl(params["start_url"], params["max_pages"], params["concurrency"], True, workdir)
+        return {"seconds": time.perf_counter() - t0, "pages": pages}
 
 
 def run(ctx) -> dict[str, Any]:

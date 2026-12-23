@@ -35,12 +35,6 @@ def test_naming_an_engine_that_is_not_installed_says_which_extra_to_install(monk
         StealthFetcher(engine="firefox")
 
 
-def test_the_old_camoufox_attribute_still_answers(monkeypatch):
-    installed(monkeypatch, camoucat=True)
-    assert StealthFetcher(engine="camoufox")._camoufox_available is True
-    assert StealthFetcher(engine="chromium")._camoufox_available is False
-
-
 async def test_camoufox_is_launched_trusting_the_system_certificate_store(monkeypatch):
     installed(monkeypatch, camoucat=True)
     seen = {}

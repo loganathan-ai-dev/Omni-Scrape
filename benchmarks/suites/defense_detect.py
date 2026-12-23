@@ -1,7 +1,7 @@
 """defense_detect suite: does the tool recognise an anti-bot block, challenge or CAPTCHA, and ONLY those?
 
 Positives: block, challenge, CAPTCHA and rate-limit responses (``corpus/defense_cases.py``: Cloudflare, DataDome,
-PerimeterX, Kasada, AWS WAF, Akamai, Imperva and vendors the detector has no name for, on 200/202/403/405/429/503, some
+PerimeterX, Kasada, AWS WAF, Akamai, Imperva and unnamed CAPTCHA walls, on 200/202/403/405/429/503, some
 of them header-only). Negatives: hard look-alikes from the same corpus (forms with a CAPTCHA widget, articles about
 CAPTCHAs, ordinary pages with the vendor's script or CDN headers, a maintenance 503, a 404, a 202 API reply) AND every
 static page of the main corpus, the grid corpus and the render corpus (served as plain 200 pages). Tune on ``dev``;
@@ -9,19 +9,18 @@ static page of the main corpus, the grid corpus and the render corpus (served as
 self-benchmark and says so wherever it is quoted.
 
 The ``dev`` split also holds two sets of pages independent reviewers wrote like real vendor and site output: 57 in
-``corpus/defense_realish.py`` (truth field ``source: realish``) and 54 in ``corpus/defense_realish2.py`` (``source: realish2``, from
-the final whole-change review). They are part of ``dev`` and are also reported as the separate groups ``realish`` and
+``corpus/defense_realish.py`` (truth field ``source: realish``) and 54 in ``corpus/defense_realish2.py`` (``source: realish2``). They are part of ``dev`` and are also reported as the separate groups ``realish`` and
 ``realish2``. Pages a reviewer judged ambiguous (a default nginx 403, ModSecurity's deny, a Queue-it waiting room, ...) are not
 in the corpus. Both sets tuned the detector, so they are dev data; ``holdout`` is the report.
 
-Per split it reports: blocked precision and recall, vendor accuracy on the positives (also split into vendors the
-detector already names and the ones it does not name yet, i.e. ``imperva`` and ``unknown``), kind accuracy when the
+Per split it reports: blocked precision and recall, vendor accuracy on the positives (also split into the
+vendors named in the first baseline and ``imperva`` / ``unknown``, which came later), kind accuracy when the
 detector says why, and false positives per negative group (hard negatives, static corpus, static grid, render corpus).
 The same numbers are also computed for ``strategies.is_blocked`` (``isb_*`` keys), the check escalation really uses:
 it counts every 403 and 503 as blocked by design, so its false positives on the maintenance 503 are expected.
 
 The detector is called through the adapter: ``diagnose_block`` when it exists (it also returns the kind and the evidence),
-otherwise ``detect_defense``. Vendors the current code cannot name simply come out as misses.
+otherwise ``detect_defense``.
 """
 
 import time
@@ -165,6 +164,5 @@ def run(ctx) -> dict[str, Any]:
     return {"suite": "defense_detect", "params": {"docs": len(docs)},
             "notes": ["Self-benchmark: the block, challenge and look-alike pages are hand-written; the static, grid and render "
                       "corpus pages are served as plain 200 responses and count as negatives.",
-                      "Vendors the detector has no name for yet (imperva, unknown) count as misses in vendor_accuracy.",
                       "isb_* is strategies.is_blocked, which treats every 403/503 as blocked by design."],
             "tools": tools}

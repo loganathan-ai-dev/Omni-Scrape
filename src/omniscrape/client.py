@@ -1,4 +1,4 @@
-"""OmniClient: the single fetch/scrape path used by the public API, crawler, CLI, REST and MCP.
+"""OmniClient: the single fetch/scrape path used by the public API, crawler, CLI and MCP.
 
 It owns long-lived fetchers (one per engine, reused across requests) and applies, in order:
 circuit breaker -> proxy selection -> fetch -> retry on transport errors / 429 / 5xx (and a pool proxy's 407) ->
@@ -11,12 +11,14 @@ import inspect
 import math
 import os
 import re
-from collections.abc import AsyncIterator, Sequence
+import time
+from collections.abc import AsyncIterator, Awaitable, Iterator, Sequence
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import UTC
 from email.utils import parsedate_to_datetime
-from typing import Any, Callable, Optional, Union
+from typing import TYPE_CHECKING, Any, Callable, Optional, Union
 from urllib.parse import urljoin, urlsplit
 
 from omniscrape.classifier.detector import BlockInfo, ChallengeEvent, assess_result, diagnose_block
@@ -27,9 +29,10 @@ from omniscrape.classifier.strategies import (
     is_clean_success,
     warn_allow_stealth_deprecated,
 )
-from omniscrape.crawler.throttle import DomainRateLimiter
+from omniscrape.crawler.throttle import DomainRateLimiter, DomainThrottle
 from omniscrape.exceptions import (
     ConfigError,
+    ConnectionTimeoutError,
     DNSResolutionError,
     NetworkError,
     RateLimitError,
@@ -38,17 +41,21 @@ from omniscrape.exceptions import (
 )
 from omniscrape.fetchers.base import BaseFetcher, keep_raw_body
 from omniscrape.fetchers.cookies import synthesized_jar
-from omniscrape.fetchers.pool import ProxyPoolManager
+from omniscrape.fetchers.pool import ProxyDataLimitError, ProxyPoolManager
 from omniscrape.fetchers.proxy import parse_proxy, scrub, scrub_exception
 from omniscrape.fetchers.registry import create_fetcher, get_spec
 from omniscrape.fetchers.state import load_storage_state, matching_state_cookies
 from omniscrape.models import DefenseSystem, FetchResult, ScrapeResult
 from omniscrape.observability.logging import get_logger
+from omniscrape.observability.suppress import suppress_defense_monitoring
 from omniscrape.resilience.circuit_breaker import CircuitBreaker
 from omniscrape.resilience.dead_letter import DeadLetterQueue
 from omniscrape.resilience.retry import with_retry
 
 logger = get_logger("omniscrape.client")
+
+if TYPE_CHECKING:
+    from omniscrape.observability.defense import DefenseMonitor
 
 RETRY_STATUSES = {408, 500, 502, 503, 504, 520, 521, 522, 523, 524}
 FetcherRef = Union[int, str]
@@ -61,6 +68,24 @@ _NEVER_SENT = (*_NOT_PASSED_ON, "could not resolve host", "resolving timed out",
                "getaddrinfo failed", "name or service not known", "all connection attempts failed")
 _IDEMPOTENT = {"GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE"}       # RFC 9110: sending it twice changes nothing more
 _IN_CHALLENGE_CALLBACK: ContextVar[bool] = ContextVar("omniscrape_in_challenge_callback", default=False)
+# Set by the scrape paths: ``fetch`` then parks its result here (url -> [(result, latency_ms)]) instead of recording it.
+_RECORD_LATER: ContextVar[Optional[dict[str, list[tuple[FetchResult, float]]]]] = ContextVar("omniscrape_record_later", default=None)
+
+
+@dataclass
+class _OneEvent:
+    """Set by ``_one_event`` while several fetches make up one page: ``fetch`` then records nothing itself."""
+    waited: float = 0.0          # seconds spent waiting for a request permit: not part of the page's latency
+
+
+_ONE_EVENT: ContextVar[Optional[_OneEvent]] = ContextVar("omniscrape_one_event", default=None)
+
+
+def _sends_a_form(options: dict[str, Any]) -> bool:
+    """True for a request with a body and for browser actions that type into the page: either may log the client in."""
+    if str(options.get("method") or "GET").upper() not in ("GET", "HEAD") or options.get("data") or options.get("json"):
+        return True
+    return any(isinstance(a, dict) and str(a.get("type")).lower() in ("type", "write", "fill") for a in options.get("actions") or ())
 
 
 def _check_timeout(value: Any) -> None:
@@ -103,14 +128,6 @@ def _block_info(result: FetchResult) -> BlockInfo:
     if info.system == result.defense_detected:
         return info
     return BlockInfo(result.defense_detected, "block", result.block_reason or f"reported by the fetcher on HTTP {result.status_code}")
-
-
-def _is_plain_rate_limit(result: FetchResult) -> bool:
-    """A 429 worth retrying: nothing recognised it as a block (an ordinary rate limit), or the diagnosis says it is one (a
-    Cloudflare 1015 page). A recognised challenge or CAPTCHA served with a 429 (Kasada's ips.js, an hCaptcha gate) is not.
-    Kept for compatibility: it asks the assessment (``assess_result``), as ``_fetch_once`` does."""
-    assessment = assess_result(result)
-    return assessment.challenge_type == ChallengeType.RATE_LIMIT and assessment.retry_allowed
 
 
 def _header_value(headers: Any, name: str) -> Optional[str]:
@@ -212,6 +229,7 @@ class OmniClient:
         on_challenge: Optional[Callable[[ChallengeEvent], Any]] = None,
         state: Optional[Union[str, "os.PathLike[str]", dict]] = None,
         requests_per_minute: Optional[int] = None,
+        monitor: Optional["DefenseMonitor"] = None,
     ):
         """``allow_stealth`` is deprecated and does nothing: a blocked page is never re-fetched with the stealth tier (pick
         ``tier=3`` yourself). Passing ``True`` logs one deprecation line to stderr per process.
@@ -246,6 +264,12 @@ class OmniClient:
             _check_timeout(timeout)
         if allow_stealth:
             warn_allow_stealth_deprecated()
+        switch = os.environ.get("OMNISCRAPE_DEFENSE_MONITOR", "").strip().lower()
+        if monitor is None and switch not in ("0", "false", "off", "no") and (switch or os.environ.get("OMNISCRAPE_DEFENSE_DB")):
+            from omniscrape.observability.defense import monitor_from_settings
+
+            monitor = monitor_from_settings()       # None unless it really is switched on
+        self.monitor = monitor
         self.allow_stealth = allow_stealth          # deprecated: kept so existing code that reads it still works
         self.requests_per_minute = requests_per_minute
         self._rate_limiter = DomainRateLimiter(requests_per_minute)
@@ -264,6 +288,7 @@ class OmniClient:
         self._state: Optional[dict[str, Any]] = load_storage_state(state) if state is not None else None
         self._response_cache: dict[str, tuple[Optional[str], Optional[str], FetchResult]] = {}
         self._fetchers: dict[str, BaseFetcher] = {}
+        self._sent_body = False         # a form was sent: the cookies kept since then may be a login (read by the crawl cache)
         self._lock = asyncio.Lock()
         self._browser_missing: Optional[str] = None        # set once the browser tier failed to start: do not try again
 
@@ -318,16 +343,90 @@ class OmniClient:
             _check_timeout(timeout)
         if allow_stealth:
             warn_allow_stealth_deprecated()
-        if self._rate_limiter.requests_per_minute is not None:
-            domain = domain_of(url)
-            if self.circuit_breaker:
-                self.circuit_breaker.check(domain)          # an open breaker refuses before a permit is taken or a wait begins
-            await self._rate_limiter.acquire(domain)    # one permit per logical fetch (not per tier or retry)
-        result = await self._fetch_chain(url, tier, headers=headers, proxy=proxy, timeout=timeout,
-                                         allow_stealth=allow_stealth, **kwargs)
+        if _sends_a_form(kwargs):
+            self._sent_body = True
+        started = 0.0 if self.monitor is None else time.perf_counter()
+        one = None if self.monitor is None else _ONE_EVENT.get()
+        try:
+            if self._rate_limiter.requests_per_minute is not None:
+                domain = domain_of(url)
+                if self.circuit_breaker:
+                    self.circuit_breaker.check(domain)          # an open breaker refuses before a permit is taken or a wait begins
+                await self._rate_limiter.acquire(domain)    # one permit per logical fetch (not per tier or retry)
+                if self.monitor is not None:
+                    began, started = started, time.perf_counter()           # the wait for a permit is not the fetch's latency
+                    if one is not None:
+                        one.waited += started - began
+            result = await self._fetch_chain(url, tier, headers=headers, proxy=proxy, timeout=timeout, **kwargs)
+        except Exception as exc:
+            if self.monitor is not None and one is None and not isinstance(exc, ProxyDataLimitError):
+                self._record(exc, url, (time.perf_counter() - started) * 1000)
+            raise
+        if self.monitor is not None and one is None:
+            latency = (time.perf_counter() - started) * 1000
+            parked = _RECORD_LATER.get()
+            if parked is None:
+                self._record(result, url, latency)
+            else:
+                parked.setdefault(url, []).append((result, latency))
         if self.on_challenge is not None and not _IN_CHALLENGE_CALLBACK.get() and is_blocked(result):
             await self._notify_challenge(url, result)
         return result
+
+    def _record(self, outcome: Union[FetchResult, BaseException], url: str, latency_ms: float) -> None:
+        assert self.monitor is not None
+        try:
+            has_state = bool(self._state and matching_state_cookies(self._state["cookies"], url))
+        except ValueError:                       # not a URL: the fetch failed on it as well
+            has_state = False
+        self.monitor.record_fetch(outcome, url=url, latency_ms=latency_ms, has_state=has_state)
+
+    async def _one_event(self, url: str, fetch: Callable[[], Awaitable[FetchResult]]) -> FetchResult:
+        """Run ``fetch``, which may fetch ``url`` several times (the crawler tries HTTP, then a browser), and record one
+        monitoring event for the page: the result it returns, or the error it raises."""
+        if self.monitor is None:
+            return await fetch()
+        one = _OneEvent()
+        token = _ONE_EVENT.set(one)
+        started = time.perf_counter()
+        outcome: Union[FetchResult, BaseException, None] = None      # stays if cancelled: the page is fetched again later
+        try:
+            result = outcome = await fetch()
+            return result
+        except ProxyDataLimitError:
+            raise
+        except Exception as exc:
+            outcome = exc
+            raise
+        finally:
+            _ONE_EVENT.reset(token)
+            if outcome is not None:
+                self._record(outcome, url, (time.perf_counter() - started - one.waited) * 1000)
+
+    @contextmanager
+    def _record_later(self) -> Iterator[dict[str, list[tuple[FetchResult, float]]]]:
+        """For the scrape paths: inside, ``fetch`` parks its results instead of recording them, so that ``_finish_recorded``
+        can record the one actually chosen. What is still parked on the way out (a failure, a cancellation) is recorded then:
+        those pages were fetched."""
+        parked: dict[str, list[tuple[FetchResult, float]]] = {}
+        token = _RECORD_LATER.set(None if self.monitor is None else parked)
+        try:
+            yield parked
+        finally:
+            _RECORD_LATER.reset(token)
+            for url, entries in parked.items():
+                for result, latency in entries:
+                    self._record(result, url, latency)
+            parked.clear()
+
+    def _record_proxy(self, chosen: Optional[str], from_pool: bool, outcome: str, latency_ms: Optional[float] = None) -> None:
+        """Proxy health for the monitor, for pool and explicit proxies. The id keeps the scheme, so that a one-word host is
+        recognised, and is the pool's own credential-free id where it has one, so two credentials on one gateway stay apart."""
+        if self.monitor is None or not chosen:
+            return
+        parsed = parse_proxy(chosen)
+        name = self.proxy_pool.proxy_id(chosen) if from_pool and self.proxy_pool is not None else parsed.id
+        self.monitor.record_proxy(f"{parsed.scheme}://{name}", outcome, latency_ms)
 
     async def _notify_challenge(self, url: str, result: FetchResult) -> None:
         callback = self.on_challenge
@@ -337,14 +436,19 @@ class OmniClient:
         if not info.blocked and result.status_code != 403:
             return                               # a bare 503 (maintenance, overload) is not a challenge
         token = _IN_CHALLENGE_CALLBACK.set(True)       # a fetch made inside the callback must not notify again
+        later = _RECORD_LATER.set(None)                # ... and is a fetch of its own: recorded as usual
+        one = _ONE_EVENT.set(None)
         try:
             event = ChallengeEvent(url=result.url or url, status_code=result.status_code, block=info, tier=result.fetcher_tier)
-            outcome = callback(event)
-            if inspect.isawaitable(outcome):
-                await outcome
+            with suppress_defense_monitoring(False):   # its fetches are recorded even when a robots.txt was blocked
+                outcome = callback(event)
+                if inspect.isawaitable(outcome):
+                    await outcome
         except Exception as exc:                 # a callback must never break a fetch
             logger.warning(f"on_challenge callback failed for {url}: {type(exc).__name__}: {exc}")
         finally:
+            _ONE_EVENT.reset(one)
+            _RECORD_LATER.reset(later)
             _IN_CHALLENGE_CALLBACK.reset(token)
 
     async def _fetch_chain(
@@ -355,7 +459,6 @@ class OmniClient:
         headers: Optional[dict[str, str]],
         proxy: Optional[str],
         timeout: Optional[float],
-        allow_stealth: Optional[bool],
         carry_from: Optional[FetchResult] = None,
         pin: Optional[_ProxyPin] = None,
         **kwargs: Any,
@@ -515,16 +618,26 @@ class OmniClient:
                     chosen = pin.proxy = pool.get_proxy(domain, exclude=[*pin.failed, chosen]) or chosen
             answer: Optional[FetchResult] = None
             failed = refused = False
+            problem: Optional[str] = "failure"
             try:
-                res = answer = await fetcher.fetch(
-                    url, headers=req_headers or None, proxy=chosen, timeout=timeout or self.timeout, **kwargs
-                )
+                # counts the bytes of a pool proxy; ProxyDataLimitError before anything is sent once ``max_bytes`` is used up
+                with pool.metered(chosen) if pool and chosen else nullcontext():
+                    res = answer = await fetcher.fetch(
+                        url, headers=req_headers or None, proxy=chosen, timeout=timeout or self.timeout, **kwargs
+                    )
                 refused = _refused_by_proxy(res, chosen) and not (pool and chosen and self._two_failed(domain, chosen))
             except NetworkError as exc:
                 scrub_exception(exc, chosen)
                 failed = network_failed = not (pool and chosen and self._site_fault(exc, domain, chosen))
                 if failed and chosen and chosen not in pin.failed:
                     pin.failed.append(chosen)
+                if any(sign in str(exc).lower() for sign in ("response 407", "407 proxy authentication")):     # curl, httpx
+                    problem = "auth_failed"
+                elif (chosen and isinstance(exc, SSLHandshakeError) and parse_proxy(chosen).scheme != "https"
+                      and not _never_passed_on(exc)):
+                    problem = None               # the site's own TLS error, inside the tunnel: says nothing about the proxy
+                elif isinstance(exc, ConnectionTimeoutError):
+                    problem = "timeout"
                 if pin.from_pool and isinstance(exc, DNSResolutionError) and "resolve proxy" in str(exc).lower():
                     exc.retryable = True         # the proxy's own name did not resolve: another proxy may well work
                 if not repeatable and not _never_processed(exc, url):
@@ -544,6 +657,10 @@ class OmniClient:
                         self._unclear.pop(domain, None)
                     if pool:
                         pool.record_result(chosen, delivered, answer.latency_ms if answer and delivered else None)
+                    verdict = "success" if delivered else "auth_failed" if refused else problem
+                    if self.monitor is not None and verdict:
+                        self._record_proxy(chosen, pin.from_pool, verdict,
+                                           answer.latency_ms if answer and delivered else None)
                 if pool and chosen:
                     pool.release(chosen)
                     if delivered is None:
@@ -636,28 +753,55 @@ class OmniClient:
 
         ``auto_render`` (default on here): when an HTTP-fetched page builds to almost nothing although it ships scripts,
         fetch it once more with the browser tier before giving up. Not used with an explicit ``tier``."""
-        fetch_res = await self.fetch(url, tier=tier, **kwargs)
-        return await self._finish(url, fetch_res, auto_render and tier is None, kwargs)
+        with self._record_later() as parked:
+            fetch_res = await self.fetch(url, tier=tier, **kwargs)
+            return await self._finish_recorded(url, fetch_res, auto_render and tier is None, kwargs, parked)
+
+    async def _finish_recorded(self, url: str, fetch_res: FetchResult, auto_render: bool, kwargs: dict[str, Any],
+                               parked: dict[str, list[tuple[FetchResult, float]]]) -> ScrapeResult:
+        """``_finish`` plus the one monitoring event of a scrape: for the result chosen, or for the error."""
+        if self.monitor is None:
+            return await self._finish(url, fetch_res, auto_render, kwargs)
+        entries = parked.get(url, [])
+        at = next((i for i, (result, _) in enumerate(entries) if result is fetch_res), 0)
+        latency = entries.pop(at)[1] if entries else fetch_res.latency_ms
+        started = time.perf_counter()
+        outcome: Union[FetchResult, BaseException] = fetch_res          # stays if cancelled: the page was fetched
+        try:
+            result, outcome = await self._finish_chosen(url, fetch_res, auto_render, kwargs)
+            return result
+        except Exception as exc:
+            outcome = exc
+            raise
+        finally:
+            self._record(outcome, url, latency + (time.perf_counter() - started) * 1000)
 
     async def _finish(self, url: str, fetch_res: FetchResult, auto_render: bool, kwargs: dict[str, Any]) -> ScrapeResult:
+        # records nothing: the MCP server calls it for a page whose fetch was already recorded
+        return (await self._finish_chosen(url, fetch_res, auto_render, kwargs))[0]
+
+    async def _finish_chosen(self, url: str, fetch_res: FetchResult, auto_render: bool,
+                             kwargs: dict[str, Any]) -> tuple[ScrapeResult, FetchResult]:
         result = build_scrape_result(fetch_res, url)
         if not (auto_render and fetch_res.fetcher_tier == 1 and 200 <= fetch_res.status_code < 300
                 and not fetch_res.warnings and self._browser_missing is None and not is_blocked(fetch_res)
                 and _looks_unrendered(result, fetch_res, kwargs)):
-            return result
+            return result, fetch_res
         logger.info(f"{url} built to almost no content although it ships scripts; re-fetching with the browser tier")
         try:
             rendered = await self._refetch_rendered(url, fetch_res, kwargs)
         except Exception as exc:
             if not _browser_unavailable(exc):
                 logger.warning(f"Re-fetch of {url} with the browser tier failed: {exc}")
-                return result
+                return result, fetch_res
             self._browser_missing = f"{type(exc).__name__}"
             warned = self._without_browser(fetch_res, url)
             result.metadata["warnings"] = list(warned.warnings)
-            return result
+            return result, fetch_res
         better = build_scrape_result(rendered, url)
-        return better if _text_chars(better.fit_markdown) > _text_chars(result.fit_markdown) else result
+        if _text_chars(better.fit_markdown) > _text_chars(result.fit_markdown):
+            return better, rendered
+        return result, fetch_res
 
     async def _refetch_rendered(self, url: str, first: FetchResult, kwargs: dict[str, Any]) -> FetchResult:
         """The ``scrape()`` auto-render re-fetch: tier 2 through the same chain as an escalation, so it carries the first
@@ -665,12 +809,12 @@ class OmniClient:
         like one visitor. ``on_challenge`` still fires at most once per logical fetch: here only when the first result,
         which ``fetch`` already reported if it was blocked, was not."""
         options = dict(kwargs)
-        headers, proxy, timeout, allow_stealth = (options.pop(k, None) for k in ("headers", "proxy", "timeout", "allow_stealth"))
+        headers, proxy, timeout = (options.pop(k, None) for k in ("headers", "proxy", "timeout"))
+        options.pop("allow_stealth", None)          # a deprecated no-op: it must not reach a fetcher
         pin = None
         if not (proxy or self.proxy) and first._proxy:
             pin = _ProxyPin(first._proxy, from_pool=self.proxy_pool is not None, used=True)
-        rendered = await self._fetch_chain(url, 2, headers=headers, proxy=proxy, timeout=timeout, allow_stealth=allow_stealth,
-                                           carry_from=first, pin=pin, **options)
+        rendered = await self._fetch_chain(url, 2, headers=headers, proxy=proxy, timeout=timeout, carry_from=first, pin=pin, **options)
         if self.on_challenge is not None and not _IN_CHALLENGE_CALLBACK.get() and not is_blocked(first) and is_blocked(rendered):
             await self._notify_challenge(url, rendered)
         return rendered
@@ -687,7 +831,6 @@ class OmniClient:
         **kwargs: Any,
     ) -> list[Union[FetchResult, Exception]]:
         """Fetch multiple URLs concurrently with global and per-domain politeness throttling."""
-        from omniscrape.crawler.throttle import DomainThrottle
 
         sem = asyncio.Semaphore(max(1, concurrency))
         throttle = DomainThrottle(per_domain_concurrency=max(1, per_domain_concurrency), download_delay=delay)
@@ -728,7 +871,6 @@ class OmniClient:
         **kwargs: Any,
     ) -> AsyncIterator[tuple[str, Union[FetchResult, Exception]]]:
         """Yield ``(url, FetchResult)`` pairs as each request completes so callers can process and free HTML."""
-        from omniscrape.crawler.throttle import DomainThrottle
 
         sem = asyncio.Semaphore(max(1, concurrency))
         throttle = DomainThrottle(per_domain_concurrency=max(1, per_domain_concurrency), download_delay=delay)
@@ -772,20 +914,22 @@ class OmniClient:
 
         ``auto_render`` (off here, unlike ``scrape``): re-fetch pages that built to almost nothing with the browser tier;
         it is sequential after the batch and can launch a browser, so a batch of soft-404s must opt in."""
-        results = await self.fetch_many(
-            urls,
-            concurrency=concurrency,
-            per_domain_concurrency=per_domain_concurrency,
-            delay=delay,
-            tier=tier,
-            return_exceptions=return_exceptions,
-            **kwargs,
-        )
-        out: list[Union[ScrapeResult, Exception]] = []
-        for idx, (u, res) in enumerate(zip(urls, results)):
-            results[idx] = None  # allow GC of each FetchResult once converted
-            out.append(res if isinstance(res, Exception) else await self._finish(u, res, auto_render and tier is None, kwargs))
-        return out
+        with self._record_later() as parked:                 # the tasks fetch_many starts inherit it
+            results = await self.fetch_many(
+                urls,
+                concurrency=concurrency,
+                per_domain_concurrency=per_domain_concurrency,
+                delay=delay,
+                tier=tier,
+                return_exceptions=return_exceptions,
+                **kwargs,
+            )
+            out: list[Union[ScrapeResult, Exception]] = []
+            for idx, (u, res) in enumerate(zip(urls, results)):
+                results[idx] = None  # allow GC of each FetchResult once converted
+                out.append(res if isinstance(res, Exception)
+                           else await self._finish_recorded(u, res, auto_render and tier is None, kwargs, parked))
+            return out
 
     async def iter_scrape(
         self,
@@ -799,7 +943,6 @@ class OmniClient:
         **kwargs: Any,
     ) -> AsyncIterator[tuple[str, ScrapeResult]]:
         """Yield ``(url, ScrapeResult)`` pairs as each URL finishes (``auto_render`` as in ``scrape_many``)."""
-        from omniscrape.crawler.throttle import DomainThrottle
 
         sem = asyncio.Semaphore(max(1, concurrency))
         throttle = DomainThrottle(per_domain_concurrency=max(1, per_domain_concurrency), download_delay=delay)
@@ -809,8 +952,9 @@ class OmniClient:
             async with sem:
                 await throttle.acquire(dom)
                 try:
-                    res = await self.fetch(u, tier=tier, **kwargs)
-                    return u, await self._finish(u, res, auto_render and tier is None, kwargs)
+                    with self._record_later() as parked:
+                        res = await self.fetch(u, tier=tier, **kwargs)
+                        return u, await self._finish_recorded(u, res, auto_render and tier is None, kwargs, parked)
                 finally:
                     throttle.release(dom)
 
@@ -1016,7 +1160,7 @@ def build_scrape_result(fetch_res: FetchResult, url: Optional[str] = None) -> Sc
         metadata["warnings"] = list(fetch_res.warnings)
     if fetch_res.block_reason:
         metadata["block_reason"] = fetch_res.block_reason
-    return ScrapeResult(
+    scraped = ScrapeResult(
         url=url or page_url,
         status_code=fetch_res.status_code,
         title=title,
@@ -1033,3 +1177,5 @@ def build_scrape_result(fetch_res: FetchResult, url: Optional[str] = None) -> Sc
         latency_ms=fetch_res.latency_ms,
         fetcher_tier=fetch_res.fetcher_tier,
     )
+    scraped._final_url = fetch_res.url or None
+    return scraped

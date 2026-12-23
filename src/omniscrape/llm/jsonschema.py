@@ -151,7 +151,7 @@ class _Builder:
     def __init__(self) -> None:
         self.leaves = 0
 
-    def leaf(self, path: str) -> None:
+    def leaf(self) -> None:
         self.leaves += 1
         if self.leaves > MAX_LEAVES:
             raise ConfigError(f"JSON Schema has more than {MAX_LEAVES} fields")
@@ -179,7 +179,7 @@ class _Builder:
                 ann: Any = _list_of(self.model(inner, f"{path}/items", f"{parent}_{name}"))
             else:
                 _check_keys(inner, ikind or "", f"{path}/items")
-                self.leaf(path)
+                self.leaf()
                 sc, _ = _scalar(inner, f"{path}/items")
                 ann = _list_of(Optional[sc] if inner_nullable else sc)
             for src, dst in (("minItems", "min_length"), ("maxItems", "max_length")):
@@ -192,7 +192,7 @@ class _Builder:
                 raise _fail(path, "type", "a nested object here is deeper than the one supported level")
             return self.model(node, path, f"{parent}_{name}"), kw, nullable
         _check_keys(node, kind or "", path)
-        self.leaf(path)
+        self.leaf()
         ann, extra = _scalar(node, path)
         kw.update(extra)
         return ann, kw, nullable

@@ -6,9 +6,25 @@ from typing import Any, Optional
 from omniscrape.classifier.detector import diagnose_fetched, seal_fetched
 from omniscrape.fetchers.base import DEFAULT_USER_AGENT, BaseFetcher, LeasedCache, keep_raw_body
 from omniscrape.fetchers.http import wrap_network_error
+from omniscrape.fetchers.meter import ByteMeter, current_meter, header_bytes
 from omniscrape.fetchers.proxy import parse_proxy, scrub_exception
 from omniscrape.models import FetchResult
 from omniscrape.observability.metrics import global_metrics
+
+
+def _add_transfer(meter: ByteMeter, resp: Any) -> None:
+    """An estimate of what one httpx request (redirects included) moved: first lines, headers and the body as it arrived.
+
+    httpx does not say what it put on the wire (the header it adds for the proxy login is not seen here).
+    """
+    for hop in (*resp.history, resp):
+        try:
+            sent = len(hop.request.content) + header_bytes(hop.request.headers)
+        except Exception:                             # a streamed request body
+            sent = header_bytes(hop.request.headers)
+        # "GET <url> HTTP/1.1", "HTTP/1.1 200 OK" and the two empty lines that end the headers
+        lines = len(hop.request.method) + len(str(hop.request.url)) + len(hop.reason_phrase) + 31
+        meter.estimated += lines + sent + header_bytes(hop.headers) + hop.num_bytes_downloaded
 
 
 class HttpxFetcher(BaseFetcher):
@@ -81,6 +97,8 @@ class HttpxFetcher(BaseFetcher):
             raise wrap_network_error(1, url, exc) from exc
         finally:
             await self._cache.release(client)
+        if (meter := current_meter()) is not None:
+            _add_transfer(meter, resp)
         elapsed_ms = (time.perf_counter() - start) * 1000
         global_metrics.inc("fetch_httpx_requests")
         global_metrics.observe_latency("fetch_httpx_latency", elapsed_ms)

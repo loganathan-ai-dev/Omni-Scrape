@@ -127,8 +127,8 @@ omniscrape mcp                                                  # MCP server for
 | Look like Safari, Firefox or a phone; use HTTP/3 | `fetch(url, impersonate="safari", http_version="3")` | [[Fetching-and-Stealth]] |
 | Replay a request from the browser's dev tools | `fetch_curl()` / `omniscrape curl` | [[Fetching-and-Stealth]] |
 | Crawl a whole site, pause and resume | `Spider` + `CrawlEngine(queue_path=...)` | [[Crawling-and-Storage]] |
-| Feed pages to an LLM or a RAG index | `fit_markdown()` / `chunk_markdown()` | [[LLM-Extraction]] | `extract_llm`, `generate_schema`, providers, budgets, cache, CLI and MCP usage, privacy notes |
-| [[Markdown-and-Agents]] |
+| Feed pages to an LLM or a RAG index | `fit_markdown()` / `chunk_markdown()` | [[Markdown-and-Agents]] |
+| Fill a schema with an LLM | `extract_llm()` / `generate_schema()` | [[LLM-Extraction]] |
 | Give an AI agent web access | `omniscrape mcp` | [[MCP-Server]] |
 | Script it from a shell | `omniscrape` commands | [[CLI-Reference]] |
 
@@ -166,7 +166,7 @@ flowchart LR
     C --> E["Entities<br/>product, article, recipe, event,<br/>job, reviews, FAQ, contacts, tables"]
     R --> S["Selector<br/>CSS / XPath / adaptive"]
     R --> M["fit_markdown<br/>chunk_markdown"]
-    E --> O[(JSONL / DuckDB / your code / MCP)]
+    E --> O[(JSONL / CSV / XML / DuckDB / your code / MCP)]
     S --> O
     M --> O
 ```
@@ -176,7 +176,7 @@ flowchart LR
   around every tier.
 - **Understanding** happens once per page: one parse feeds page-type detection, every extractor, the selectors and the
   Markdown converter.
-- **Delivery** is your choice: Python objects, JSONL or DuckDB files, the CLI, or an MCP server for agents.
+- **Delivery** is your choice: Python objects, JSONL, CSV, XML or DuckDB files, the CLI, or an MCP server for agents.
 
 ## Production checklist
 
@@ -189,13 +189,13 @@ flowchart LR
 - [ ] **Handle blocks explicitly**: blocked responses carry `defense_detected`; nothing silently passes a challenge page
       off as content.
 - [ ] **Keep stdout for data**: logs go to stderr, so `omniscrape get URL -f json | jq` and the MCP stdio transport stay clean.
-- [ ] **Pin the version** in production: `omni-scraper==0.3.0`. Python 3.11 to 3.13; HTTP/3 needs `curl_cffi>=0.15`
+- [ ] **Pin the version** in production: `omni-scraper==0.4.0`. Python 3.11 to 3.13; HTTP/3 needs `curl_cffi>=0.15`
       (installed by default).
 
 ## Limits and responsible use
 
 > [!WARNING]
-> OmniScrape detects anti-bot systems (Cloudflare, DataDome, PerimeterX, Akamai, Kasada, AWS WAF) and reports them. It
+> OmniScrape detects anti-bot systems (Cloudflare, DataDome, PerimeterX, Akamai, Kasada, AWS WAF, Imperva) and reports them. It
 > does **not** solve CAPTCHAs or bypass challenges, and its stealth tier only runs when you opt in. Scrape only what you
 > are allowed to scrape, respect rate limits and terms, and prefer official APIs where they exist.
 
@@ -210,8 +210,9 @@ heuristic (141 of 143 labelled benchmark pages correct). See [[Comparison]] for 
 | [[Quick-Start]] | Scrape a page, batch scrape, extract fields, crawl a site |
 | [[Fetching-and-Stealth]] | Fetcher tiers, browser identities and HTTP/3, retries, proxies, browser actions, curl replay, custom fetchers |
 | [[Selectors-and-Extraction]] | CSS/XPath, schemas, self-healing selectors, page types and zero-config entities |
-| [[Crawling-and-Storage]] | `Spider`, `CrawlEngine`, multi-session spiders, politeness, pause/resume, JSONL and DuckDB |
+| [[Crawling-and-Storage]] | `Spider`, `CrawlEngine`, multi-session spiders, politeness, pause/resume, JSONL, CSV, XML and DuckDB |
 | [[Markdown-and-Agents]] | `fit_markdown`, chunking, CLI and MCP overview, agent skills and the Claude Code plugin |
+| [[LLM-Extraction]] | `extract_llm`, `generate_schema`, providers, budgets, cache, CLI and MCP usage, privacy notes |
 | [[CLI-Reference]] | Every `omniscrape` command and flag, including `curl` |
 | [[MCP-Server]] | The eleven MCP tools (plus two opt-in LLM tools), transports, Claude Code and Claude Desktop setup |
 | [[Benchmarks]] | Published results against Scrapling, Trafilatura, Crawl4AI, Scrapy, Crawlee and parser/Markdown baselines, methodology, how to reproduce |
