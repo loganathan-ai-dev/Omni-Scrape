@@ -14,13 +14,12 @@ from collections.abc import Sequence
 from typing import Any, Optional
 from urllib.parse import urlparse
 
+from omniscrape.content.page import reveal_tab_panels, strip_chrome
 from omniscrape.llm.input import (
     _TAG_NAMES,
     PromptInput,
     _json_line,
     _neutralize,
-    _reveal_tab_panels,
-    _strip_chrome,
     estimate_tokens,
 )
 from omniscrape.llm.prompts import SCHEMA_PROMPT_VERSION, SCHEMA_SYSTEM
@@ -65,7 +64,6 @@ def _clean_classes(el: Any) -> list[str]:
 
 def _attrs(el: Any) -> str:
     out: list[str] = []
-    tag = el.tag.lower()
     for name in sorted(el.attrib):
         low = name.lower()
         value = el.get(name) or ""
@@ -85,8 +83,6 @@ def _attrs(el: Any) -> str:
         elif low in ("alt", "title"):
             if value:
                 out.append(f'{low}="{htmllib.escape(" ".join(value.split())[:60], quote=True)}"')
-        elif low == "content" and tag == "meta":
-            continue
         elif low in _ALWAYS or low.startswith(("data-", "aria-")):
             if not valid_attr_name(low):
                 continue
@@ -111,7 +107,7 @@ def _sig(el: Any) -> tuple[str, tuple[str, ...]]:
 
 def _prepare(root: Any) -> None:
     """Remove everything that is never useful (or never safe) to show, in place."""
-    _reveal_tab_panels(root)
+    reveal_tab_panels(root)
     for el in list(root.iter()):
         if el.getparent() is None:
             continue
@@ -194,7 +190,7 @@ def condense_dom(
     out = text(1, min(text_len, 40))
     if estimate_tokens(out) <= max_tokens:
         return out, False
-    _strip_chrome(root)
+    strip_chrome(root)
     out = text(1, min(text_len, 40))
     if estimate_tokens(out) <= max_tokens:
         return out, False

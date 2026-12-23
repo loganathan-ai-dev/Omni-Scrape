@@ -5,6 +5,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any, AsyncIterator, Callable, Optional, Union
 from urllib.parse import urlencode
 
+from omniscrape.crawler.links import Link
 from omniscrape.exceptions import ConfigError
 from omniscrape.models import FetchResult
 from omniscrape.parsers.selector import Selector
@@ -19,6 +20,9 @@ class Request:
     ``data`` (a form dict / list of pairs, ``str`` or ``bytes``) or ``json`` (any JSON value) is the request body; the
     method then defaults to ``POST``. The body is persisted with the request and is part of its fingerprint, so the same URL
     with two bodies is two requests. Bodies are sent by the HTTP fetchers only, never by a browser tier.
+
+    A ``url`` that came from ``LinkExtractor`` carries the text of its link; a focused crawl ranks by it (see
+    ``omniscrape.crawler.scoring``). ``priority`` always beats the focus score.
 
     ``depth`` is normally left unset: a request yielded by a callback is one deeper than its page. A given value
     (``0`` included) is kept.
@@ -41,6 +45,10 @@ class Request:
     ):
         if data is not None and json is not None:
             raise ConfigError("a Request takes data= or json=, not both")
+        self._link_text = ""                    # not in ``meta``: that is the caller's, and is saved and handed back
+        self._score = 0.0                       # the focus score, set by the engine when it queues the request
+        if isinstance(url, Link):
+            self._link_text, url = url.text, str(url)
         self.url = url
         self.callback = callback
         self.callback_name: Optional[str] = getattr(callback, "__name__", None) if callback else None

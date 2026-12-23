@@ -23,7 +23,6 @@ from pydantic import BaseModel
 from pydantic_core import to_jsonable_python
 
 from omniscrape.content.markdown import html_to_markdown
-from omniscrape.content.page import reveal_tab_panels as _reveal_tab_panels  # noqa: F401  (llm.dom imports it from here)
 from omniscrape.content.page import strip_chrome as _strip_chrome
 from omniscrape.exceptions import ConfigError
 from omniscrape.llm.prompts import EXTRACT_SYSTEM, PROMPT_VERSION

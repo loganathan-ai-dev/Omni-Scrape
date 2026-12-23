@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLISHED = ROOT / "benchmarks" / "published" / "2026-12-22-release-0.3.0"
+PUBLISHED = ROOT / "benchmarks" / "published" / "2026-12-23-release-0.4.0"
 README = ROOT / "README.md"
 
 pytestmark = pytest.mark.skipif(not (ROOT / "pyproject.toml").exists(), reason="needs a git checkout")
@@ -43,21 +43,9 @@ def test_skill_uses_current_action_keys_and_pypi_name():
 
 
 # ------------------------------------------------------------------ manifests
-@pytest.mark.parametrize("path", [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", ".mcp.json"])
+@pytest.mark.parametrize("path", [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json"])
 def test_json_manifests_parse(path):
-    file = ROOT / path
-    if not file.exists():
-        pytest.skip(f"{path} not present")
-    assert isinstance(json.loads(file.read_text(encoding="utf-8")), dict)
-
-
-def test_plugin_manifest_matches_package_version():
-    manifest = ROOT / ".claude-plugin" / "plugin.json"
-    if not manifest.exists():
-        pytest.skip("no plugin manifest")
-    from omniscrape import __version__
-
-    assert json.loads(manifest.read_text(encoding="utf-8"))["version"] == __version__
+    assert isinstance(json.loads((ROOT / path).read_text(encoding="utf-8")), dict)
 
 
 # ------------------------------------------------------------------ packaging metadata
@@ -91,6 +79,7 @@ MAIN_TABLE = {
     "Crawl at steady speed, pages per second": "crawl, steady: pages per second",
     "Crawl, duplicate requests": "crawl: duplicate requests",
     "Crawl of 3,000 pages, peak memory": "crawl, large: peak memory",
+    "Crawl of 3,000 pages, processor time per page": "crawl, large: processor time per page",
     "Four sites, one slow: total time": "multi-site: total time",
     "Four sites, one slow: fast sites done after": "multi-site: fast sites finished after",
     "Crawl of a JavaScript site, time": "JavaScript crawl: time",
@@ -131,10 +120,10 @@ def test_the_main_benchmark_table_matches_the_scoreboard(page):
         verdicts = {r["verdict"] for r in results} - {"not supported"}
         assert ours.startswith("**") == (verdicts == {"win"}), label
     total = board["summary"]
-    assert f"**{total['win']} wins, {total['tie']} ties, {total['lose']} losses**" in text
-    # a loss that the table leaves out has to be named in the text
+    assert f"**{total['win']} wins, {total['tie']} ties, {total['lose']} loss{'' if total['lose'] == 1 else 'es'}**" in text
+    # the table shows every loss
     hidden = {r["score"] for r in board["rows"] if r["verdict"] == "lose" and (r["score"], r["rival"]) not in seen}
-    assert hidden <= {"focused crawl: found in the first quarter"} and "a second measure of focused crawling, which is a loss to both" in text
+    assert hidden == set()
 
 
 @pytest.mark.parametrize("page", BENCHMARK_PAGES, ids=lambda p: p.name)

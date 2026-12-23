@@ -13,10 +13,7 @@ class TableParser:
         headers = []
         rows = []
 
-        tr_nodes = list(raw.xpath(".//tbody//tr | .//tr"))
-        # De-duplicate (a row inside <tbody> matches both XPath branches) while keeping document order.
-        seen: set[int] = set()
-        tr_nodes = [tr for tr in tr_nodes if not (id(tr) in seen or seen.add(id(tr)))]
+        tr_nodes = raw.xpath(".//tr")
 
         # Header row: a row inside <thead>, otherwise a first row made of <th> cells. It is consumed as
         # the header and must not also be returned as data.

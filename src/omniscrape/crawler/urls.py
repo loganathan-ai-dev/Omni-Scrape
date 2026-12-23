@@ -57,10 +57,6 @@ def fingerprint(url: str, method: str = "GET", body: Optional[bytes] = None) -> 
     return h.hexdigest()
 
 
-def registered_host(url: str) -> str:
-    return (urlsplit(url).hostname or "").lower()
-
-
 def origin(url: str) -> str:
     p = urlsplit(url)
     return f"{p.scheme}://{p.netloc}"

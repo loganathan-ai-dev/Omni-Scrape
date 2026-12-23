@@ -61,7 +61,7 @@ def test_failures_of_requests_sent_before_the_cooldown_do_not_extend_it():
     manager, clock = pool(cooldown=10)
     for _ in range(8):                                         # eight concurrent requests all fail
         manager.record_result(A, False)
-    assert manager.stats()[A] == {"success": 0, "fail": 8}
+    assert manager.stats()[A] == {"success": 0, "fail": 8, "bytes": 0, "estimated_bytes": 0}
     clock.now += 10.1
     assert A in picks(manager)
 
@@ -209,8 +209,8 @@ def test_stats_keys_are_credential_free_ids_stable_and_unique():
     assert [proxy_id(p, manager) for p in manager.proxies] == keys
     assert proxy_id(manager.proxies[1]) == "203.0.113.5:8080"                 # without a pool there is nothing to number
     manager.record_result("session-two:pw-bbbb@203.0.113.5:8080", False)      # any spelling finds the member
-    assert manager.stats()[keys[1]] == {"success": 0, "fail": 1}
-    assert manager.stats()["http://203.0.113.5:8081"] == {"success": 0, "fail": 0}     # [] takes an unambiguous proxy URL
+    assert manager.stats()[keys[1]] == {"success": 0, "fail": 1, "bytes": 0, "estimated_bytes": 0}
+    assert manager.stats()["http://203.0.113.5:8081"] == {"success": 0, "fail": 0, "bytes": 0, "estimated_bytes": 0}     # [] takes an unambiguous proxy URL
     with pytest.raises(KeyError) as caught:
         manager.stats()["session-one:pw-aaaa@203.0.113.5:8080"]                        # two entries there: ambiguous
     assert "pw-" not in str(caught.value)

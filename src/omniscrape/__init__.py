@@ -34,10 +34,13 @@ if TYPE_CHECKING:
     from omniscrape.classifier.strategies import EscalationStrategy
     from omniscrape.client import OmniClient, build_scrape_result
     from omniscrape.content import chunk_markdown, extract_main, extract_metadata, fit_markdown, page_markdown
+    from omniscrape.crawler.cache import CrawlCache
     from omniscrape.crawler.engine import CrawlEngine, CrawlStats
-    from omniscrape.crawler.links import LinkExtractor
+    from omniscrape.crawler.links import Link, LinkExtractor
+    from omniscrape.crawler.scoring import KeywordScorer
     from omniscrape.crawler.sitemap import map_site
     from omniscrape.crawler.spider import Request, Spider
+    from omniscrape.crawler.templates import FeedSpider, MarkdownSpider, Rule, RuleSpider, SitemapSpider, parse_feed
     from omniscrape.curl import fetch_curl, parse_curl
     from omniscrape.extract.entities import (
         detect_content_type,
@@ -57,7 +60,7 @@ if TYPE_CHECKING:
     from omniscrape.fetchers.base import BaseFetcher
     from omniscrape.fetchers.browser import DynamicFetcher
     from omniscrape.fetchers.http import FastFetcher
-    from omniscrape.fetchers.pool import ProxyPoolManager
+    from omniscrape.fetchers.pool import ProxyDataLimitError, ProxyPoolManager
     from omniscrape.fetchers.proxy import parse_proxy, proxy_id
     from omniscrape.fetchers.registry import available_fetchers, create_fetcher, register_fetcher
     from omniscrape.fetchers.stealth import StealthFetcher
@@ -93,14 +96,25 @@ if TYPE_CHECKING:
     from omniscrape.normalizers.dates import parse_date
     from omniscrape.normalizers.markdown import html_to_markdown
     from omniscrape.normalizers.units import parse_unit
+    from omniscrape.observability.defense import (
+        DefenseEvent,
+        DefenseMonitor,
+        DefenseOutcome,
+        MemoryDefenseStore,
+        ProxyOutcome,
+        SQLiteDefenseStore,
+    )
     from omniscrape.parsers.adaptive import AdaptiveEngine, NodeFingerprint
     from omniscrape.parsers.density import DensityAnalyzer
     from omniscrape.parsers.selector import Element, Selector
     from omniscrape.parsers.semantic import SemanticExtractor
     from omniscrape.parsers.tables import TableParser
+    from omniscrape.recovery import RecoveryAdvice, RecoveryAdvisor, RecoveryCatalog
     from omniscrape.session import record_session
+    from omniscrape.storage.csv_backend import CSVStorage
     from omniscrape.storage.duckdb_backend import DuckDBStorage
     from omniscrape.storage.jsonl_backend import JSONLStorage
+    from omniscrape.storage.xml_backend import XMLStorage
 
 _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "PageClassifier": ("omniscrape.classifier.detector", "PageClassifier"),
@@ -118,6 +132,15 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "LegacyVerdict": ("omniscrape.classifier.models", "LegacyVerdict"),
     "AuthExpiryInfo": ("omniscrape.classifier.models", "AuthExpiryInfo"),
     "EscalationStrategy": ("omniscrape.classifier.strategies", "EscalationStrategy"),
+    "DefenseEvent": ("omniscrape.observability.defense", "DefenseEvent"),
+    "DefenseMonitor": ("omniscrape.observability.defense", "DefenseMonitor"),
+    "DefenseOutcome": ("omniscrape.observability.defense", "DefenseOutcome"),
+    "MemoryDefenseStore": ("omniscrape.observability.defense", "MemoryDefenseStore"),
+    "ProxyOutcome": ("omniscrape.observability.defense", "ProxyOutcome"),
+    "SQLiteDefenseStore": ("omniscrape.observability.defense", "SQLiteDefenseStore"),
+    "RecoveryAdvice": ("omniscrape.recovery", "RecoveryAdvice"),
+    "RecoveryAdvisor": ("omniscrape.recovery", "RecoveryAdvisor"),
+    "RecoveryCatalog": ("omniscrape.recovery", "RecoveryCatalog"),
     "OmniClient": ("omniscrape.client", "OmniClient"),
     "build_scrape_result": ("omniscrape.client", "build_scrape_result"),
     "chunk_markdown": ("omniscrape.content", "chunk_markdown"),
@@ -130,6 +153,8 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "fetch_curl": ("omniscrape.curl", "fetch_curl"),
     "CrawlStats": ("omniscrape.crawler.engine", "CrawlStats"),
     "LinkExtractor": ("omniscrape.crawler.links", "LinkExtractor"),
+    "Link": ("omniscrape.crawler.links", "Link"),
+    "KeywordScorer": ("omniscrape.crawler.scoring", "KeywordScorer"),
     "map_site": ("omniscrape.crawler.sitemap", "map_site"),
     "Request": ("omniscrape.crawler.spider", "Request"),
     "Spider": ("omniscrape.crawler.spider", "Spider"),
@@ -150,6 +175,7 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "DynamicFetcher": ("omniscrape.fetchers.browser", "DynamicFetcher"),
     "FastFetcher": ("omniscrape.fetchers.http", "FastFetcher"),
     "ProxyPoolManager": ("omniscrape.fetchers.pool", "ProxyPoolManager"),
+    "ProxyDataLimitError": ("omniscrape.fetchers.pool", "ProxyDataLimitError"),
     "parse_proxy": ("omniscrape.fetchers.proxy", "parse_proxy"),
     "proxy_id": ("omniscrape.fetchers.proxy", "proxy_id"),
     "available_fetchers": ("omniscrape.fetchers.registry", "available_fetchers"),
@@ -198,6 +224,15 @@ _LAZY_IMPORTS: dict[str, tuple[str, str]] = {
     "record_session": ("omniscrape.session", "record_session"),
     "DuckDBStorage": ("omniscrape.storage.duckdb_backend", "DuckDBStorage"),
     "JSONLStorage": ("omniscrape.storage.jsonl_backend", "JSONLStorage"),
+    "CSVStorage": ("omniscrape.storage.csv_backend", "CSVStorage"),
+    "XMLStorage": ("omniscrape.storage.xml_backend", "XMLStorage"),
+    "CrawlCache": ("omniscrape.crawler.cache", "CrawlCache"),
+    "Rule": ("omniscrape.crawler.templates", "Rule"),
+    "RuleSpider": ("omniscrape.crawler.templates", "RuleSpider"),
+    "SitemapSpider": ("omniscrape.crawler.templates", "SitemapSpider"),
+    "FeedSpider": ("omniscrape.crawler.templates", "FeedSpider"),
+    "MarkdownSpider": ("omniscrape.crawler.templates", "MarkdownSpider"),
+    "parse_feed": ("omniscrape.crawler.templates", "parse_feed"),
 }
 
 # ``omniscrape.models`` and the like worked after importing any subpackage, because those imported each other eagerly.
@@ -234,6 +269,8 @@ __all__ = [
     "page_markdown",
     "chunk_markdown",
     "LinkExtractor",
+    "Link",
+    "KeywordScorer",
     "CrawlStats",
     "OmniClient",
     "build_scrape_result",
@@ -257,6 +294,7 @@ __all__ = [
     "DynamicFetcher",
     "StealthFetcher",
     "ProxyPoolManager",
+    "ProxyDataLimitError",
     "parse_proxy",
     "proxy_id",
     "PageClassifier",
@@ -274,8 +312,26 @@ __all__ = [
     "LegacyVerdict",
     "AuthExpiryInfo",
     "EscalationStrategy",
+    "DefenseEvent",
+    "DefenseMonitor",
+    "DefenseOutcome",
+    "MemoryDefenseStore",
+    "ProxyOutcome",
+    "SQLiteDefenseStore",
+    "RecoveryAdvice",
+    "RecoveryAdvisor",
+    "RecoveryCatalog",
     "DuckDBStorage",
     "JSONLStorage",
+    "CSVStorage",
+    "XMLStorage",
+    "CrawlCache",
+    "Rule",
+    "RuleSpider",
+    "SitemapSpider",
+    "FeedSpider",
+    "MarkdownSpider",
+    "parse_feed",
     "Product",
     "Article",
     "ScrapeResult",

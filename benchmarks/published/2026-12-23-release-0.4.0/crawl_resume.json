@@ -1,0 +1,67 @@
+{
+ "suite": "crawl_resume",
+ "params": {
+  "pages": 301,
+  "killed_after": 150,
+  "concurrency": 4
+ },
+ "notes": [
+  "The first run's process tree is killed (no clean shutdown) after the server has served half of the pages and gone quiet; the second run uses the same working directory.",
+  "Pages in flight at the kill were never served, so fetching them again is not a repeat.",
+  "Plain HTTP for every tool: OmniScrape tier=1, Scrapling FetcherSession, Crawl4AI its HTTP strategy."
+ ],
+ "tools": {
+  "omniscrape": {
+   "ok": true,
+   "version": "0.3.0",
+   "python": "3.12.13",
+   "where": "env:omniscrape",
+   "peak_rss_mb": 46.7,
+   "rss_after_import_mb": 26.8,
+   "import_seconds": 0.0022,
+   "wall_seconds": 1.645,
+   "memory_sampled": true,
+   "source": "C:\\omni-lanes\\final\\src\\omniscrape\\__init__.py",
+   "commit": "94b520c",
+   "lost_pages": 0,
+   "repeated_pages": 0,
+   "coverage": 1.0,
+   "requests": 301,
+   "stopped_after": 150
+  },
+  "scrapling": {
+   "ok": true,
+   "version": "0.5.4",
+   "python": "3.12.13",
+   "where": "env:scrapling",
+   "peak_rss_mb": 60.2,
+   "rss_after_import_mb": 32.5,
+   "import_seconds": 0.1427,
+   "wall_seconds": 1.97,
+   "memory_sampled": true,
+   "commit": "94b520c",
+   "lost_pages": 0,
+   "repeated_pages": 0,
+   "coverage": 1.0,
+   "requests": 301,
+   "stopped_after": 150
+  },
+  "crawl4ai": {
+   "ok": true,
+   "version": "0.9.6",
+   "python": "3.12.13",
+   "where": "env:crawl4ai",
+   "peak_rss_mb": 107.6,
+   "rss_after_import_mb": 101.8,
+   "import_seconds": 1.6889,
+   "wall_seconds": 4.23,
+   "memory_sampled": true,
+   "commit": "94b520c",
+   "lost_pages": 0,
+   "repeated_pages": 56,
+   "coverage": 1.0,
+   "requests": 357,
+   "stopped_after": 150
+  }
+ }
+}

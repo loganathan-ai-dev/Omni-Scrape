@@ -6,6 +6,36 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
+### Added
+- **Monitoring of fetch outcomes (off by default).** `OmniClient(monitor=DefenseMonitor(...))`, or `OMNISCRAPE_DEFENSE_MONITOR=1` / `OMNISCRAPE_DEFENSE_DB=path`, records one sanitised event per logical fetch (outcome, provider, challenge type, status, recommended action, host name) in a bounded memory or SQLite store, plus proxy health and crawl progress. `omniscrape crawl --db FILE`. No page text, URL paths or queries, cookies, headers, exception messages or proxy credentials are stored or logged. The full host name and an exception's class name are stored, so a secret used as a subdomain would be kept. `OMNISCRAPE_DEFENSE_MONITOR=0` keeps it off even when a database is configured. Settings: `OMNISCRAPE_DEFENSE_STORE`, `_RETENTION_DAYS` (7, at most 3650), `_MAX_EVENTS` (10000 memory, 50000 SQLite, per event kind).
+- **Recovery advice.** `RecoveryAdvisor` and an operator-written `RecoveryCatalog` (`OMNISCRAPE_RECOVERY_CATALOG`) name the legitimate next step (recorded session, official API, site owner, licensed provider, back off). Advice only: no request, retry, solving or rotation. `get` and `extract` print it on stderr when a fetch ends restricted.
+- **Monitoring API.** `omniscrape serve [--db PATH] [--host 127.0.0.1] [--port 8765]` (new `api` extra: FastAPI and uvicorn) answers `GET /api/defense/status`, `/domains`, `/events` and `/diagnostics` from the monitoring store; `omniscrape.api.create_app()` gives the same application. It only reads: a SQLite database is opened read-only, so the server never creates, changes or prunes the database file. Loopback by default; any other host needs `OMNISCRAPE_API_TOKEN`, and a configured token is required on every request. Unexpected `Host` headers are refused (DNS rebinding; `--allow-host` for a reverse proxy), there are no CORS headers, docs routes or methods other than `GET`, and no answer holds a database path, URL path, proxy, credential, cookie, header or exception message.
+- **Focused crawling.** `CrawlEngine(focus=, stop_after_matches=)` follows the most relevant links first: keywords (or one keyword) or your own `fn(url, link_text) -> float`. `KeywordScorer` and `Link` (a URL that keeps its link's text, what `LinkExtractor.extract` now returns) are public; `CrawlStats.matches`. CLI: `omniscrape crawl --focus`, `--stop-after-matches`. An explicit `Request(priority=)` still wins.
+- **Proxy data accounting and limit.** `ProxyPoolManager.stats()` has `bytes` and `estimated_bytes` per proxy; `ProxyPoolManager(max_bytes=)` stops sending through the pool once used up (`ProxyDataLimitError`, never a direct connection instead), a crawl keeps the remaining pages pending (`CrawlStats.data_limit_reached`). CLI: `omniscrape crawl --proxy-data-limit 500MB`.
+- **Page checks.** A crawl reports (and does not drop) pages that repeat another page's text and images, or say "not found" with HTTP 200: a `result.warnings` entry, `CrawlStats.repeated_pages` / `soft_404_pages`; `page_checks=False` turns it off.
+- Crawl cache (`CrawlCache`, `crawl --cache FILE`): a second crawl downloads only pages that changed (`ETag` / `Last-Modified`), and `--cache-mode replay` repeats a crawl from disk while you write a spider.
+- Ready-made spiders: `RuleSpider`, `SitemapSpider`, `FeedSpider` and `MarkdownSpider` (a site as one Markdown file per page).
+- `CSVStorage` and `XMLStorage`; `crawl -o items.csv` / `items.xml`.
+- `crawl --markdown-dir DIR` writes every crawled page as a Markdown file.
+- **Published benchmarks for 0.4.0** against Scrapling 0.5.4 and Crawl4AI 0.9.6 (`benchmarks/published/2026-12-23-release-0.4.0/`): 38 wins, 28 ties, 1 loss (0.3.0: 37, 24, 4). README and wiki tables come from it.
+
+### Changed
+- The saved crawl queue writes one transaction per page (2 to 4 times the pages per second with `queue_path` in offline measurements) with `synchronous=NORMAL`: a killed process loses nothing; a power cut or OS crash may undo the last commits, whose pages are then fetched, and their items stored, again.
+- `LinkExtractor.extract` returns `Link` objects: ordinary strings that also carry the link's text.
+- `CrawlEngine.stream(max_buffered=100)`: a slow consumer now slows the crawl instead of filling memory.
+- `omniscrape.fetchers` loads each fetcher on first use: importing the crawler or client no longer imports curl_cffi.
+
+### Fixed
+- The deprecation notice for `allow_stealth` is logged once, not twice.
+- A product whose schema.org availability is `OnlineOnly` is reported as in stock (it was `unknown`).
+- The browser fetcher no longer keeps an empty entry for every fetch with an isolated context (memory grew slowly in long runs).
+- The error for too few `generate_schema` sample pages names the number needed when `min_pages` is above 2.
+
+### Security
+- Log lines and logged tracebacks no longer show a login that is part of an address (`https://user:password@host/` is written as `https://***@host/`).
+
 ## [0.3.0] - 2026-12-22
 
 ### Added
@@ -233,7 +263,8 @@ First public release. Published on PyPI as **`omni-scraper`** (`import omniscrap
   `Product.original_price`, `discount_percent`, `specifications` and `category_path` fields.
 - The unused core dependencies `orjson` and `beautifulsoup4`.
 
-[Unreleased]: https://github.com/loganathan-ai-dev/Omni-Scrape/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/loganathan-ai-dev/Omni-Scrape/releases/tag/v0.3.0
-[0.2.0]: https://github.com/loganathan-ai-dev/Omni-Scrape/releases/tag/New_release
-[0.1.0]: https://github.com/loganathan-ai-dev/Omni-Scrape/releases/tag/v0.1.0
+[Unreleased]: https://github.com/loganathan-ai-dev/Omni-Scrape/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/loganathan-ai-dev/Omni-Scrape/releases/tag/v0.4.0
+[0.3.0]: https://github.com/loganathan-ai-dev/Omni-Scrape/releases/tag/New_Release
+[0.2.0]: https://pypi.org/project/omni-scraper/0.2.0/
+[0.1.0]: https://pypi.org/project/omni-scraper/0.1.0/

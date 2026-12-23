@@ -95,8 +95,10 @@ asyncio.run(run())
 
 ---
 
+## Proxies
 
 A plain list works too: `ProxyPoolManager.from_file("proxies.txt")` reads `host:port:user:pass`, `user:pass@host:port`, `host:port` or URLs. A failed proxy cools down and then gets one trial request; a 403, 429 or challenge never changes the proxy.
+
 ## Retries, Errors & Caching
 
 - **Automatic retries**: Transport timeouts/connection errors, a plain HTTP `429` (and Cloudflare's 1015 rate-limit page), and status codes `408, 500, 502, 503, 504, 520, 521, 522, 523, 524`, with exponential backoff and the server's `Retry-After` (429 and 5xx; capped at 60 s). A recognised challenge, CAPTCHA or access block, a bare 403 / 999 and a 401 are **never retried** (custom fetchers included) and never escalated to a heavier tier. One proxy serves a whole `fetch()`; only a network error takes another pool proxy. `OmniClient(requests_per_minute=N)` caps logical fetches per domain per minute.
@@ -138,6 +140,15 @@ print(res.network)         # captured JSON XHR/fetch payloads
 Browser tiers need the `browser` extra and `playwright install chromium`; see [[Installation]].
 
 ---
+
+## Monitoring and Recovery Advice
+
+Off by default. `OmniClient(monitor=DefenseMonitor(SQLiteDefenseStore("defense.db")))`, `omniscrape crawl --db defense.db` or
+`OMNISCRAPE_DEFENSE_DB=defense.db` records one event per fetched page: the outcome (success, blocked, rate limited, login
+expired, error), the defense that was recognised, the host name and the legitimate next step. No page text, URL paths,
+cookies, headers or proxy credentials are stored. `get` and `extract` print the advised next step on stderr when a page is
+restricted. Settings, the recovery catalog and the exact privacy rules:
+[docs/fetching-and-stealth.md](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/fetching-and-stealth.md#monitoring-and-recovery-advice).
 
 ## Registering Custom Fetchers
 

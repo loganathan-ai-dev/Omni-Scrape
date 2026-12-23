@@ -3005,3 +3005,74 @@ async def test_crawl_stats_count_blocked_pages_and_a_blocked_200_skips_the_spide
     items = [item async for item in engine.stream()]
     assert items == [{"url": "https://shop.test/start", "error": "blocked"}] and parsed == [] and len(calls) == 1
     assert engine.stats.blocked == 1 and engine.stats.pages == 0 and engine.stats.to_dict()["blocked"] == 1
+
+
+def test_logs_never_show_a_login_that_is_part_of_an_address(caplog):
+    from omniscrape.observability.logging import JSONFormatter, get_logger
+
+    logger = get_logger("omniscrape.test_credentials")
+    try:
+        raise ValueError("bad https://ann:s3cr3t@a.example/x")
+    except ValueError:
+        logger.exception("Access restricted for %s", "https://ann:s3cr3t@a.example/x?mail=b@c.example",
+                         extra={"extra": {"url": "http://ann:p@s3cr3t@a.example"}})
+    record = caplog.records[-1]
+    shown = JSONFormatter().format(record)
+    assert "s3cr3t" not in shown and "s3cr3t" not in record.getMessage() and "ann" not in shown
+    assert record.getMessage() == "Access restricted for https://***@a.example/x?mail=b@c.example"
+
+
+def test_schema_org_online_only_availability_is_in_stock():
+    from omniscrape.extract.product import extract_product
+
+    page = ('<html><head><script type="application/ld+json">{"@type": "Product", "name": "Lamp", "offers": '
+            '{"price": "10", "priceCurrency": "EUR", "availability": "https://schema.org/OnlineOnly"}}</script></head></html>')
+    product = extract_product(page, "https://shop.test/lamp", dom_fallback=False)
+    assert product.availability == "InStock" and product.in_stock
+
+
+async def test_releasing_the_page_of_an_isolated_context_leaves_no_idle_pool_entry():
+    from omniscrape.fetchers.browser import DynamicFetcher
+
+    class Page:
+        def is_closed(self):
+            return False
+
+        async def close(self):
+            return None
+
+    fetcher = DynamicFetcher()
+    for _ in range(3):
+        await fetcher._release_page(object(), Page(), True)
+    assert fetcher._idle_pages == {} and fetcher._page_uses == {}
+    shared, page = object(), Page()
+    await fetcher._release_page(shared, page, False)
+    assert fetcher._idle_pages == {id(shared): [page]}
+
+
+async def test_generate_schema_names_the_number_of_sample_pages_it_needs():
+    from pydantic import BaseModel
+
+    from omniscrape.exceptions import ConfigError
+    from omniscrape.llm.schema_gen import generate_schema
+
+    class Item(BaseModel):
+        title: str
+
+    with pytest.raises(ConfigError, match="at least 3 sample pages"):
+        await generate_schema(["<p>a</p>", "<p>b</p>"], Item, min_pages=3)
+    with pytest.raises(ConfigError, match="at least 2 sample pages"):
+        await generate_schema(["<p>a</p>"], Item, min_pages=1)
+
+
+def test_no_logger_stands_above_another_one():
+    """Every logger of ``get_logger`` has its own stderr handler and passes records up: one with a parent among them logs twice
+    (``omniscrape.classifier`` did that to ``omniscrape.classifier.strategies``)."""
+    import re
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parents[2] / "src" / "omniscrape"
+    names = {name for file in source.rglob("*.py")
+             for name in re.findall(r'get_logger\("([\w.]+)"\)', file.read_text(encoding="utf-8"))}
+    assert len(names) > 10
+    assert not [(a, b) for a in names for b in names if b.startswith(a + ".")]

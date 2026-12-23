@@ -11,6 +11,13 @@ from benchmarks.adapters.base import ToolAdapter
 
 class OmniScrapeAdapter(ToolAdapter):
     package = "omni-scraper"   # distribution name (the import name is omniscrape)
+
+    def version(self) -> str:
+        """Of the code that runs: this checkout goes first on the path, so the installed package's record may be older."""
+        from omniscrape import __version__
+
+        return __version__
+
     scrape_path = True
     suites = frozenset({"parse", "extract", "markdown", "adaptive", "render", "crawl", "live", "listing", "render_detect",
                         "defense_detect", "crawl_multi", "crawl_js", "crawl_resume", "crawl_focus", "crawl_proxy"})
@@ -192,8 +199,10 @@ class OmniScrapeAdapter(ToolAdapter):
         return self._run_engine([start_url], max_pages, concurrency, queue_path=os.path.join(workdir, "queue.db"))
 
     def crawl_focus(self, start_url, keywords, max_pages, concurrency, workdir):
-        # Breadth first: OmniScrape has no best-first crawl yet (wave 2 connects it here).
-        return self._run_engine([start_url], max_pages, concurrency)
+        from omniscrape.crawler.scoring import KeywordScorer
+
+        # Best first, judged by addresses only, like the rivals: link_text=False switches off the text of the links.
+        return self._run_engine([start_url], max_pages, concurrency, focus=KeywordScorer(keywords, link_text=False))
 
     def crawl_proxy(self, urls, proxies, concurrency, attempts, workdir):
         from omniscrape import OmniClient

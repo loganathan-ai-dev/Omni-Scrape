@@ -2,11 +2,16 @@
 
 A reproducible harness that compares OmniScrape with other scraping and extraction tools. The README's
 numbers come from here. The runs it cites are committed in
-[`published/2026-12-22-release-0.3.0/`](published/2026-12-22-release-0.3.0/), measured at commit `c95edf3` with a clean tree:
-`scoreboard.json` / `scoreboard.txt` (run `20261222-171803-scoreboard-0.3.0`, head to head, 5 runs per tool taking turns) and one
-JSON file per suite (run `20261222-165833-0.3.0`, all tools). Older results stay for comparison:
+[`published/2026-12-23-release-0.4.0/`](published/2026-12-23-release-0.4.0/), measured at commit `94b520c` with a clean tree:
+`scoreboard.json` / `scoreboard.txt` (run `20261223-130739-scoreboard-0.4.0`, head to head, 5 runs per tool taking turns) and one
+JSON file per suite (run `20261223-132926-0.4.0`, all tools). Older results stay for comparison:
+[`2026-12-22-release-0.3.0`](published/2026-12-22-release-0.3.0/),
 [`2026-12-11-rival-recheck`](published/2026-12-11-rival-recheck/), [`2026-11-27-release`](published/2026-11-27-release/) and
 [`2026-11-27`](published/2026-11-27/). Numbers from different runs and machines are not directly comparable.
+
+The files of the 0.4.0 run show `"version": "0.3.0"` for OmniScrape. That label came from an old package record in the benchmark
+environment; the measured code is commit `94b520c` (see `commit` in the same files), which is 0.4.0. The harness now reports the version of
+the code it runs, and the files are left as they were written.
 
 ## What is measured
 
@@ -77,7 +82,7 @@ tier is.
 | Browser | headless, `text_mode`, `light_mode`; `arun_many` with `SemaphoreDispatcher`, no rate limiter | `AsyncStealthySession` (its only browser session), `disable_resources=True`, `max_pages` = concurrency | tier 2, one shared context |
 | JavaScript crawl | every page in the browser | every page in the browser session | `tier=None`: HTTP first, a browser only for pages that need one |
 | Resume | `on_state_change` saved to a file, `resume_state` on the second run | `crawldir`, checkpoint every 0.1 s (the default 300 s would save nothing before the kill) | `queue_path` (SQLite) |
-| Focused crawl | `BestFirstCrawlingStrategy` + `KeywordRelevanceScorer`, `batch_size` = concurrency, streaming dispatcher without the limiter or memory gate | `Request.priority` = keywords in the address | breadth first (no best-first crawl yet) |
+| Focused crawl | `BestFirstCrawlingStrategy` + `KeywordRelevanceScorer`, `batch_size` = concurrency, streaming dispatcher without the limiter or memory gate | `Request.priority` = keywords in the address | `focus=KeywordScorer(keywords, link_text=False)`: keyword words in the address |
 | Proxies | `proxy_config` list (its fallback chain), HTTP strategy, one config copy per page | `FetcherSession(proxy_rotator=ProxyRotator(...), retries=10, retry_delay=0)` | `ProxyPoolManager`, `retries=9`, `retry_delay=0` |
 
 **Why Crawl4AI once rendered 0.35 pages/s (and 6.13 in the 2026-12-11 run).** `arun_many` uses
@@ -155,10 +160,10 @@ four featured products while the 24 real cards are only in the DOM.
 status, response headers, and the expected `blocked`, `system` and `kind`), written by `python -m benchmarks.corpus.defense_cases`
 (no randomness; `tests/unit/test_defense_corpus.py` checks the committed files equal a fresh generation). Positives are block,
 challenge, CAPTCHA and rate-limit pages for Cloudflare, DataDome, PerimeterX, Kasada, AWS WAF, Akamai, Imperva and
-vendors with no name in the detector yet, on 200/202/403/405/429/503, including header-only challenges. Hard negatives are the
+unnamed CAPTCHA walls, on 200/202/403/405/429/503, including header-only challenges. Hard negatives are the
 look-alikes: forms with a CAPTCHA widget, articles, vendor tags on short and app-shell pages, and genuine error pages
-(a maintenance 503, a 401 API reply, a members-only 403, a plain 429 from the origin), some of them behind a CDN. The `dev` split also holds two sets of pages independent reviewers wrote like real vendor output: 57 in `corpus/defense_realish.py` (truth field `source: realish`; four ambiguous ones, such as a default nginx 403, are left out) and 54 in `corpus/defense_realish2.py` (`source: realish2`, from the final whole-change review: 27 positives, 27 hard negatives, two ambiguous pages left out; four of the positives are status-only pages with no vendor marker and are known misses). The suite also reports them as the groups `realish` and `realish2`. **Both sets are dev data, not a holdout:** the detector was tuned on them (the `realish2` pages drove the heading-rule changes and the extra recall rules). `holdout` is written in other styles and wording than `dev`; tune detectors on `dev` only. The holdout was looked at twice during Phase B (once before its final run and once after the fixes), so it is a regression guard, no longer a fresh test. The expected `system`
-`imperva` and `unknown` are values the detector may not know yet: they show as misses in `vendor_accuracy_unnamed`. The suite
+(a maintenance 503, a 401 API reply, a members-only 403, a plain 429 from the origin), some of them behind a CDN. The `dev` split also holds two sets of pages independent reviewers wrote like real vendor output: 57 in `corpus/defense_realish.py` (truth field `source: realish`; four ambiguous ones, such as a default nginx 403, are left out) and 54 in `corpus/defense_realish2.py` (`source: realish2`: 27 positives, 27 hard negatives, two ambiguous pages left out; four of the positives are status-only pages with no vendor marker and are known misses). The suite also reports them as the groups `realish` and `realish2`. **Both sets are dev data, not a holdout:** the detector was tuned on them (the `realish2` pages drove the heading-rule changes and the extra recall rules). `holdout` is written in other styles and wording than `dev`; tune detectors on `dev` only. The holdout has been looked at before, so it is a regression guard, no longer a fresh test. The expected `system`
+`imperva` and `unknown` have their own row, `vendor_accuracy_unnamed`: the first baseline had no name for them. The suite
 calls `diagnose_block` when the detector has it, otherwise `detect_defense`, and also scores `strategies.is_blocked`
 (`isb_*`, which treats every 403 and 503 as blocked by design). `--quick` keeps every defense case (positives and hard negatives)
 and every third static, grid and render page.
@@ -198,8 +203,8 @@ python -m benchmarks run --quick                  # smaller corpus, fewer repeat
 python -m benchmarks compare results/<old> results/<new>
 ```
 
-`results/` and `corpus/data/adaptive/` are generated and git-ignored. To publish a run, copy its
-`adaptive|crawl|extract|live|markdown|parse|render.json` and `meta.json` into `published/<date>/` and update
+`results/` and `corpus/data/adaptive/` are generated and git-ignored. To publish a run, copy every
+suite's JSON, `meta.json`, `scoreboard.json` and `scoreboard.txt` into `published/<date>-release-<version>/` and update
 the README tables from those files.
 
 ## Layout

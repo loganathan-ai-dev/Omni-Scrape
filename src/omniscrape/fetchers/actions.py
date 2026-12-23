@@ -42,11 +42,14 @@ async def settle(page: Any, quiet_ms: int = 150, max_ms: int = 3000) -> None:
         pass  # navigation during settle, closed page, CSP: readiness is best-effort
 
 
+_SCROLL_BOTTOM_JS = "() => { window.scrollTo(0, document.body.scrollHeight); window.dispatchEvent(new Event('scroll')); }"
+
+
 async def infinite_scroll(page: Any, max_scrolls: int = 10, pause_ms: int = 400) -> int:
     """Scroll to the bottom repeatedly until the page height stops growing. Returns scrolls done."""
     last = await page.evaluate("() => document.body ? document.body.scrollHeight : 0")
     for i in range(max_scrolls):
-        await page.evaluate("() => { window.scrollTo(0, document.body.scrollHeight); window.dispatchEvent(new Event('scroll')); }")
+        await page.evaluate(_SCROLL_BOTTOM_JS)
         await page.wait_for_timeout(pause_ms)
         await settle(page, quiet_ms=150, max_ms=2000)
         height = await page.evaluate("() => document.body ? document.body.scrollHeight : 0")
@@ -77,7 +80,7 @@ async def run_actions(page: Any, actions: list[dict[str, Any]], timeout_ms: int 
                 await settle(page)
             elif kind == "scroll":
                 if action.get("to") == "bottom":
-                    await page.evaluate("() => { window.scrollTo(0, document.body.scrollHeight); window.dispatchEvent(new Event('scroll')); }")
+                    await page.evaluate(_SCROLL_BOTTOM_JS)
                 elif action.get("to") == "top":
                     await page.evaluate("() => window.scrollTo(0, 0)")
                 else:

@@ -52,8 +52,6 @@ def make_provider(spec: Optional[str] = None, *, max_tokens: Optional[int] = Non
         if factory is None:
             raise ConfigError(f"unknown provider {scheme!r} in {text!r}; use claude[:MODEL] or litellm:MODEL")
         return factory(rest, opts)
-    if text == "claude":
-        return _FACTORIES["claude"]("", opts)
     if text.startswith("claude-"):
         return _FACTORIES["claude"](text, opts)
     if text in _FACTORIES:

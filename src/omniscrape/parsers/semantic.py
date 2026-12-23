@@ -3,10 +3,7 @@
 from typing import Any, Optional
 
 from omniscrape.models import Article, Product
-from omniscrape.observability.logging import get_logger
 from omniscrape.parsers.structured import as_root, extract_structured, find_items
-
-logger = get_logger("omniscrape.parsers.semantic")
 
 ARTICLE_SIGNAL_TYPES = {"Article", "NewsArticle", "BlogPosting", "TechArticle", "ScholarlyArticle", "Report",
                         "LiveBlogPosting", "OpinionNewsArticle", "AnalysisNewsArticle"}

@@ -244,7 +244,7 @@ class BaseFetcher(ABC):
     made by ``OmniClient``.
     """
 
-    #: Escalation tier (1 = HTTP, 2 = browser, 3 = stealth). Informational for custom fetchers.
+    #: Tier (1 = HTTP, 2 = browser, 3 = stealth). Informational for custom fetchers.
     tier: int = 1
 
     @abstractmethod

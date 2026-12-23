@@ -150,8 +150,35 @@ def test_crawl_duckdb_output(runner, site, tmp_path):
 
 
 def test_crawl_rejects_unknown_output_extension(runner, site, tmp_path):
-    res = runner.invoke(cli, ["crawl", site, "-o", str(tmp_path / "items.csv")])
-    assert res.exit_code == 1
+    res = runner.invoke(cli, ["crawl", site, "-o", str(tmp_path / "items.xlsx")])
+    assert res.exit_code == 1 and ".csv, .xml or .duckdb" in res.stderr
+
+
+def test_crawl_writes_csv_xml_and_markdown_files(runner, site, tmp_path):
+    import csv
+    from xml.etree import ElementTree
+
+    table, tree, pages = tmp_path / "items.csv", tmp_path / "items.xml", tmp_path / "md"
+    assert runner.invoke(cli, ["crawl", site, "-o", str(table), "--markdown-dir", str(pages)]).exit_code == 0
+    assert runner.invoke(cli, ["crawl", site, "-o", str(tree)]).exit_code == 0
+    with open(table, encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    urls = {item.findtext("url") for item in ElementTree.parse(tree).getroot()}
+    assert rows and {row["url"] for row in rows} == urls
+    assert len(list(pages.rglob("*.md"))) == len(rows)
+
+
+def test_crawl_cache_options(runner, site, tmp_path):
+    cached = ["--cache", str(tmp_path / "c.cache"), "--cache-mode", "replay"]
+    first, second = tmp_path / "1.jsonl", tmp_path / "2.jsonl"
+    assert runner.invoke(cli, ["crawl", site, "-o", str(first), *cached]).exit_code == 0
+    again = runner.invoke(cli, ["crawl", site, "-o", str(second), *cached])
+    pages = first.read_text(encoding="utf-8").count("\n")
+    counted = next(line for line in again.stderr.splitlines() if " cached " in line)
+    assert again.exit_code == 0 and pages and str(pages) in counted
+    assert sorted(first.read_text(encoding="utf-8").splitlines()) == sorted(second.read_text(encoding="utf-8").splitlines())
+    alone = runner.invoke(cli, ["crawl", site, "--cache-mode", "replay", "-o", str(first)])
+    assert alone.exit_code == 1 and "needs --cache" in alone.stderr
 
 
 def test_shell_plain_repl_has_names_preloaded(runner, site, monkeypatch):

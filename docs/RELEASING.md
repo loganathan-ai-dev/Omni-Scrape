@@ -4,12 +4,23 @@ How a version gets from `dev` to PyPI. One-time web-UI setup (trusted publisher,
 [GITHUB_SETUP.md](GITHUB_SETUP.md); this page is the routine.
 
 ```text
+dev  --(Run workflow, target testpypi)-->  TestPyPI  -->  try it
 dev  --(pull request, merge commit)-->  main  --(tag vX.Y.Z on the merge commit)-->  Release workflow  -->  PyPI + GitHub Release
 ```
 
 Nothing here is automatic: a person bumps the version, opens the PR, merges it and pushes the tag.
 
 ## 1. Bump the version (on `dev`)
+
+Start here, **before the first commit**: `main` usually has the merge commit of the last release, which `dev` lacks.
+
+```bash
+git switch dev
+git fetch
+git merge --ff-only origin/main       # works with uncommitted changes; refused once dev has new commits of its own
+```
+
+If it is refused, `git merge origin/main` does the same with a merge commit.
 
 `src/omniscrape/_version.py` is the single source (`pyproject.toml` reads it). Change these together:
 
@@ -42,6 +53,7 @@ python -m pytest
 mypy                                   # advisory: only make sure you add no new errors
 python scripts/sync_skills.py --check
 python scripts/release_check.py
+python scripts/check_no_proxy_credentials.py
 
 # build into a scratch folder, never into dist/
 TMP="$(mktemp -d)"
@@ -55,6 +67,7 @@ python -m pytest
 mypy
 python scripts/sync_skills.py --check
 python scripts/release_check.py
+python scripts/check_no_proxy_credentials.py
 
 $tmp = Join-Path $env:TEMP "omniscrape-release-build"
 python -m build --outdir $tmp
@@ -64,15 +77,38 @@ twine check (Get-ChildItem $tmp).FullName
 Optionally install the wheel into a clean venv and run `omniscrape --version` (the CI build job does the same).
 Check `git status`: no scratch output, no `enhancement checks/`, no state files (see the "never commit" list below).
 
-## 3. Open the pull request `dev` -> `main`
+## 3. Try it from TestPyPI (on `dev`)
 
-First `git fetch`. If `origin/main` has commits that `dev` lacks (it did at the last check: the PR #22 merge commit, whose tree
-is identical to `dev`'s), bring them in with `git merge --ff-only origin/main` before opening the PR, so `dev` stays an
-ancestor of `main`; if the fast-forward is refused, `dev` and `main` have diverged: stop and look at it.
+Push `dev`, wait for CI, then GitHub -> Actions -> **Release** -> **Run workflow** -> branch **`dev`**, target **`testpypi`**.
+(One-time setup of the test.pypi.org account: [GITHUB_SETUP.md](GITHUB_SETUP.md), section 5, step 4.)
+
+- An index accepts every version only once, so the run publishes `X.Y.Z.dev<run number>`. Fix something, push and run it
+  again as often as you like; the real `X.Y.Z` stays free for PyPI.
+- The job **Install from TestPyPI and try it** installs that build in a clean machine and fetches a page. The run's summary
+  page shows the exact version and the commands to try it on your own computer (in a temporary folder, not in the repository):
+
+```bash
+cd "$(mktemp -d)"
+python -m venv try && try/bin/python -m pip download --no-deps --index-url https://test.pypi.org/simple/ -d pkg "omni-scraper==X.Y.Z.devN"
+try/bin/python -m pip install pkg/omni_scraper-X.Y.Z.devN-py3-none-any.whl
+try/bin/omniscrape --version
+```
+
+```powershell
+cd $env:TEMP
+python -m venv try
+try\Scripts\python -m pip download --no-deps --index-url https://test.pypi.org/simple/ -d pkg "omni-scraper==X.Y.Z.devN"
+try\Scripts\python -m pip install (Get-ChildItem pkg\*.whl).FullName
+try\Scripts\omniscrape --version
+```
+
+Take only this package from TestPyPI, as above: anyone can upload any name there, so the dependencies must come from PyPI.
+
+## 4. Open the pull request `dev` -> `main`
 
 ```bash
 git fetch
-git merge --ff-only origin/main       # only if origin/main is ahead of dev
+git log --oneline dev..origin/main    # should print nothing; otherwise: git merge origin/main
 git push origin dev                   # if not pushed yet
 gh pr create --base main --head dev --title "Release X.Y.Z" --body-file docs/RELEASE_NOTES_X.Y.Z.md
 ```
@@ -83,15 +119,15 @@ CI runs on the PR; the required checks are listed below. Wait for all of them to
 **Merge with a merge commit** ("Create a merge commit", as in #21), not squash or rebase. The tag must point at a commit that
 is on `main`, and `dev` must stay an ancestor of `main` so the next `dev` -> `main` PR has no spurious conflicts.
 
-## 4. Tag the merge commit on `main`
+## 5. Tag the merge commit on `main`
 
 Before the first tag of a release, check that the `pypi` environment (GitHub -> Settings -> Environments -> `pypi`) lists
-you as a **required reviewer**; it had none at the last check, so a pushed tag would publish without any approval
+you as a **required reviewer**; without one, a pushed tag publishes without any approval
 (GITHUB_SETUP.md section 5, step 3).
 
-**Do not push the old `v0.1.0` or `v0.2.0` tags.** They would trigger the Release workflow at old commits. The only tag that
-exists is `New_release`, which carries 0.2.0 (the CHANGELOG `[0.2.0]` link points at it). The first new tag is the version
-being released now.
+**Do not push the old `v0.1.0` or `v0.2.0` tags.** They would trigger the Release workflow at old commits. Create the tag
+with the commands below, not with "Draft a new release" on GitHub: the workflow makes the release itself, with the text of
+`docs/RELEASE_NOTES_X.Y.Z.md`. (If a release for the tag is already there, it only adds the files.)
 
 ```bash
 git switch main
@@ -110,23 +146,22 @@ git push origin vX.Y.Z
 ```
 
 Wait until CI has finished on that `main` commit before pushing the tag (the Release workflow refuses a commit with no
-successful CI run). Then switch back: `git switch dev` and `git merge main` if `main` has commits `dev` does not.
+successful CI run). Then switch back: `git switch dev`, `git merge --ff-only main` and `git push origin dev`, so that `dev` has the merge commit too.
 
-## 5. Watch the release
+## 6. Watch the release
 
 GitHub -> Actions -> **Release**:
 
 1. **Build and verify**: the gates below, then `python -m build` and `twine check`.
 2. **Publish to PyPI**: uses trusted publishing (no token). If the `pypi` environment has a required reviewer, the job
    waits: open the run and click **Review deployments** -> `pypi` -> **Approve and deploy**.
-3. **Create GitHub release**: attaches the wheel and sdist and uses `docs/RELEASE_NOTES_X.Y.Z.md` as the notes. This job
-   ran for the first time with 0.3.0 (earlier versions had no such job), so after tagging open the repository's **Releases**
-   page and check that the release exists, has both files attached and shows the notes correctly.
+3. **Create GitHub release**: attaches the wheel and sdist and uses `docs/RELEASE_NOTES_X.Y.Z.md` as the notes. Open the
+   repository's **Releases** page and check that the release exists, has both files attached and shows the notes correctly.
 
-Rehearsal (optional): Actions -> Release -> **Run workflow** -> target `testpypi` (needs the TestPyPI publisher). A manual
-run with target `pypi` only works from the `main` branch.
+A manual run with target `pypi` only works from the `main` branch. It makes no tag and no GitHub release, and a tag pushed
+afterwards fails because PyPI already has the version: use the tag.
 
-## 6. Verify
+## 7. Verify
 
 ```bash
 python -m venv /tmp/verify && /tmp/verify/bin/pip install omni-scraper==X.Y.Z
@@ -152,7 +187,7 @@ These are the job names in `.github/workflows/ci.yml`; use exactly these as requ
 
 | Check name | What it does |
 |---|---|
-| `Lint` | `ruff check .`, `scripts/sync_skills.py --check`, `scripts/release_check.py`, mypy (advisory, never fails the job) |
+| `Lint` | `ruff check .`, `scripts/sync_skills.py --check`, `scripts/release_check.py`, `scripts/check_no_proxy_credentials.py`, mypy (advisory, never fails the job) |
 | `Test (ubuntu-latest, py3.11)` | full test suite with Chromium and patchright installed |
 | `Test (ubuntu-latest, py3.12)` | same |
 | `Test (ubuntu-latest, py3.13)` | same |
@@ -168,6 +203,7 @@ These are the job names in `.github/workflows/ci.yml`; use exactly these as requ
 | Gate | Where | Fails when | Fix |
 |---|---|---|---|
 | `release_check.py` (Lint) | CI | a file disagrees with `_version.py`, the CHANGELOG has no dated `[X.Y.Z]` heading or no `[Unreleased]` above it, a link line is wrong, `docs/RELEASE_NOTES_X.Y.Z.md` is missing or does not name the version | read the printed list and fix those files (section 1) |
+| `check_no_proxy_credentials.py` (Lint) | CI | a tracked file holds something that looks like a proxy login | remove it, change that password at the provider, and use `user:pass@proxy.example` in examples |
 | Skills in sync (Lint) | CI | `.claude/skills/omniscrape` differs from `.agents/skills/omniscrape` | `python scripts/sync_skills.py` |
 | Extras install together | CI | two extras need incompatible versions | adjust the bounds in `pyproject.toml` (the pip output names the conflict) |
 | sdist check (Build) | CI | the sdist contains `benchmarks/`, `tests/`, `docs/`, `.claude/`, `.agents/` or `.github/`, or lacks `py.typed` | fix `[tool.hatch.build.targets.sdist]` in `pyproject.toml` |
@@ -200,6 +236,7 @@ made by hand with `gh release create vX.Y.Z dist/* --notes-file docs/RELEASE_NOT
 ## Never commit
 
 - `enhancement checks/` (private manual-test notes)
+- proxy lists (`*proxies*.txt`): they hold logins
 - session state files (`state.json`, `*.state.json`, `*.session.json`): they hold login cookies
 - `.env`, `.env.*`, API keys, PyPI tokens (the release uses trusted publishing: there is no token to store)
 - `dist/`, `build/`, `*.egg-info/`, virtual environments, `__pycache__/`

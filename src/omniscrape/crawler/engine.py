@@ -5,7 +5,10 @@ On top of that the engine adds: robots.txt (on by default) with Crawl-delay, a p
 with fingerprint dedup and optional SQLite persistence (pause/resume), per-domain concurrency and
 AutoThrottle, scope limits (domains, depth, page budget), item pipelines and streaming.
 
-Scheduling: a worker takes the highest-priority request (first in, first out among equals) whose site is ready *now*, so a
+Focused crawls (``focus=``): links are scored (see ``omniscrape.crawler.scoring``) and, among requests of equal
+``Request.priority``, the best scored is taken first; without a focus the order is priority, then first found.
+
+Scheduling: a worker takes the highest-priority request (highest focus score among equals, then first in, first out) whose site is ready *now*, so a
 site that is delayed, paused, at its concurrency limit, out of its ``requests_per_minute`` or still loading robots.txt never
 makes a worker wait while another site has work. The last free worker goes to a site that has nothing in flight, if one has
 work of at least the same priority (or waits up to ``_HOLD_S`` for such a site's next turn), so one slow site cannot take
@@ -15,29 +18,40 @@ Rendering: with ``tier=None`` (the default) a page is fetched over HTTP, and in 
 client-rendered shell (``max_browser_pages`` limits how many). A URL pattern with three shells and no page that was fine over
 HTTP goes to the browser directly. A failed render never loses a page: the HTTP response is used, with a warning.
 
+Two things are reported and nothing is done about them (``page_checks``): a page whose text and images are those of an
+earlier URL (``stats.repeated_pages``), and a "page not found" page served with a 2xx status (``stats.soft_404_pages``).
+Each such response also says so in ``response.warnings``; it is parsed, counted and followed like any other.
+
 Blocks are never crawled through: a page that is a recognised challenge, CAPTCHA or access-denied page (``detected_block``)
 is counted in ``CrawlStats.blocked``, pauses its domain for ``block_pause_s`` and, when it was served with a 2xx status, is not
 parsed, counted as a page or followed (``on_blocked`` is told instead). Nothing is retried or escalated to get past it.
 """
 
 import asyncio
+import hashlib
 import heapq
 import inspect
+import os
+import re
 import time
 from collections import Counter
 from dataclasses import dataclass, field
-from itertools import islice
+from itertools import count, islice
 from pathlib import Path
-from typing import Any, AsyncIterator, Callable, Optional, Union
+from typing import Any, AsyncIterator, Awaitable, Callable, Optional, Protocol, Union
 from urllib.parse import urljoin, urlsplit
+
+import lxml.etree
 
 from omniscrape.classifier.strategies import EscalationStrategy, detected_block
 from omniscrape.crawler.queue import RequestQueue, site_of
 from omniscrape.crawler.robots import RobotsCache, RobotsRules
+from omniscrape.crawler.scoring import Focus, make_scorer, page_matches, score_link
 from omniscrape.crawler.spider import Request, Spider
 from omniscrape.crawler.throttle import DomainRateLimiter, DomainThrottle
 from omniscrape.crawler.urls import canonicalize, fingerprint, origin
 from omniscrape.exceptions import ConfigError
+from omniscrape.fetchers.pool import ProxyDataLimitError
 from omniscrape.fetchers.registry import tier_of
 from omniscrape.models import FetchResult
 from omniscrape.observability.logging import get_logger
@@ -47,11 +61,38 @@ from omniscrape.storage.base import BaseStorage
 logger = get_logger("omniscrape.crawler.engine")
 
 Pipeline = Callable[[Any], Any]  # returns the (possibly changed) item, or None to drop it
-_DONE = object()
 CANCEL_GRACE_S = 5.0        # on cancellation, how long pages already being parsed may take to finish
 STORAGE_FAILURE_LIMIT = 5   # pages in a row with a failed storage write that end the crawl
 _LEARN_AFTER = 3            # shells of one URL pattern (and no page fine over HTTP) before the HTTP attempt is skipped
 _RECHECK_EVERY = 10         # every n-th such page is still tried over HTTP, to notice that the pattern is not all shells
+REPEATED_WARNING = "repeated content"           # the start of the ``response.warnings`` entry of such a page
+NOT_FOUND_WARNING = "not found page"
+_REPEAT_MIN_TEXT = 200      # characters of visible text below which two pages are not compared (empty shells, stubs)
+_REPEAT_MEMORY = 100_000    # distinct pages remembered per run
+_NOT_FOUND_MAX_TEXT = 1500  # a real "not found" page says little besides; an article about error 404 says much more
+_NOT_FOUND_MAX_PAGE = 20_000
+# no predicate here: with one, libxml2 takes quadratic time on large pages (80 ms instead of 5 ms at 350 KB)
+_BODY_TEXT = lxml.etree.XPath("//body//text()", smart_strings=False)
+_UNSEEN = ("script", "style", "noscript", "template")
+_PICTURES = ("img", "source", "iframe")      # elements whose addresses are part of what a page shows
+_OWN_TEXT = lxml.etree.XPath(
+    "//body//text()[not(parent::script or parent::style or parent::noscript or parent::template or ancestor::nav "
+    "or ancestor::header or ancestor::footer or ancestor::aside)]", smart_strings=False)
+_TITLE_PARTS = re.compile(r"\s*(?:[|\u00b7\u2022\u00bb\u00ab]|::|\s[-\u2013\u2014/:]\s)\s*")
+_LOOKED_FOR = r"(?: you(?: are|'re| were)? (?:looking for|requested))?"
+_CANNOT = r"(?:can ?not|can't|could not|couldn't)"
+# A title part or first heading that is nothing but one of these says "there is no such page"
+_NOT_FOUND_TEXT = re.compile(
+    r"(?:(?:oops|sorry|whoops)[!,.]? )?(?:(?:(?:http )?error )?404(?: error)?[ :.\-\u2013\u2014]*)?(?:"
+    r"(?:the |this |that )?(?:web ?)?page" + _LOOKED_FOR + r" (?:(?:" + _CANNOT + r"|was not|wasn't|is not|isn't) (?:be )?found"
+    r"|not found|does not exist|doesn't exist|no longer exists)"
+    r"|we " + _CANNOT + r" find (?:the|that|this) page" + _LOOKED_FOR +
+    r"|seite nicht gefunden|p\u00e1gina no encontrada|page (?:introuvable|non trouv\u00e9e)|pagina non trovata"
+    r"|p\u00e1gina n\u00e3o encontrada|pagina niet gevonden|\u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 "
+    r"\u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u0430|\u30da\u30fc\u30b8\u304c\u898b\u3064\u304b"
+    r"\u308a\u307e\u305b\u3093|\u9875\u9762(?:\u4e0d\u5b58\u5728|\u672a\u627e\u5230))"
+    r"|(?:(?:http )?error 404|404 error|404 (?:page )?not found|not found[ :.\-\u2013\u2014]*(?:error )?\(?404\)?)")
+_NOT_FOUND_HINT = {"404", "not found", "error", "oops"}     # enough only when the title and the heading both say so
 _HOLD_S = 5.0               # how long the last free worker waits for the turn of a site that has nothing in flight
 
 
@@ -61,6 +102,56 @@ class _Abort(Exception):
     def __init__(self, cause: BaseException):
         super().__init__(str(cause))
         self.cause = cause
+
+
+# an answer to one of these belongs to one visitor (or is a part of a page): never cached
+_PERSONAL_HEADERS = {"cookie", "authorization", "proxy-authorization", "range"}
+_PERSONAL_OPTIONS = ("cookies", "session_cookies", "state_cookies", "auth")
+_PERSONAL_FETCHERS = ("storage_state", "user_data_dir", "cdp_url", "cookies", "auth")      # a browser that is logged in
+_RUNS = count(os.getpid())
+
+
+def _data_limit_reached(client: Any) -> bool:
+    return bool(getattr(getattr(client, "proxy_pool", None), "limit_reached", False))
+
+
+def _retry_after(result: FetchResult) -> float:
+    """The seconds its ``Retry-After`` header asks to wait, else 0."""
+    from omniscrape.client import _header_value, _retry_after_seconds
+
+    return _retry_after_seconds(_header_value(result.headers, "retry-after")) or 0.0
+
+
+class _Robots(RobotsCache):
+    """``RobotsCache`` takes any failure for "unreachable: crawl nothing"; a used-up proxy data limit is not that."""
+
+    async def _fetch(self, base: str) -> RobotsRules:
+        rules = await super()._fetch(base)
+        if rules.disallow_all and _data_limit_reached(self.client):
+            self.client.proxy_pool.check_limit()            # raises: nothing is remembered, the pages stay pending
+        return rules
+
+
+class ResponseCache(Protocol):
+    """What ``CrawlEngine(cache=...)`` needs. Asked only for a GET without a body, a ``Range``, cookies, an ``Authorization``
+    header or a saved login: such answers belong to one visitor. Once the client has sent a form (which may have logged it
+    in) it is not asked again. A login by opening a link cannot be recognised: do not use a cache for such a crawl."""
+
+    async def fetch(self, request: Request, download: Callable[..., Awaitable[FetchResult]], *, tier: Any,
+                    variant: str) -> FetchResult:
+        """The answer for ``request``: a remembered one, or ``await download(extra_headers)``. Safe to call concurrently.
+
+        ``tier`` is the tier in force (``None``: automatic) and ``variant`` stands for the request headers and fetch options
+        in force (``""``: none). A remembered answer may only be used for the same URL, tier and variant.
+
+        ``extra_headers`` (optional, e.g. ``If-None-Match``) are sent over HTTP only, never by a browser; the result may then be a
+        304. A 304 says nothing about a page a browser rendered (stored ``fetcher_tier`` 2 or 3): send none for those.
+
+        An answer that is not a fresh download is a copy of its own with ``_cache_state`` ``"hit"`` (the site was not asked;
+        ``latency_ms`` 0) or ``"unchanged"`` (the site said 304). Remember only 2xx pages that are not a recognised block, and
+        never a download whose ``_cache_state`` is ``"personal"``: the client may have been logged in while it waited. An
+        exception fails the page."""
+        ...
 
 
 @dataclass
@@ -80,7 +171,13 @@ class CrawlStats:
     blocked: int = 0            # fetched pages that are a recognised challenge / CAPTCHA / access block (any status)
     browser_pages: int = 0      # responses rendered by a browser tier
     storage_errors: int = 0     # items the storage backend failed to write
+    cached: int = 0             # pages answered by ``cache`` without asking the site
+    unchanged: int = 0          # pages the site confirmed as unchanged since the cached copy (HTTP 304)
+    matches: int = 0            # parsed pages that match ``focus``
+    repeated_pages: int = 0     # parsed pages showing the same text and images as an earlier URL
+    soft_404_pages: int = 0     # parsed pages that say "not found" although served with a 2xx status
     already_finished: bool = False   # resume found nothing left to do
+    data_limit_reached: bool = False   # stopped by ``ProxyPoolManager(max_bytes=...)``; the rest is still pending
     status_counts: Counter = field(default_factory=Counter)
 
     @property
@@ -97,7 +194,10 @@ class CrawlStats:
                 "filtered_depth": self.filtered_depth, "filtered_budget": self.filtered_budget,
                 "duplicates": self.duplicates, "invalid_requests": self.invalid_requests, "blocked": self.blocked,
                 "browser_pages": self.browser_pages, "storage_errors": self.storage_errors,
-                "already_finished": self.already_finished, "status_counts": dict(self.status_counts),
+                "cached": self.cached, "unchanged": self.unchanged, "matches": self.matches,
+                "repeated_pages": self.repeated_pages, "soft_404_pages": self.soft_404_pages,
+                "already_finished": self.already_finished,
+                "data_limit_reached": self.data_limit_reached, "status_counts": dict(self.status_counts),
                 "elapsed_s": round(self.elapsed, 3), "pages_per_sec": round(self.pages_per_sec, 2)}
 
 
@@ -109,6 +209,44 @@ def _host_port(url: str) -> tuple[str, Optional[int]]:
     except UnicodeError:
         pass
     return host, parts.port
+
+
+def _said(text: str) -> str:
+    """A title part or heading in the form it is compared in."""
+    return " ".join(text.split()).replace("\u2019", "'").casefold().strip(" .!")
+
+
+def _visible_text(root: Any) -> str:
+    """The text of the body without scripts and styles, white space collapsed."""
+    unseen = {element.text for element in root.iter(*_UNSEEN)}
+    return " ".join("".join([text for text in _BODY_TEXT(root) if text not in unseen]).split())
+
+
+def _looks_not_found(root: Any) -> bool:
+    """Whether a 2xx page says it is a "page not found" page: its ``<title>`` (or a part of it) or first ``<h1>`` is such a
+    phrase and nothing else, and it has little other text outside navigation, header and footer. English and a few other
+    languages; it prefers to miss a page over flagging a real one."""
+    heading = root.find(".//h1")
+    title = " ".join((root.findtext(".//title") or "").split())     # first: a long run of spaces takes the split quadratic time
+    parts = [_said(part) for part in _TITLE_PARTS.split(title)]
+    head = _said("".join(heading.itertext())) if heading is not None else ""
+    said = any(_NOT_FOUND_TEXT.fullmatch(text) for text in (*parts, head) if text) or (
+        head in _NOT_FOUND_HINT and any(part in _NOT_FOUND_HINT for part in parts)
+        and "404" in (head, *parts))
+    # the length tests run only for a page that says it is missing
+    return (said and len(_visible_text(root)) <= _NOT_FOUND_MAX_PAGE
+            and len(" ".join("".join(_OWN_TEXT(root)).split())) <= _NOT_FOUND_MAX_TEXT)
+
+
+def _content_key(root: Any) -> Optional[bytes]:
+    """What a page shows, as a hash: its visible text (white space aside) and the addresses of its images and frames; ``None`` for too little."""
+    text = _visible_text(root)
+    if len(text) < _REPEAT_MIN_TEXT:
+        return None
+    digest = hashlib.blake2b(text.encode("utf-8", "surrogatepass"), digest_size=16)
+    shown = [value for el in root.iter(*_PICTURES) for name, value in el.attrib.items() if "src" in name]     # data-src, srcset ...
+    digest.update("\n".join(shown).encode("utf-8", "surrogatepass"))
+    return digest.digest()
 
 
 def _url_pattern(url: str) -> str:
@@ -149,6 +287,10 @@ class CrawlEngine:
         requests_per_minute: Optional[int] = None,
         max_browser_pages: Optional[int] = None,
         retry_failed: bool = False,
+        cache: Optional["ResponseCache"] = None,
+        focus: Optional[Focus] = None,
+        stop_after_matches: Optional[int] = None,
+        page_checks: bool = True,
     ):
         """``tier``: ``None`` (default) fetches over HTTP and renders client-rendered pages in a browser; ``1`` is HTTP only;
         ``2`` / ``3`` / a fetcher name use that fetcher for every page. A request or session tier wins. Requests with a body
@@ -172,14 +314,40 @@ class CrawlEngine:
         page is not counted as a page, parsed or followed. A block served with another status (a bare 403, a 503 challenge) is
         only counted, paused and marked failed: ``on_blocked`` is not called for it.
 
+        ``cache``: a ``ResponseCache`` every plain GET goes through (see it): it can answer from an earlier crawl, or ask the
+        site whether the page changed. ``stats.cached`` / ``stats.unchanged`` count those answers.
+
         ``requests_per_minute``: passed to the ``OmniClient`` the engine creates (see ``OmniClient``); an injected ``client`` is
-        configured by the caller, so the value is not applied to it (no double limiting)."""
+        configured by the caller, so the value is not applied to it (no double limiting).
+
+        ``focus``: crawl the most promising links first. A keyword, a list of keywords, or a scorer
+        ``callable(url, link_text) -> number`` (see ``omniscrape.crawler.scoring``). Every request is scored, the built-in
+        scorer by the words of its address and, for links from ``LinkExtractor``, of its link text. ``Request.priority``
+        still wins: the score only orders requests of equal priority. With a focus, links are not discarded once
+        ``max_pages`` of them are queued (a better one may come later). Scores are saved with a queue file; resuming with a
+        different ``focus`` does not rescore requests already queued.
+
+        ``stop_after_matches``: fetch nothing new once this many parsed pages of this run match the focus
+        (``stats.matches``; pages already in flight still finish). A page matches when all the words of one keyword are in
+        its address or ``<title>`` (a custom scorer: its ``matches(url, title)``, else a score above 0). The rest stays
+        pending, so a queue file can be resumed.
+
+        ``page_checks``: report repeated content and "not found" pages served with a 2xx status (see the module docstring).
+        Pages are compared within one run; the first URL with a text is remembered, for up to 100,000 distinct ones."""
         if isinstance(block_pause_s, bool) or not isinstance(block_pause_s, (int, float)) or not 0 <= block_pause_s <= 60:
             raise ConfigError(f"block_pause_s must be between 0 and 60 seconds (0 disables it), got {block_pause_s!r}")
         if max_browser_pages is not None and (isinstance(max_browser_pages, bool) or not isinstance(max_browser_pages, int)
                                               or max_browser_pages < 0):
             raise ConfigError(f"max_browser_pages must be an integer >= 0 (or None for no limit), got {max_browser_pages!r}")
         DomainRateLimiter(requests_per_minute)           # validates it now (ConfigError), not when the crawl starts
+        if stop_after_matches is not None:
+            if focus is None:
+                raise ConfigError("stop_after_matches needs focus=: there is nothing to match without it")
+            if isinstance(stop_after_matches, bool) or not isinstance(stop_after_matches, int) or stop_after_matches < 1:
+                raise ConfigError(f"stop_after_matches must be an integer >= 1, got {stop_after_matches!r}")
+        self._scorer = None if focus is None else make_scorer(focus)
+        self.stop_after_matches = stop_after_matches
+        self.page_checks = page_checks
         self.block_pause_s = float(block_pause_s)
         self.on_blocked = on_blocked
         self.requests_per_minute = requests_per_minute
@@ -201,6 +369,7 @@ class CrawlEngine:
         self.queue_path = queue_path
         self.resume = resume
         self.retry_failed = retry_failed
+        self.cache = cache
         self.tier = tier
         self.max_browser_pages = max_browser_pages
         self.user_agent = user_agent
@@ -219,6 +388,10 @@ class CrawlEngine:
         self._waiting_workers = 0
         self._in_flight = 0
         self._stop = False
+        self._halted = False                                # nothing new is fetched (stop_after_matches)
+        self._closing = False                               # the crawl is being cancelled or aborted
+        self._blocked: set[asyncio.Task] = set()            # workers waiting for room in the stream() buffer
+        self._content: dict[bytes, str] = {}                # content hash -> the first URL that showed it
         self._active: Counter = Counter()                  # site -> requests in flight
         self._timers: list[tuple[float, str]] = []         # (throttle clock, site) of sites waiting for their turn
         self._parked: set[str] = set()                     # sites at their concurrency limit
@@ -234,11 +407,14 @@ class CrawlEngine:
         self._fatal: Optional[BaseException] = None
         self._storage_failures = 0                         # pages in a row with an item that could not be stored
         self._storage_error: Optional[BaseException] = None
+        self._cache_off = False                            # said once that a sent form ended the use of the cache
         self._browser_used = 0
         self._browser_missing: Optional[str] = None
         self._shells: Counter = Counter()                  # URL pattern -> pages that needed rendering
         self._direct: Counter = Counter()                  # URL pattern -> pages due to skip the HTTP attempt
         self._fine_patterns: set[str] = set()              # URL patterns with a page that was fine over HTTP
+        self._monitor: Optional[Any] = None                # the client's DefenseMonitor, when recording is on
+        self._run_id = 0
 
     # ------------------------------------------------------------------ public
     async def run(self) -> CrawlStats:
@@ -253,10 +429,12 @@ class CrawlEngine:
         self._reset_run_state()
         self._cond = asyncio.Condition()
         self.stats = CrawlStats()
+        self._monitor = getattr(self.client, "monitor", None)
+        self._run_id = int(time.time() * 1000) * 1000 + next(_RUNS) % 1000       # apart also when started together; below 2**53
         queue: Optional[RequestQueue] = None
         try:
-            queue = self.queue = RequestQueue(self.queue_path)
-            self.robots = RobotsCache(self.client, self.user_agent) if self.obey_robots else None
+            queue = self.queue = RequestQueue(self.queue_path, autocommit=False)
+            self.robots = _Robots(self.client, self.user_agent) if self.obey_robots else None
             if await self._prepare_queue():
                 logger.info(f"Crawl '{self.spider.name}' started (concurrency={self.concurrency}, robots={self.obey_robots})")
                 await self._run_workers()
@@ -267,31 +445,42 @@ class CrawlEngine:
         logger.info(f"Crawl '{self.spider.name}' finished: {self.stats.to_dict()}")
         return self.stats
 
-    async def stream(self) -> AsyncIterator[Any]:
+    def _report_progress(self, final: bool = False) -> None:
+        if self._monitor is not None:
+            self._monitor.record_crawl_progress({**self.stats.to_dict(), "queued": len(self.queue)},
+                                                run_id=self._run_id, final=final)
+
+    async def stream(self, max_buffered: int = 100) -> AsyncIterator[Any]:
         """Run the crawl and yield items as they are scraped.
+
+        At most ``max_buffered`` items wait to be read: with a slower reader the pages being handled wait for room and no
+        further ones are started, so the memory used stays bounded. A page whose items were still waiting for room when the
+        crawl was closed stays pending (a queue file fetches it again).
 
         If the crawl fails before it starts (e.g. an unknown ``default_session``), the error is raised here
         instead of leaving the consumer waiting forever. Closing the generator (``aclose()``, or leaving a ``async with
         contextlib.aclosing(engine.stream())`` block early) cancels the crawl.
         """
-        items: asyncio.Queue = asyncio.Queue()
+        if isinstance(max_buffered, bool) or not isinstance(max_buffered, int) or max_buffered < 1:
+            raise ConfigError(f"max_buffered must be an integer >= 1, got {max_buffered!r}")
+        items: asyncio.Queue = asyncio.Queue(maxsize=max_buffered)
         self._item_queue = items
         task = asyncio.create_task(self.run())
         getter: Optional[asyncio.Future] = None
         try:
             while True:
+                if not items.empty():
+                    yield items.get_nowait()
+                    continue
+                if task.done():
+                    break
                 getter = asyncio.ensure_future(items.get())
                 await asyncio.wait({getter, task}, return_when=asyncio.FIRST_COMPLETED)
                 if getter.done():
-                    item = getter.result()
-                    if item is _DONE:
-                        break
-                    yield item
-                    continue
-                # run() finished without signalling completion: it failed before the crawl started.
-                task.result()
-                break
-            await task
+                    yield getter.result()
+                else:
+                    getter.cancel()
+            await task                                  # raises what ended the crawl
         finally:
             if getter is not None and not getter.done():
                 getter.cancel()
@@ -359,10 +548,14 @@ class CrawlEngine:
         # robots.txt is not loaded yet may still turn out disallowed, so it neither counts nor is dropped.
         # With a persistent queue, keep every link as pending so a budget stop is a resumable pause;
         # the budget then limits fetches in _worker only.
-        counts = self.robots is None or rules is not None
-        if counts and self.max_pages is not None and self.queue_path is None and self._scheduled >= self.max_pages:
+        counts = (self.robots is None or rules is not None) and not req.meta.get("_no_budget")     # e.g. a child sitemap
+        # A focused crawl keeps them all: a link found later may well score higher than those already queued.
+        if (counts and self.max_pages is not None and self.queue_path is None and self._scorer is None
+                and self._scheduled >= self.max_pages):
             self.stats.filtered_budget += 1
             return False
+        if self._scorer is not None and (req.dont_filter or not self.queue.has_seen(req.fingerprint())):
+            req._score = self._judge(score_link, req.url, req._link_text)
         if not self.queue.add(req):
             self.stats.duplicates += 1
             return False
@@ -435,13 +628,18 @@ class CrawlEngine:
                 rules = self._rules[base] = await self.robots.rules_for(url)
             if seed:
                 await self._seed_from_sitemaps(base, rules)
+                if _data_limit_reached(self.client):        # a sitemap may be missing: seed again on resume
+                    return
                 self._unseeded -= 1
                 if not self._unseeded:
                     self.queue.set_meta("seeded", "1")
+        except ProxyDataLimitError as exc:
+            self._stop_for_data(exc)
         except Exception as exc:
             self._fatal = exc
         finally:
             self._preps.pop(base, None)
+            self.queue.commit()                  # what the sitemaps added
             if seed:
                 self._seeding[site_of(url)] -= 1
             for site in self._prep_sites.pop(base, set()) | self._parked:
@@ -464,7 +662,7 @@ class CrawlEngine:
         if rules is not None and (delay := rules.crawl_delay(self.user_agent)):
             self.throttle.set_floor(site_of(base), delay)
         for sm in sitemaps or [f"{base}/sitemap.xml"]:
-            limit = self.max_pages or 50_000
+            limit = (self.max_pages if self._scorer is None else None) or 50_000     # a focused crawl picks from all
             for entry in await sitemap_entries(self.client, urljoin(base + "/", sm), limit, throttle=self.throttle,
                                                accept=self._accept_from_sitemap):
                 meta = {"sitemap_lastmod": entry.lastmod} if entry.lastmod else None
@@ -555,7 +753,8 @@ class CrawlEngine:
         return True
 
     def _idle_site(self, priority: int) -> Optional[str]:
-        """A ready site with nothing in flight whose best request has at least ``priority``."""
+        """A ready site with nothing in flight whose best request has at least ``priority``. A ``focus`` score does not count here:
+        a slow site with better links must not take the last free worker as well."""
         queue = self.queue
         passed: list[str] = []
         found = None
@@ -623,9 +822,10 @@ class CrawlEngine:
     async def _stop_workers(self, workers: list[asyncio.Task]) -> None:
         """Cancel waiting and fetching workers (their requests stay pending); let those handling a page finish it, so that
         a resumed crawl neither loses nor repeats it."""
-        self._stop = True
+        self._stop = self._closing = True
         for worker in workers:
-            if worker not in self._emitting:
+            # one waiting for room in a stream() buffer is cancelled too: the reader may be gone
+            if worker not in self._emitting or worker in self._blocked:
                 worker.cancel()
         try:
             await asyncio.wait(workers, timeout=CANCEL_GRACE_S)
@@ -642,6 +842,8 @@ class CrawlEngine:
             task.cancel()
         if tasks:
             await asyncio.gather(*tasks, return_exceptions=True)
+        if queue is not None:
+            self._report_progress(final=True)
         steps: list[tuple[str, Callable[[], Any]]] = []
         if queue is not None:
             steps.append(("queue", queue.close))
@@ -658,8 +860,6 @@ class CrawlEngine:
             except Exception as exc:
                 logger.error(f"Closing the {name} failed: {exc}")
                 first = first or exc
-        if self._item_queue is not None:
-            await self._item_queue.put(_DONE)
         return first
 
     async def _worker(self) -> None:
@@ -672,11 +872,11 @@ class CrawlEngine:
                         raise _Abort(self._fatal)
                     if self._stop:
                         return
-                    budget_left = self.max_pages is None or self._started_fetches < self.max_pages
+                    budget_left = not self._halted and (self.max_pages is None or self._started_fetches < self.max_pages)
                     picked = await self._select() if budget_left else None
                     if picked:
                         self._in_flight += 1
-                        self._started_fetches += 1
+                        self._started_fetches += not picked[2].meta.get("_no_budget")
                         break
                     if self._in_flight == 0 and not +self._seeding and (
                             not budget_left or (not len(self.queue) and not self._preps)):
@@ -684,6 +884,7 @@ class CrawlEngine:
                         self._cond.notify_all()
                         return
                     self._arm_alarm()
+                    self.queue.commit()          # no transaction stays open while this worker has nothing to do
                     self._waiting_workers += 1
                     try:
                         await self._cond.wait()
@@ -694,29 +895,85 @@ class CrawlEngine:
                 await self._process(site, key, req)
             except _Abort:
                 raise
+            except ProxyDataLimitError as exc:
+                self.queue.restore(key, req)                      # still pending, in the file too
+                self._stop_for_data(exc)
             except Exception as exc:  # never let one page kill a worker
                 logger.error(f"Unhandled error processing {req.url}: {exc}")
                 self.stats.failed += 1
                 self.queue.mark_failed(key)
             finally:
+                self.queue.commit()              # the page's new links and its done mark, together
                 self._emitting.discard(task)
                 async with self._cond:
                     self._in_flight -= 1
                     self._cond.notify_all()
 
+    def _stop_for_data(self, exc: BaseException) -> None:
+        """The proxy data limit is used up: fetch nothing new and end the crawl with the rest pending."""
+        if not self.stats.data_limit_reached:
+            logger.warning(f"Crawl '{self.spider.name}' stops: {exc}")
+        self.stats.data_limit_reached = self._halted = True
+
     # ------------------------------------------------------------------ fetching
     def _can_render(self) -> bool:
         return self._browser_missing is None and (self.max_browser_pages is None or self._browser_used < self.max_browser_pages)
 
-    async def _fetch(self, req: Request, tier: Any, headers: Optional[dict[str, str]], extra: dict[str, Any]) -> FetchResult:
-        """One fetch. With ``tier=None`` the engine takes the client's HTTP-to-browser escalation apart, so that it can count
-        browser pages against the budget and go straight to the browser for URL patterns that are all shells."""
+    def _cache_variant(self, headers: Optional[dict[str, str]], extra: dict[str, Any]) -> Optional[str]:
+        """What tells apart two answers for one URL, or ``None`` when the answer is personal and must not be cached."""
+        given = {**(getattr(self.client, "headers", None) or {}), **(headers or {})}
+        setup = getattr(self.client, "fetcher_options", None) or {}
+        names = {k.lower() for sent in (given, *(o.get("default_headers") or {} for o in setup.values())) for k in sent}
+        if names & _PERSONAL_HEADERS or any(extra.get(k) for k in _PERSONAL_OPTIONS) or getattr(self.client, "_state", None):
+            return None
+        if getattr(self.client, "_sent_body", False):
+            if not self._cache_off:
+                self._cache_off = True
+                logger.info("The crawl cache is not used from here on: a form was sent, so pages may belong to a login")
+            return None
+        if any(options.get(k) for options in setup.values() for k in _PERSONAL_FETCHERS):
+            return None
+        proxy = getattr(self.client, "proxy", None)              # another country may get another page
+        shape = {"proxy": repr(proxy), "headers": sorted((k.lower(), str(v)) for k, v in given.items()), "options": sorted((k, repr(v)) for k, v in extra.items()),
+                 "fetchers": sorted((name, sorted((k, repr(v)) for k, v in options.items())) for name, options in setup.items() if options)}
+        return hashlib.sha256(repr(shape).encode()).hexdigest() if given or extra or proxy or shape["fetchers"] else ""
+
+    async def _fetch_cached(self, req: Request, tier: Any, headers: Optional[dict[str, str]], extra: dict[str, Any]) -> FetchResult:
+        variant = (self._cache_variant(headers, extra)
+                   if self.cache is not None and req.method.upper() == "GET" and req.body_bytes() is None else None)
+        if self.cache is None or variant is None:
+            return await self._fetch_page(req, tier, headers, extra)
+
+        async def download(validators: Optional[dict[str, str]] = None) -> FetchResult:
+            result = await self._fetch_page(req, tier, headers, extra, validators)
+            if getattr(self.client, "_sent_body", False):          # sent while this request waited (a retry, a permit)
+                result._cache_state = "personal"
+            return result
+
+        return await self.cache.fetch(req, download, tier=tier, variant=variant)
+
+    async def _fetch_page(self, req: Request, tier: Any, headers: Optional[dict[str, str]], extra: dict[str, Any],
+                          validators: Optional[dict[str, str]] = None) -> FetchResult:
+        one_event = getattr(self.client, "_one_event", None)
+        if tier is None and one_event is not None:         # HTTP and browser fetches of one page are one monitoring event
+            return await one_event(req.url, lambda: self._fetch(req, tier, headers, extra, validators))
+        return await self._fetch(req, tier, headers, extra, validators)
+
+    async def _fetch(self, req: Request, tier: Any, headers: Optional[dict[str, str]], extra: dict[str, Any],
+                     validators: Optional[dict[str, str]] = None) -> FetchResult:
+        """One page. With ``tier=None`` the engine takes the client's HTTP-to-browser escalation apart, so that it can count
+        browser pages against the budget and go straight to the browser for URL patterns that are all shells. ``validators``
+        (``If-None-Match`` ...) go to plain HTTP requests only: a browser fails on a 304, and would send them with every script."""
         client: Any = self.client
         url, method = req.url, req.method
+        asking = headers
+        if validators:
+            replaced = {k.lower() for k in validators}
+            asking = {**{k: v for k, v in (headers or {}).items() if k.lower() not in replaced}, **validators}
         if tier is not None:
-            return await client.fetch(url, tier=tier, headers=headers, method=method, **extra)
+            return await client.fetch(url, tier=tier, headers=asking if tier_of(tier) == 1 else headers, method=method, **extra)
         pattern = _url_pattern(url)
-        if pattern not in self._fine_patterns and self._shells[pattern] >= _LEARN_AFTER and self._can_render():
+        if not validators and pattern not in self._fine_patterns and self._shells[pattern] >= _LEARN_AFTER and self._can_render():
             self._direct[pattern] += 1
             if self._direct[pattern] % _RECHECK_EVERY:
                 rendered, problem = await self._render(
@@ -727,7 +984,7 @@ class CrawlEngine:
                 if self._is_fine(result):
                     self._fine_patterns.add(pattern)
                 return self._unrendered(result, problem)
-        result = await client.fetch(url, tier=1, headers=headers, method=method, **extra)
+        result = await client.fetch(url, tier=1, headers=asking, method=method, **extra)
         if not (200 <= result.status_code < 300 and result.fetcher_tier == 1 and not detected_block(result)
                 and self._can_render()):
             return result
@@ -753,6 +1010,8 @@ class CrawlEngine:
         self._browser_used += 1
         try:
             result: FetchResult = await fetch()
+        except ProxyDataLimitError:
+            raise                        # the page stays pending: an unrendered copy is not what was asked for
         except Exception as exc:
             current = asyncio.current_task()
             if current is not None and current.cancelling():
@@ -765,9 +1024,7 @@ class CrawlEngine:
         if 200 <= result.status_code < 300 or detected_block(result):
             return result, ""
         if result.status_code in (429, 503):               # the site asked to slow down, whatever is returned
-            from omniscrape.client import _header_value, _retry_after_seconds
-
-            self.throttle.pause(site_of(url), _retry_after_seconds(_header_value(result.headers, "retry-after")) or 0.0)
+            self.throttle.pause(site_of(url), _retry_after(result))
         logger.warning(f"Rendering {url} returned HTTP {result.status_code}")
         return None, f"rendering returned HTTP {result.status_code}"
 
@@ -792,20 +1049,25 @@ class CrawlEngine:
         status: Optional[int] = None
         latency_s: Optional[float] = None
         blocked = False
+        asked = True                                         # False: a cache answered, which says nothing about the site
         try:
             tier, headers, extra = self._session_options(req)
-            result: FetchResult = await self._fetch(req, tier, headers, extra)
+            result: FetchResult = await self._fetch_cached(req, tier, headers, extra)
             status = result.status_code
             limiter = getattr(self.client, "_rate_limiter", None)
             if result.latency_ms > 0 or getattr(limiter, "enabled", False):
                 latency_s = max(result.latency_ms, 0.0) / 1000.0     # the fetch itself, without any wait for a request permit
             blocked = detected_block(result)
+            asked = not result.from_cache
+        except ProxyDataLimitError:
+            raise                                             # not a failed page: see ``_worker``
         except Exception as exc:
             current = asyncio.current_task()
             if current is not None and current.cancelling():
                 raise asyncio.CancelledError() from exc       # not a failed page: it stays pending
             self.stats.failed += 1
             self.queue.mark_failed(key)
+            self.queue.commit()                              # before the spider's own code, which may take long
             await self.spider.on_error(req, exc)
             return
         finally:
@@ -815,14 +1077,12 @@ class CrawlEngine:
             elapsed_s = latency_s if latency_s is not None else ((time.perf_counter() - started) if started else None)
             pause = 0.0
             if status in (429, 503):
-                from omniscrape.client import _header_value, _retry_after_seconds
-
-                pause = _retry_after_seconds(_header_value(result.headers, "retry-after")) or 0.0
+                pause = _retry_after(result)
             if blocked and self.block_pause_s > 0:
                 pause = max(pause, self.block_pause_s)       # the longer wait wins; ``pause`` caps it at 60 s
-            if pause:
+            if pause and asked:
                 self.throttle.pause(site, pause)
-            self.throttle.release(site, elapsed_s, status)
+            self.throttle.release(site, elapsed_s if asked else None, status if asked else None)
             self._active[site] -= 1
             self._parked.discard(site)
             self.queue.unhold(site)                          # its readiness changed: look again
@@ -830,7 +1090,11 @@ class CrawlEngine:
                 await self._wake()
 
         self.stats.status_counts[result.status_code] += 1
-        if result.fetcher_tier in (2, 3):
+        if result.from_cache:
+            self.stats.cached += 1
+        elif result.unchanged:
+            self.stats.unchanged += 1
+        elif result.fetcher_tier in (2, 3):
             self.stats.browser_pages += 1
         if blocked:
             self.stats.blocked += 1
@@ -880,6 +1144,12 @@ class CrawlEngine:
         if claimed:
             self.queue.visited.add((final, name))            # type: ignore[arg-type]
         self.stats.pages += 1
+        if self.stats.pages % 50 == 0:
+            self._report_progress()
+        if self.page_checks:
+            self._check_page(result, selector, final)
+        if self._scorer is not None:
+            self._count_match(selector, final)
 
         callback = req.callback
         if callback is None and req.callback_name:
@@ -901,6 +1171,42 @@ class CrawlEngine:
             self.queue.mark_done(key)
         if redirected and claimed:
             self._settle_redirect(req, result.url, name)         # type: ignore[arg-type]
+
+    def _check_page(self, result: FetchResult, selector: Selector, url: str) -> None:
+        kind = next((v for k, v in result.headers.items() if k.lower() == "content-type"), "")
+        if kind and "html" not in kind.lower():
+            return
+        found: list[str] = []
+        if _looks_not_found(selector.root):
+            self.stats.soft_404_pages += 1
+            found.append(f"{NOT_FOUND_WARNING}: {url} says there is no such page, with HTTP {result.status_code}")
+        key = _content_key(selector.root)
+        if key is not None:
+            first = self._content.get(key)
+            if first is None:
+                if len(self._content) < _REPEAT_MEMORY:
+                    self._content[key] = url
+            elif first != url:
+                self.stats.repeated_pages += 1
+                found.append(f"{REPEATED_WARNING}: {url} shows the same text and images as {first}")
+        if found:
+            result.warnings = [*result.warnings, *found]          # a new list: a cache may hold the old one
+
+    def _judge(self, ask: Callable[..., Any], url: str, text: str) -> Any:
+        """The scorer's answer; its own error costs the URL its rank, never a page or its items."""
+        try:
+            return ask(self._scorer, url, text)
+        except Exception as exc:
+            logger.error(f"The focus scorer failed for {url}: {type(exc).__name__}: {exc}")
+            return 0.0
+
+    def _count_match(self, selector: Selector, url: str) -> None:
+        title = selector.root.findtext(".//title") or ""
+        if self._judge(page_matches, url, " ".join(title.split())):
+            self.stats.matches += 1
+            if self.stop_after_matches is not None and self.stats.matches >= self.stop_after_matches and not self._halted:
+                self._halted = True
+                logger.info(f"{self.stats.matches} pages match the focus: no more pages are fetched")
 
     def _storage_failed(self, key: str) -> None:
         """A page with an item that could not be stored. Pages are counted, not items, so that one page of bad items does
@@ -981,5 +1287,26 @@ class CrawlEngine:
         if stored:
             self.stats.items += 1
         if self._item_queue is not None:
-            await self._item_queue.put(item)
+            await self._put_item(self._item_queue, item)
         return stored
+
+    async def _put_item(self, items: asyncio.Queue, item: Any) -> None:
+        """Hand an item to ``stream()``, waiting while its buffer is full."""
+        if not items.full():
+            items.put_nowait(item)
+            return
+        if self._closing:
+            if self.storage is not None:
+                return                       # stored already: finish the page, or a resume would store it twice
+            raise asyncio.CancelledError("the crawl is closing")      # leaves the page pending
+        task = asyncio.current_task()
+        assert task is not None
+        self._blocked.add(task)
+        try:
+            await items.put(item)
+        except asyncio.CancelledError:
+            if not (self._closing and self.storage is not None):
+                raise
+            task.uncancel()                  # as above: the item is stored, the page may finish
+        finally:
+            self._blocked.discard(task)

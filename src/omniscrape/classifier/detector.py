@@ -26,9 +26,6 @@ from omniscrape.classifier.classifiers import (
 from omniscrape.classifier.classifiers import detect_auth_expiry as _detect_auth_expiry
 from omniscrape.classifier.models import AuthExpiryInfo, DefenseAssessment, LegacyVerdict
 from omniscrape.models import DefenseSystem, FetchResult, PageClassification, PageType
-from omniscrape.observability.logging import get_logger
-
-logger = get_logger("omniscrape.classifier")
 
 BLOCK_STATUSES = {401, 403, 405, 429, 503}
 

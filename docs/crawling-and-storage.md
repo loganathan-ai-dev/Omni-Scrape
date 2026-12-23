@@ -59,9 +59,40 @@ print(stats.to_dict())
 - **Redirects**: the final URL has to be inside `allowed_domains` and allowed by `robots.txt`, and each page is parsed once however it was reached. An allowed `www.example.com` also covers `example.com`.
 - **POST**: `Request(url, data={"q": "x"})` or `Request(url, json={...})`; the body is part of the request's identity.
 - **Item pipelines**: Pass `pipelines=[fn1, fn2]` to transform or drop (`return None`) yielded items before storage.
-- **Streaming**: Use `async for item in engine.stream(): ...` instead of `.run()`.
+- **Streaming**: `async for item in engine.stream(): ...` instead of `.run()`. At most `max_buffered=100` items wait for
+  you; then the crawl waits. Leaving the loop stops the
+  crawl; items still waiting are dropped although their pages are done, so add a `storage=` if you will resume.
+- **Focus**: `focus=["running shoes"]` follows links whose address or link text holds the words first;
+  `stop_after_matches=20` stops once 20 pages have all words of a keyword in their address or title (`stats.matches`,
+  counted per run). `focus=KeywordScorer([...], link_text=False)` judges addresses only, `focus=fn` is your own
+  `fn(url, link_text) -> float` (higher first). `Request(priority=)` beats the score.
+- **Page checks**: a page with the visible text and image addresses of an earlier one (a price that only a script shows, or
+  another `<title>`, makes no difference), or a "not found" page served with HTTP 200, is
+  still parsed, but carries a `response.warnings` entry (`repeated content: ...` / `not found page: ...`) and is counted in
+  `stats.repeated_pages` / `stats.soft_404_pages`. "Not found" is recognised in English and a few other languages only.
+  `page_checks=False` turns both off.
+- **Proxy data limit**: with `ProxyPoolManager(max_bytes=...)` the crawl stops at the limit, `stats.data_limit_reached`
+  is set and, with `queue_path`, the next run continues where it stopped.
 
 ---
+
+```python
+from omniscrape import CrawlEngine, LinkExtractor, OmniClient, ProxyPoolManager, Request, Spider
+
+class Shop(Spider):
+    start_urls = ["https://shop.example.com/"]
+
+    async def parse(self, response, selector):
+        yield {"url": response.url}
+        for link in LinkExtractor().extract(selector, response.url):
+            yield Request(link)
+
+stats = await CrawlEngine(Shop(), focus=["running shoes"], stop_after_matches=20, max_pages=200).run()
+
+pool = ProxyPoolManager.from_file("proxies.txt", max_bytes=500_000_000)
+async with OmniClient(proxy_pool=pool) as client:
+    stats = await CrawlEngine(Shop(), client=client, queue_path="crawl.db").run()
+```
 
 ## `LinkExtractor` Filtering
 
@@ -83,6 +114,75 @@ links = LinkExtractor(
 
 - **[`JSONLStorage`](../src/omniscrape/storage/jsonl_backend.py)**: Zero-dependency line-delimited JSON writer (`JSONLStorage("out.jsonl")`).
 - **[`DuckDBStorage`](../src/omniscrape/storage/duckdb_backend.py)**: Analytical columnar storage (`pip install "omni-scraper[storage]"`), auto-creating tables from dict/Pydantic keys (`DuckDBStorage("out.duckdb", table_name="items")`).
+- **`CSVStorage`** (`CSVStorage("out.csv")`): UTF-8 that opens correctly in Excel. Nested values are JSON in one cell; a key
+  first seen later becomes a new column (the header is completed at once, by rewriting the file). Text that a spreadsheet
+  would run as a formula gets a leading `'`; numbers such as `-12.50` are left alone. Appending needs a UTF-8 file with
+  commas: any other (Excel may have re-saved it) raises `ConfigError` and is left as it is.
+- **`XMLStorage`** (`XMLStorage("out.xml")`): `<items><item>...`. A key that is not a valid XML name becomes
+  `<field name="...">`. Every record is written out at once. `close()` writes the closing tag; after a crash the next run
+  drops a half record and goes on.
+
+## Crawl again, download only what changed
+
+```python
+from omniscrape import CrawlCache, CrawlEngine
+
+with CrawlCache("crawl.cache") as cache:                      # mode="revalidate"
+    await CrawlEngine(MySpider(), cache=cache).run()
+    stats = await CrawlEngine(MySpider(), cache=cache).run()  # stats.unchanged pages were not downloaded again
+```
+
+A page stored with an `ETag` or `Last-Modified` is asked for again conditionally; on `304 Not Modified` your callback gets
+the stored page with `response.unchanged` set, and its links are still followed. Pages without either header, with
+`Cache-Control: no-store`, or rendered in a browser are downloaded every time.
+
+While writing a spider, `CrawlCache("dev.cache", mode="replay", max_age=24 * 3600)` answers from the file
+(`response.from_cache`) and only downloads what is missing, `no-store` and browser pages included. robots.txt and sitemaps
+are still read from the site, and per-site delays still apply. To replay with the site unreachable, pass
+`obey_robots=False` (`--no-robots`).
+
+A page is found again by its address as requested (without the `#fragment`). Only successful pages that are not a block are
+stored, without cookies, secret headers or the `Link` / `Location` / `Refresh` headers, and a page redirected to an address
+with a token in it is not stored. The client's proxy is part of the key; the proxy a pool picks is not.
+
+Requests with cookies, an `Authorization` header or a saved login never use the cache, and a crawl stops using it once it
+sends a form. A login made by opening a link is not recognised: use no cache for such a crawl.
+
+`max_pages` / `max_bytes` limit what is stored (oldest removed first); `max_bytes` counts page content, so the file on disk
+can be somewhat larger. Delete it at any time.
+
+## Ready-made spiders
+
+```python
+from omniscrape import (CrawlEngine, CSVStorage, FeedSpider, JSONLStorage, MarkdownSpider, Rule, RuleSpider,
+                        SitemapSpider, XMLStorage)
+
+
+class Shop(RuleSpider):
+    start_urls = ["https://shop.example/"]
+    rules = [Rule(allow=r"/category/"), Rule(allow=r"/product/", callback="parse_product")]
+
+    def parse_product(self, response, selector):
+        yield {"url": response.url, "title": selector.css("h1::text").get()}
+
+
+await CrawlEngine(Shop(), storage=CSVStorage("products.csv")).run()
+await CrawlEngine(SitemapSpider("https://shop.example/sitemap.xml", allow=r"/product/", since="2026-01-01"),
+                  storage=XMLStorage("pages.xml")).run()
+await CrawlEngine(FeedSpider("https://blog.example/feed.xml", follow_entries=True),
+                  storage=JSONLStorage("news.jsonl")).run()
+await CrawlEngine(MarkdownSpider("https://docs.example/", output_dir="site-md", allow=r"/guide/")).run()
+```
+
+- `RuleSpider`: a link belongs to the first rule that matches; a rule without a callback is followed.
+- `SitemapSpider`: sitemap, sitemap index, gzip, `robots.txt` or a bare site address. Override `parse_page`. The
+  files a sitemap index lists do not count towards `max_pages`.
+- `FeedSpider`: RSS and Atom. Override `parse_entry`, or `parse_page` with `follow_entries=True`. A feed's links may point
+  to any site; set `allowed_domains` to limit them.
+- `MarkdownSpider`: one `.md` file (or record with `markdown`) per page, without navigation and footers.
+
+robots.txt, depth and page limits apply as for any spider; a template stays on its start host unless you set
+`allowed_domains`. Sitemaps and feeds that declare XML entities are refused.
 
 ## Multi-Session Spiders
 

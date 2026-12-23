@@ -10,7 +10,7 @@ Repository page → the gear icon next to **About**.
 
   > Adaptive web scraping for Python: tiered HTTP/browser/stealth fetching, self-healing selectors, zero-config product & article extraction, LLM-ready Markdown, resumable crawling and an MCP server.
 
-- **Website**: `https://github.com/loganathan-ai-dev/Omni-Scrape/wiki` (or the PyPI URL once published)
+- **Website**: `https://github.com/loganathan-ai-dev/Omni-Scrape/wiki` (or the PyPI URL)
 - **Topics**: `web-scraping` `python` `scraper` `crawler` `playwright` `mcp-server` `llm` `markdown` `adaptive-scraping` `asyncio` `claude-code`
 - Tick **Releases** and **Packages** in the sidebar options if they are not already shown.
 
@@ -36,7 +36,6 @@ Settings → General → Features → **Discussions**. The issue chooser already
 
 The name `omniscrape` is taken on PyPI by an unrelated project, and PyPI rejects `omni-scrape` as "too similar"
 to it (its check ignores `-`, `_` and `.`); this package is **`omni-scraper`**.
-Check that the name is still free first: <https://pypi.org/project/omni-scraper/> should return 404.
 
 Releases use PyPI **Trusted Publishing** (no API tokens stored in GitHub).
 
@@ -54,8 +53,10 @@ Releases use PyPI **Trusted Publishing** (no API tokens stored in GitHub).
 3. GitHub → Settings → Environments → `pypi` → tick **Required reviewers** and add yourself, so a pushed tag waits for
    your approval before publishing. (The environment is created automatically on the first release run; creating it
    first lets you set the reviewer before that run.)
-4. Optional rehearsal on TestPyPI: create a separate <https://test.pypi.org> account, add the same publisher there
-   with environment `testpypi`, then run Actions → **Release** → *Run workflow* → target `testpypi`.
+4. TestPyPI (to try `dev` before a release): create a separate <https://test.pypi.org> account (it does not share the
+   pypi.org login) with two-factor authentication. Then open <https://test.pypi.org/manage/account/publishing/> → *Add a new
+   pending publisher* (GitHub) with project `omni-scraper`, owner `loganathan-ai-dev`, repository `Omni-Scrape`, workflow
+   `release.yml`, environment `testpypi`. The routine is in [RELEASING.md](RELEASING.md), section 3.
 5. Protect `main` and the `v*` tags (section 7), then release with the routine in [RELEASING.md](RELEASING.md):
    pull request `dev` → `main`, tag the merge commit, push the tag.
 
@@ -69,7 +70,7 @@ Releases use PyPI **Trusted Publishing** (no API tokens stored in GitHub).
    environment requires one) and creates the GitHub Release from `docs/RELEASE_NOTES_<version>.md`.
 6. Verify in a clean environment: `pip install omni-scraper && omniscrape --version`.
 
-Manual dry run: Actions → **Release** → *Run workflow* → target `testpypi`. Target `pypi` can only be run from `main`.
+Trying `dev`: Actions → **Release** → *Run workflow* → branch `dev`, target `testpypi`. Target `pypi` can only be run from `main`.
 
 ## 6. Branches and Dependabot
 

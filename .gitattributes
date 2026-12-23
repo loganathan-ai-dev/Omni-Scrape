@@ -2,8 +2,3 @@
 *.html linguist-vendored
 *.html linguist-detectable=false
 benchmarks/** linguist-vendored
-benchmarks/**/*.html linguist-vendored
-benchmarks/**/*.json linguist-vendored
-benchmarks/corpus/** linguist-vendored
-benchmarks/corpus/data/** linguist-vendored
-benchmarks/results/** linguist-vendored

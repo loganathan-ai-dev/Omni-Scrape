@@ -36,7 +36,6 @@ from benchmarks.common import CORPUS_DIR
 DEFENSE_DIR = CORPUS_DIR / "defense"
 PREFIX = "gen_"
 HTML = {"content-type": "text/html; charset=UTF-8"}
-JSON_CT = {"content-type": "application/json"}
 
 SYSTEMS = {"cloudflare", "datadome", "akamai", "perimeterx", "kasada", "aws_waf", "imperva", "unknown", "none"}
 KINDS = {"challenge", "captcha", "block", "rate_limit", "none"}

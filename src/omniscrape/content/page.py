@@ -26,14 +26,7 @@ _HIDDEN = etree.XPath("descendant-or-self::*[@hidden or @aria-hidden]")
 
 def is_banner(el: Any) -> bool:
     """A site-level header: no h1 of its own and not inside an article, section, main, etc."""
-    if el.find(".//h1") is not None:
-        return False
-    for a in el.iterancestors():
-        if isinstance(a.tag, str) and (
-            a.tag.lower() in _SECTIONING or (a.get("role") or "").strip().lower() in _CONTENT_ROLES
-        ):
-            return False
-    return True
+    return el.find(".//h1") is None and not _in_section(el)
 
 
 def reveal_tab_panels(root: Any) -> None:

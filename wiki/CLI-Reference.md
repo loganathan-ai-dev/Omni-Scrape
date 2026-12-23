@@ -11,8 +11,12 @@ Commands:
   map      List a site's URLs from its sitemaps and start page (robots.txt respected).
   extract  Extract fields from URL using a JSON schema of CSS/XPath selectors.
   curl     Replay a curl command (e.g. a browser's "Copy as cURL") and extract the response.
+  schema   Generate extraction schemas with an LLM (once), then extract without one.
+  session  Open a real browser so you can log in or set a location, and save the session.
+  proxies  Check a file of proxies.
   shell    Interactive shell with omniscrape preloaded.
   mcp      Start the Model Context Protocol (MCP) server for AI agents.
+  serve    Serve the read-only monitoring API (needs the api extra).
 ```
 
 > [!NOTE]
@@ -44,7 +48,7 @@ Scrape and extract data from a single URL.
 
 | Flag | Default | Description |
 |---|---|---|
-| `--format`, `-f` | from `-o`, else `summary` | `summary`, `json`, `markdown`, `html` or `text` |
+| `--format`, `-f` | from `-o`, else `summary` | `summary`, `json`, `markdown`, `fit`, `html` or `text` |
 | `--css`, `-s SELECTOR` | none | Print the matching elements' text (one per line) instead of the chosen format. `::text` and `::attr(name)` selectors print the values directly, e.g. `--css "a::attr(href)"`. Exits with an error if nothing matches |
 | `--output`, `-o FILE` | stdout | Write output to a file; without `-f`, `.json`, `.md`, `.html` and `.txt` choose the format |
 | *shared fetch options* | | See above |
@@ -71,7 +75,7 @@ quoted argument.
 
 | Flag | Default | Description |
 |---|---|---|
-| `--format`, `-f` | from `-o`, else `summary` | `summary`, `json`, `markdown`, `html` or `text` |
+| `--format`, `-f` | from `-o`, else `summary` | `summary`, `json`, `markdown`, `fit`, `html` or `text` |
 | `--css`, `-s SELECTOR` | none | Print matching text instead |
 | `--output`, `-o FILE` | stdout | Write output to a file |
 | `--tier`, `-t INT` | `1` | Fetcher tier to replay with |
@@ -94,7 +98,10 @@ Crawl a site starting at URL, staying on the start URL's host, and save one item
 | `--depth INT` | unlimited | Maximum link depth from the start URL |
 | `--concurrency`, `-c INT` | `5` | Concurrent requests |
 | `--delay FLOAT` | `0.0` | Seconds between requests per domain |
-| `--output`, `-o FILE` | `omniscrape-items.jsonl` | Output file; the extension picks the backend: `.jsonl` / `.ndjson` for JSONL, `.duckdb` for DuckDB (needs `omni-scraper[storage]`). `.json` and other extensions are rejected (items are one JSON object per line). An existing file is replaced unless `--resume` or `--append` is given |
+| `--output`, `-o FILE` | `omniscrape-items.jsonl` | Output file; the extension picks the backend: `.jsonl` / `.ndjson`, `.csv`, `.xml`, or `.duckdb` (needs `omni-scraper[storage]`). An existing file is replaced unless `--resume` or `--append` is given |
+| `--markdown-dir DIR` | none | Also write every page as a Markdown file into DIR |
+| `--cache FILE` | none | Remember pages in FILE; the next crawl downloads only the changed ones |
+| `--cache-mode revalidate\|replay` | `revalidate` | `replay` (development) answers from the file without asking the site (robots.txt is still read: offline, add `--no-robots`) |
 | `--allow REGEX` | none | Only follow URLs matching this regex |
 | `--deny REGEX` | none | Never follow URLs matching this regex |
 | `--resume` / `--no-resume` | `--no-resume` | Persist the queue and resume an interrupted crawl (appends to `--output`) |
@@ -108,6 +115,10 @@ Crawl a site starting at URL, staying on the start URL's host, and save one item
 | `--proxy-strategy NAME` | `round_robin` | `round_robin`, `random`, `sticky` or `latency` |
 | `--requests-per-minute INT` | none | At most this many requests per minute per domain (a sliding 60-second window, an integer >= 1; robots.txt and sitemap fetches count) |
 | `--block-pause SECONDS` | `30` | Pause a domain this long after a challenge or access-denied page (0 disables, at most 60). Blocked pages are counted in the stats (`blocked`), never parsed or followed |
+| `--focus KEYWORDS` | none | Visit the most relevant links first: keywords, comma-separated or the option repeated |
+| `--stop-after-matches INT` | none | With `--focus`: stop once this many pages match |
+| `--proxy-data-limit SIZE` | none | With `--proxies`: stop once this much data went through them (`500MB`, `1.5GB`). Providers also count TLS overhead: set it below what you can afford |
+| `--db FILE` | none | Record fetch outcomes (monitoring) in this SQLite file; read it with `omniscrape serve` |
 
 Each saved item contains `url`, `status`, `title`, `content_type` and `markdown` (the main-content Markdown), plus `product`, `article` and `entities` (recipe, events, jobs, reviews, FAQ, contacts, breadcrumbs, next page, tables) when the page has them. When the crawl finishes, a table of crawl statistics (pages, items, failed, `robots_blocked`, duplicates, pages per second and more) is printed to stderr.
 
@@ -246,4 +257,21 @@ Start the MCP server for AI agents. Needs `pip install "omni-scraper[mcp]"`. Ful
 ```bash
 omniscrape mcp                                   # stdio
 omniscrape mcp --transport http --port 8000      # http://127.0.0.1:8000/mcp
+```
+
+## `omniscrape serve`
+
+Serve the [monitoring API](https://github.com/loganathan-ai-dev/Omni-Scrape/blob/main/docs/monitoring-api.md). Needs `pip install "omni-scraper[api]"`.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--db FILE` | `OMNISCRAPE_DEFENSE_DB` | SQLite monitoring database to read (written by `crawl --db` or a client's monitor) |
+| `--store memory\|sqlite` | `sqlite` with a database, else `memory` | The memory store is per process, so a server using it shows nothing from other processes |
+| `--host` | `127.0.0.1` | Anything but loopback needs `OMNISCRAPE_API_TOKEN` |
+| `--port`, `-p` | `8765` | |
+| `--allow-host NAME` | | Also accept this `Host` header (reverse proxy, or this machine's address); repeatable |
+
+```bash
+omniscrape crawl https://books.toscrape.com/ --max-pages 20 --db defense.db
+omniscrape serve --db defense.db
 ```

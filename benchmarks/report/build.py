@@ -60,6 +60,7 @@ METRICS: dict[str, tuple[str, bool, str]] = {
     "scrape_fit_precision": ("scrape() fit_markdown precision", True, "{:.3f}"),
     "cold_pages_per_sec": ("pages/s, cold start", True, "{:.2f}"),
     "steady_pages_per_sec": ("pages/s, steady", True, "{:.2f}"),
+    "steady_cpu_ms_per_page": ("processor ms per page", False, "{:.2f}"),
     "total_s": ("total seconds", False, "{:.2f}"),
     "fast_done_s": ("fast sites finished after s", False, "{:.2f}"),
     "seconds": ("seconds", False, "{:.2f}"),
@@ -134,7 +135,7 @@ def flatten(run: dict[str, Any]) -> Iterator[tuple[str, str, str, float]]:
                 yield suite, tool, "success_rate", e.get("success_rate", 0)
                 yield suite, tool, "pages_per_sec", e.get("pages_per_sec", 0)
             elif suite == "crawl":
-                for k in ("pages_per_sec", "cold_pages_per_sec", "steady_pages_per_sec", "coverage", "robots_violations",
+                for k in ("pages_per_sec", "cold_pages_per_sec", "steady_pages_per_sec", "steady_cpu_ms_per_page", "coverage", "robots_violations",
                           "duplicate_requests", "flaky_recovered"):
                     if e.get(k) is not None:
                         yield suite, tool, k, e[k]

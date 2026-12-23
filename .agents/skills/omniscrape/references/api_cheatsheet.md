@@ -1,6 +1,6 @@
 # OmniScrape API Cheatsheet
 
-Parameter reference for `src/omniscrape/` (omni-scraper 0.3.0). Install name `omni-scraper`; import `omniscrape`.
+Parameter reference for `src/omniscrape/` (omni-scraper 0.4.0). Install name `omni-scraper`; import `omniscrape`.
 
 ## Package Extras
 
@@ -12,9 +12,10 @@ Parameter reference for `src/omniscrape/` (omni-scraper 0.3.0). Install name `om
 - `markdown`: `tiktoken>=0.7.0` (exact token counting in `fit_markdown` / `chunk_markdown`)
 - `mcp`: `fastmcp>=2.3.0` (`omniscrape mcp`)
 - `shell`: `ipython>=8` (`omniscrape shell` uses IPython when installed)
+- `api`: `fastapi>=0.115`, `uvicorn>=0.30` (`omniscrape serve`)
 - `claude`: `anthropic>=2.0.0,<3` (`ClaudeProvider`; not in `all`)
 - `llm`: `litellm>=1.112.1,<2,!=1.107.0` (`LiteLLMProvider`; not in `all`; prefer a hash-pinned install, see docs/llm-extraction.md)
-- `all`: `browser,stealth,httpx,storage,markdown,mcp,fast,shell` (no `claude` / `llm`)
+- `all`: `browser,stealth,httpx,storage,markdown,mcp,fast,shell,api` (no `claude` / `llm`)
 
 ## LLM extraction (optional extras; page content is sent to the provider)
 
@@ -72,12 +73,13 @@ OmniClient(
     on_challenge: Optional[Callable[[ChallengeEvent], Any]] = None,
     state: Optional[Union[str, PathLike, dict]] = None,   # a session recorded by a person (see Sessions)
     requests_per_minute: Optional[int] = None,            # per-domain cap on logical fetches per minute (sliding window)
+    monitor: Optional[DefenseMonitor] = None,             # records fetch outcomes (off by default)
 )
 ```
 
 Streaming and Tier-1 HTTP isolation options:
 - `fetch(...)` options: `retry_non_idempotent=True` (else POST/PATCH are retried only if never processed, or on 429); `keep_body=True` (HTTP tiers keep the raw bytes). Browser tiers: GET only.
-- `ProxyPoolManager(proxies=None, strategy="round_robin"|"random"|"sticky"|"latency", max_fail_ratio=0.5, min_samples=3, *, cooldown=10.0, max_cooldown=600.0, max_per_proxy=None)`; `.from_file(path, **same)`, `.stats()` (keyed by `host:port[#n]`), `.is_healthy(p)`, `.proxy_id(p)`. `proxy_id(p, pool=None)`; `parse_proxy(text)` -> the canonical URL (`repr` masked). Formats: `host:port[:user:pass]`, `user:pass@host:port`, URLs.
+- `ProxyPoolManager(proxies=None, strategy="round_robin"|"random"|"sticky"|"latency", max_fail_ratio=0.5, min_samples=3, *, cooldown=10.0, max_cooldown=600.0, max_per_proxy=None, max_bytes=None)`; `.from_file(path, **same)`, `.stats()` (keyed by `host:port[#n]`: `success`, `fail`, `bytes`, `estimated_bytes`), `.bytes_used` (over `max_bytes` every request raises `ProxyDataLimitError`, never a direct connection), `.is_healthy(p)`, `.proxy_id(p)`. `proxy_id(p, pool=None)`; `parse_proxy(text)` -> the canonical URL (`repr` masked). Formats: `host:port[:user:pass]`, `user:pass@host:port`, URLs.
 - `async for url, res in client.iter_fetch(urls, concurrency=8, tier=1, ...): ...` — streams `FetchResult` as each request completes so callers can parse and release large HTML buffers without buffering all bodies.
 - `FastFetcher(..., stateless=True, navigation_headers=True)` (or `fetcher_options={1: {"stateless": True, "navigation_headers": True}}`) — discards cookies across requests (`discard_cookies=True`) and adds browser document navigation headers that follow the impersonated profile (`Referer`, `Sec-Fetch-Site: cross-site`; `Sec-Fetch-Dest/Mode/User` and `Upgrade-Insecure-Requests` only for chrome/edge/firefox, in the profile's casing; safari gets no `Sec-Fetch-User`/`Upgrade-Insecure-Requests`).
 - Browser identity: tier 2 and the stealth `chromium` engine send a user agent derived from the browser they run (`omniscrape.fetchers.base.browser_user_agent(version, platform=None)`: `Chrome/<major>.0.0.0` + host OS token), no longer a fixed Chrome/124 (`DEFAULT_USER_AGENT` stays importable). It is overridden only when the browser's own says `HeadlessChrome` (headed: none; over `cdp_url` the remote browser's own agent, token swapped). `DynamicFetcher(user_agent="...")` is sent as-is. **Tier 2 defaults to the headless shell** (fast, light; its client hints still say `HeadlessChrome`); `DynamicFetcher(new_headless=True)` (`fetcher_options={2: {"new_headless": True}}`) runs Chrome's new headless (Playwright >= 1.49, clean hints) at about +19% render time and +57% memory (latency-bound suite; about +40% and +60% with no server latency); the stealth `chromium` engine always uses it where supported. Headless patchright sends its own UA with `HeadlessChrome` -> `Chrome`; headed patchright is untouched and is the only fully clean mode (any headless UA override leaves `platformVersion` two-part, and tier 2 / `chromium` leave dedicated-worker brands empty).
@@ -89,6 +91,13 @@ Built-in fetcher names & aliases (`register_fetcher` adds custom engines):
 - `"browser"` (`tier=2`, aliases: `dynamic`, `dynamicfetcher`, `playwright`)
 - `"stealth"` (`tier=3`, aliases: `stealthfetcher`, `camoufox`); `StealthFetcher(engine="auto"|"patchright"|"camoufox"|"chromium", channel=None)` via `fetcher_options={3: {"engine": ...}}`
 - `"httpx"` (alias: `h2`)
+
+## Monitoring and recovery advice (off by default)
+- `OmniClient(monitor=DefenseMonitor(SQLiteDefenseStore("defense.db") | MemoryDefenseStore()))`, `crawl --db FILE`, or `OMNISCRAPE_DEFENSE_DB=FILE` / `OMNISCRAPE_DEFENSE_MONITOR=1` (`0` keeps it off). One sanitised event per fetched page; no page text, URL path, cookie, header or proxy credential is stored.
+- Read: `monitor.status()`, `.domains(blocked_only=, provider=)`, `.events(domain=, outcome=, since=)`, `.proxies()`, `.crawl_progress()`, `.diagnostics(domain)`. Close it (`with DefenseMonitor(...) as monitor`).
+- `RecoveryAdvisor(RecoveryCatalog.from_env()).recommend(assessment_or_outcome, "shop.example", has_state=False)` -> `.primary`, `.alternatives`, `.details`: the legitimate next step (recorded session, official API, site owner, licensed provider, back off). Advice only. `OMNISCRAPE_RECOVERY_CATALOG` names a JSON file with your own links.
+- `omniscrape serve --db defense.db`: read-only monitoring API on 127.0.0.1:8765 (`pip install "omni-scraper[api]"`; `GET /api/defense/status|domains|events|diagnostics`). `OMNISCRAPE_API_TOKEN`: its bearer token, required for any host but loopback.
+- Other settings: `OMNISCRAPE_DEFENSE_STORE`, `_RETENTION_DAYS` (7), `_MAX_EVENTS` (10000 memory, 50000 SQLite).
 
 ## Browser `actions` (`tier=2` or `tier=3`)
 
@@ -129,7 +138,7 @@ Each schema value can be:
 ```python
 CrawlEngine(
     spider,
-    storage=None,                 # JSONLStorage("out.jsonl") or DuckDBStorage("out.duckdb")
+    storage=None,                 # JSONLStorage("out.jsonl"), CSVStorage("out.csv"), XMLStorage("out.xml") or DuckDBStorage("out.duckdb")
     use_checkpoint=False,         # saves queue to ~/.omniscrape/queues/<spider.name>.db
     *,
     client=None,
@@ -153,12 +162,20 @@ CrawlEngine(
     block_pause_s=30.0,           # pause a domain this long after a recognised block (0 disables, max 60; else ConfigError)
     on_blocked=None,              # fn(request, result) for a block served with a 2xx status; sync/async/async-gen like a callback
     requests_per_minute=None,     # forwarded to the client the engine creates (not to an injected client)
+    focus=None,                   # keywords or fn(url, link_text) -> float: most relevant links first
+    stop_after_matches=None,      # with focus: stop after this many matching pages
+    page_checks=True,             # report repeated content and 200 "not found" pages (warnings + counters)
+    cache=None,                   # CrawlCache("crawl.cache"): the next crawl downloads only changed pages
 )
 ```
 
 A block (`detected_block`) is counted in `CrawlStats.blocked`, pauses its domain, and when served with a 2xx status is neither parsed, counted as a page nor followed (`on_blocked` is told instead).
 
-Use `await engine.run() -> CrawlStats` or `async for item in engine.stream(): ...`.
+Use `await engine.run() -> CrawlStats` or `async for item in engine.stream(max_buffered=100): ...`.
+
+- `CrawlCache(path, mode="revalidate"|"replay", max_age=None, max_pages=100_000, max_bytes=500 MB)` as `CrawlEngine(cache=...)`: `revalidate` downloads only changed pages (`response.unchanged`); `replay` answers from the file while you write a spider (`response.from_cache`; offline needs `obey_robots=False`). Never used for requests with cookies, `Authorization` or a saved login, nor after a form was sent; do not use one when a link logs you in. CLI: `crawl --cache FILE [--cache-mode replay]`.
+- Ready-made spiders: `RuleSpider` with `rules = [Rule(allow=, deny=, callback=, follow=)]`; `SitemapSpider(url, allow=, since=)` (override `parse_page`); `FeedSpider(url, follow_entries=)` (override `parse_entry`); `MarkdownSpider(url, output_dir=)`. CLI: `crawl --markdown-dir DIR`, `-o items.csv|.xml`.
+- `KeywordScorer([...], link_text=True)` for `focus=`; `LinkExtractor.extract` returns `Link` (a `str` that keeps the link's text; pass it to `Request(link)`).
 
 ## MCP Server Tools (`omniscrape mcp`)
 
@@ -187,7 +204,7 @@ Use `await engine.run() -> CrawlStats` or `async for item in engine.stream(): ..
 
 - `get URL [-f summary|json|markdown|fit|html|text] [--impersonate PROFILE] [--http-version 1.1|2|3] [--css SEL (incl. ::text / ::attr(x))] [-o FILE] [-t TIER] [--stealth (deprecated, no effect)] [--proxy URL] [-H "K: v"] [--timeout S] [--wait-for SEL]`
 - `get|extract|crawl --proxies FILE [--proxy-strategy NAME]` (or `OMNISCRAPE_PROXIES_FILE`); `proxies check FILE [--url] [-c N] [--timeout S] [--limit N] [-o good.txt]`.
-- `crawl URL [--max-pages N] [--depth N] [-c N] [--delay S] [-o FILE.jsonl|.duckdb] [--allow RE] [--deny RE] [--resume] [--retry-failed] [--append] [--no-robots] [--sitemap] [-t TIER] [--max-browser-pages N] [--proxies FILE] [--requests-per-minute N] [--block-pause S]`
+- `crawl URL [--max-pages N] [--depth N] [-c N] [--delay S] [-o FILE.jsonl|.csv|.xml|.duckdb] [--markdown-dir DIR] [--cache FILE] [--cache-mode revalidate|replay] [--focus KEYWORDS] [--stop-after-matches N] [--allow RE] [--deny RE] [--resume] [--retry-failed] [--append] [--no-robots] [--sitemap] [-t TIER] [--max-browser-pages N] [--proxies FILE] [--proxy-data-limit SIZE] [--requests-per-minute N] [--block-pause S] [--db FILE]`
 - `map URL [-q TERMS] [--limit N] [-f text|json]`
 - `extract URL --schema schema.json [-o FILE] [-t TIER] ...` (schema = `Selector.extract` dict as JSON)
 - `curl "curl ..." [-f ...] [-o FILE] [-t TIER] [--impersonate PROFILE]`: replay a *Copy as cURL* command
@@ -197,7 +214,7 @@ Use `await engine.run() -> CrawlStats` or `async for item in engine.stream(): ..
 - Shared fetch options of `get`/`extract`/`schema generate` also take `--engine auto|patchright|camoufox|chromium` (tier 3), `--headed`, `--state FILE`
 - `mcp [--transport stdio|http] [--host H] [-p PORT]`
 
-`crawl` replaces an existing output file unless `--resume` or `--append` is given; output must be `.jsonl`, `.ndjson` or `.duckdb`.
+`crawl` replaces an existing output file unless `--resume` or `--append` is given; output must be `.jsonl`, `.ndjson`, `.csv`, `.xml` or `.duckdb`.
 
 Data goes to stdout; logs and tables go to stderr, so `omniscrape get URL -f json | jq .` is safe.
 

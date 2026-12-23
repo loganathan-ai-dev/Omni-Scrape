@@ -72,7 +72,8 @@ PRICE_LABEL_RE = re.compile(r"(?i)\b(?:price|our price|sale price|now)\s*[:\-]?\
 
 
 def _bounded_price_text(el: Any, limit: int = 140) -> Optional[str]:
-    """Like ``_price_text``, but aborts early when total text length exceeds ``limit``."""
+    """Element text with element boundaries kept (no "M341" + "1.850,60" fusion), but split prices such as
+    <span>₹</span><span>7,799</span><span>.</span><span>00</span> rejoined; ``None`` when it is longer than ``limit``."""
     parts: list[str] = []
     total = 0
     for chunk in el.itertext():
@@ -116,17 +117,6 @@ def _pruned_nodes(root: Any) -> list[Any]:
     return nodes
 
 
-def _price_text(el: Any) -> str:
-    """Element text with element boundaries kept (no "M341" + "1.850,60" fusion), but split prices
-    such as <span>₹</span><span>7,799</span><span>.</span><span>00</span> rejoined."""
-    text = " ".join(" ".join(el.itertext()).split())
-    while True:
-        joined = _SPLIT_PRICE_GAP.sub("", text)
-        if joined == text:
-            return text
-        text = joined
-
-
 def _in_repeated_block(el: Any, levels: int = 5, min_repeats: int = 3,
                        cache: Optional[dict[Any, dict[tuple[str, str], int]]] = None) -> bool:
     """True if el sits inside a run of look-alike siblings (product cards, carousels, grids).
@@ -164,7 +154,7 @@ def _availability(value: Any) -> Optional[str]:
         return "PreOrder"
     if "backorder" in text:
         return "BackOrder"
-    if "instock" in text or "limitedavailability" in text or "onlinesonly" in text or "available" in text or \
+    if "instock" in text or "limitedavailability" in text or "onlineonly" in text or "available" in text or \
             re.search(r"\d+instock|only\d+left|shipsin", text):
         return "InStock"
     return None
@@ -391,10 +381,9 @@ class ProductExtractor:
                 return anc
         return node
 
-    def _best_price(self, order: dict[Any, int], title_pos: int, nodes: Optional[list[Any]] = None) -> Optional[tuple[float, Optional[str]]]:
+    def _best_price(self, order: dict[Any, int], title_pos: int, walk: list[Any]) -> Optional[tuple[float, Optional[str]]]:
         candidates = []
         sibling_counts: dict[Any, dict[tuple[str, str], int]] = {}
-        walk = nodes if nodes is not None else _pruned_nodes(self.root)
         for el in walk:
             if len(el) > 12:
                 continue

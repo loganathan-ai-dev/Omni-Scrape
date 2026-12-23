@@ -50,6 +50,7 @@ from omniscrape.fetchers.base import (
     user_agent_override,
 )
 from omniscrape.fetchers.http import wrap_network_error
+from omniscrape.fetchers.meter import PageTally, current_meter
 from omniscrape.fetchers.proxy import parse_proxy, scrub_exception
 from omniscrape.fetchers.state import (
     apply_state_to_persistent,
@@ -61,10 +62,7 @@ from omniscrape.fetchers.state import (
 )
 from omniscrape.fetchers.trackers import url_is_tracker
 from omniscrape.models import FetchResult
-from omniscrape.observability.logging import get_logger
 from omniscrape.observability.metrics import global_metrics
-
-logger = get_logger("omniscrape.fetchers.browser")
 
 BLOCKED_TYPES = {"image", "media", "font"}
 LAUNCH_ARGS = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage",
@@ -332,6 +330,7 @@ class DynamicFetcher(BaseFetcher):
             scrub_exception(exc, proxy)
             raise
         page = None
+        tally = None
         try:
             if cookies or session_cookies:
                 wanted = await cookies_for_context(context, cookies, session_cookies, url, persistent=context is self._persistent)
@@ -339,6 +338,8 @@ class DynamicFetcher(BaseFetcher):
                     await context.add_cookies(wanted)
             page = self._take_idle_page(context) if not owned else None
             page = page or await context.new_page()
+            if (meter := current_meter()) is not None:
+                tally = PageTally(page, meter)
             data = await run_playwright_fetch(
                 context,
                 page,
@@ -363,6 +364,8 @@ class DynamicFetcher(BaseFetcher):
             scrub_exception(exc, proxy)
             raise wrap_network_error(2, url, exc) from exc
         finally:
+            if tally is not None:
+                await tally.finish()              # before the page is closed, also when the fetch failed
             if page is not None:
                 await self._release_page(context, page, owned)
             if owned:
@@ -407,11 +410,12 @@ class DynamicFetcher(BaseFetcher):
         try:
             pid = id(page)
             uses = self._page_uses.get(pid, 0) + 1
-            pool = self._idle_pages.setdefault(id(context), [])
+            pool = self._idle_pages.get(id(context), [])
             if (not owned and not page.is_closed() and len(pool) < self.max_idle_pages
                     and uses < self.recycle_after):
                 self._page_uses[pid] = uses
                 pool.append(page)
+                self._idle_pages[id(context)] = pool        # only here: an isolated context must leave no entry
             else:
                 self._page_uses.pop(pid, None)
                 await page.close()

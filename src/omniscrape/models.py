@@ -84,10 +84,22 @@ class FetchResult(BaseModel):
     # keep only this O(1) token ``(status, id(html), id(headers), len(headers), defense)``. While it still matches, the result
     # is the clean page the fetcher saw; a copy or an edit that changes any of those fails it and is assessed in full.
     _assessment_token: Optional[tuple[Any, ...]] = PrivateAttr(default=None)
+    # Set by a crawl cache: "hit" (answered without asking the site) or "unchanged" (the site said 304).
+    _cache_state: Optional[str] = PrivateAttr(default=None)
 
     @property
     def ok(self) -> bool:
         return 200 <= self.status_code < 400
+
+    @property
+    def from_cache(self) -> bool:
+        """True when a crawl cache answered without asking the site."""
+        return self._cache_state == "hit"
+
+    @property
+    def unchanged(self) -> bool:
+        """True when the site confirmed that the page is the same as in the crawl cache."""
+        return self._cache_state == "unchanged"
 
 
 class Product(BaseModel):
@@ -245,3 +257,4 @@ class ScrapeResult(BaseModel):
     latency_ms: float = 0.0
     fetcher_tier: int = 1
     scraped_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    _final_url: Optional[str] = PrivateAttr(default=None)      # where redirects ended (``url`` is the address asked for)

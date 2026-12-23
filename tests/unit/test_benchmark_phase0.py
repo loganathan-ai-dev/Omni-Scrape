@@ -374,3 +374,13 @@ async def test_realworld_run_skips_targets_that_robots_txt_disallows(monkeypatch
     assert fetched == [] and row["ok"] is False and "robots.txt" in row["skipped"]
     row = await rw.run_target(target, False, 5.0, ignore_robots=True)
     assert fetched == ["https://x.test/"] and "skipped" not in row
+
+
+def test_omniscrape_adapter_reports_the_version_of_the_code_it_runs(monkeypatch):
+    """The 0.4.0 results were labelled 0.3.0: the label came from the installed package's record, not from the measured code."""
+    import importlib.metadata
+
+    import omniscrape
+
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "0.0.1")
+    assert load_adapter("omniscrape").version() == omniscrape.__version__

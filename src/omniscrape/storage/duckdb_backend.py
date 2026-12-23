@@ -3,10 +3,7 @@
 import json
 from typing import Any, Sequence
 
-from omniscrape.observability.logging import get_logger
 from omniscrape.storage.base import BaseStorage
-
-logger = get_logger("omniscrape.storage.duckdb")
 
 
 def _to_cell(value: Any) -> Any:
@@ -60,8 +57,8 @@ class DuckDBStorage(BaseStorage):
         # DuckDB identifiers are case-insensitive: "Title" and "title" are the same column. Map every
         # record key onto one canonical spelling (the table's existing one, else the first seen).
         table = self.table_name
-        existing_cols = [r[1] for r in con.execute(
-            "SELECT column_name, column_name FROM information_schema.columns WHERE table_name = ?", [table]
+        existing_cols = [r[0] for r in con.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_name = ?", [table]
         ).fetchall()]
         canonical: dict[str, str] = {c.lower(): c for c in existing_cols}
         for row in rows:

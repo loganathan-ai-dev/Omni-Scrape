@@ -24,13 +24,11 @@ from omniscrape.exceptions import (
 )
 from omniscrape.fetchers.base import DEFAULT_USER_AGENT, BaseFetcher, keep_raw_body
 from omniscrape.fetchers.cookies import _is_ip, parse_set_cookies
+from omniscrape.fetchers.meter import ByteMeter, current_meter, header_bytes
 from omniscrape.fetchers.proxy import parse_proxy, scrub_exception
 from omniscrape.fetchers.state import _cookie_scope
 from omniscrape.models import FetchResult
-from omniscrape.observability.logging import get_logger
 from omniscrape.observability.metrics import global_metrics
-
-logger = get_logger("omniscrape.fetchers.http")
 
 # Browser families curl_cffi can impersonate; each alias tracks the newest version of that browser it ships.
 BROWSER_PROFILES = ("chrome", "edge", "safari", "firefox", "chrome_android", "safari_ios")
@@ -91,6 +89,22 @@ def _set_cookie_lines(headers: Any) -> list[str]:
         return [str(v) for v in headers.get_list("set-cookie")]
     except Exception:
         return []
+
+
+def _add_transfer(meter: ByteMeter, resp: Any, method: str) -> None:
+    """What one curl_cffi request (redirects included) moved, from libcurl's counters: see ``fetchers.meter``."""
+    if resp is None:                                  # it failed before curl could say anything
+        return
+    sizes = [getattr(resp, name, None) for name in ("request_size", "header_size", "download_size")]
+    if not all(isinstance(size, int) for size in sizes):                  # a curl_cffi without the counters
+        meter.estimated += len(getattr(resp, "content", b"") or b"") + header_bytes(getattr(resp, "headers", None))
+        return
+    total = sum(sizes)                                 # type: ignore[arg-type]
+    if method != "HEAD":
+        for hop in getattr(resp, "history", None) or ():      # libcurl's body counter restarts at every redirect
+            length = str(hop.headers.get("content-length") or "")
+            total += int(length) if length.isdigit() else 0
+    meter.counted += total
 
 
 def _merge_headers(*layers: Optional[dict[str, str]]) -> dict[str, str]:
@@ -269,7 +283,6 @@ class FastFetcher(BaseFetcher):
         use_nav_headers = bool(kwargs.pop("navigation_headers", self.navigation_headers))
         keep_body = bool(kwargs.pop("keep_body", False))
         state_cookies = kwargs.pop("state_cookies", None)    # a saved session's cookies for this URL, with their real scope
-        kwargs.pop("session_cookies", None)                  # a browser-tier argument; tier 1 never receives it from the client
         request_cookies: Any = request_cookie_jar(url, cookies, state_cookies) if (cookies or state_cookies) else None
         if http_version in ("v3", "v3only") and not url.lower().startswith("https://"):
             http_version = None  # HTTP/3 runs over QUIC, which is TLS-only: plain http:// keeps the default
@@ -282,6 +295,7 @@ class FastFetcher(BaseFetcher):
         else:
             req_headers = None
 
+        meter = current_meter()
         try:
             resp = await session.request(
                 method=method.upper(),
@@ -299,10 +313,14 @@ class FastFetcher(BaseFetcher):
                 discard_cookies=use_stateless,
             )
         except Exception as exc:
+            if meter is not None:                        # a request cut off half way moved data too
+                _add_transfer(meter, getattr(exc, "response", None), method.upper())
             global_metrics.inc("fetch_tier1_errors")
             scrub_exception(exc, proxy)             # curl may quote the proxy it was given
             raise wrap_network_error(1, url, exc) from exc
 
+        if meter is not None:
+            _add_transfer(meter, resp, method.upper())
         elapsed_ms = (time.perf_counter() - start_time) * 1000
         global_metrics.inc("fetch_tier1_requests")
         global_metrics.observe_latency("fetch_tier1_latency", elapsed_ms)

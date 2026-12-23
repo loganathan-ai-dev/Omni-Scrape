@@ -284,7 +284,7 @@ def _make(status: int, legacy: LegacyVerdict, provider: DefenseProvider, ctype: 
 
 
 def status_assessment(status: int, legacy: LegacyVerdict = CLEAR_LEGACY) -> DefenseAssessment:
-    """The assessment of a response the legacy rules did not call a block, from its status alone (the table of the plan: bare
+    """The assessment of a response the legacy rules did not call a block, from its status alone (bare
     403 / 999 refused, plain 429 a rate limit, 5xx retried when ``OmniClient`` retries it, 401 asks for credentials, 2xx / 3xx
     proceed). The ordinary success path does no more than build one small object."""
     if 100 <= status < 400:
@@ -316,6 +316,12 @@ def _provider_rules(provider: DefenseProvider) -> tuple[Rule, ...]:
     return tuple(r for r in RULES_BY_PROVIDER.get(provider, ()) if r.id in _CHECKS)
 
 
+def _legacy_rule(provider: DefenseProvider) -> Rule:
+    """The rule that says only "the legacy detection called it", for a response no other rule names."""
+    own = f"{provider.value}.legacy_detection"
+    return RULES[own if own in RULES else "generic.legacy_detection"]
+
+
 def _evaluate(c: _Ctx, legacy: LegacyVerdict, provider: DefenseProvider) -> list[Rule]:
     """The rules that fired for the legacy-blocked response: primaries (else the fallback, else the legacy-detection rule),
     then the weak corroboration of the provider."""
@@ -330,7 +336,7 @@ def _evaluate(c: _Ctx, legacy: LegacyVerdict, provider: DefenseProvider) -> list
         selected = [r for r in matched if r.role == FALLBACK]
     selected = selected + [g for g in generic if g not in selected]
     if not selected:
-        selected = [RULES[f"{provider.value}.legacy_detection" if f"{provider.value}.legacy_detection" in RULES else "generic.legacy_detection"]]
+        selected = [_legacy_rule(provider)]
     c.selected = frozenset(r.id for r in selected)
     weak = [r for r in rules if r.role == WEAK and _CHECKS[r.id](c)]
     return selected + weak
@@ -387,8 +393,7 @@ def assess_response_core(status_code: int, headers: Mapping[str, str], body: str
             fired = [RULES[wall]] + fired
         evidence = [evidence_item(r, status) for r in fired]
     except Exception:
-        fallback = RULES[f"{provider.value}.legacy_detection" if f"{provider.value}.legacy_detection" in RULES else "generic.legacy_detection"]
-        fired = [fallback]
+        fallback = _legacy_rule(provider)
         evidence = [evidence_item(fallback, status)]
     evidence.sort(key=lambda e: -e.weight)          # stable: equal weights keep the order the rules are listed in
     ctype = _refine_type(system_provider, kind, frozenset(e.rule_id for e in evidence))
